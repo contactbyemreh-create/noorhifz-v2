@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoorHifz — Studio Coran, Tafsir, Hifz &amp; Défi Mémorisation</title>
+  <meta name="description" content="NoorHifz : lecture du Coran (114 sourates), audio de plusieurs récitateurs, tafsir, mémorisation (Hifz), quiz et correction de récitation par IA." />
+  <meta name="theme-color" content="#1e5542" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NoorHifz — Studio Coran, Tafsir &amp; Hifz" />
+  <meta property="og:description" content="Lire, écouter, mémoriser et réviser le Coran. Correction de récitation par IA avec votre propre clé." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NoorHifz" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Google Fonts: Inter + Amiri for Uthmani/Quranic Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            quran: ['Amiri', 'Georgia', 'serif'],
+          },
+          colors: {
+            noor: {
+              50: '#f2fbf7',
+              100: '#dff5eb',
+              200: '#c0ead7',
+              300: '#94d9bc',
+              400: '#5fc099',
+              500: '#38a47b',
+              600: '#278562',
+              700: '#216b50',
+              800: '#1e5542',
+              900: '#194637',
+              950: '#0d271f',
+            },
+            gold: {
+              400: '#e5b84b',
+              500: '#d49f2a',
+              600: '#b5801c',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .quran-text {
+      font-family: 'Amiri', Georgia, serif;
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2.3;
+    }
+
+    .mushaf-page {
+      font-family: 'Amiri', Georgia, serif;
+      direction: rtl;
+      text-align: justify;
+      text-align-last: center;
+      line-height: 2.5;
+      word-spacing: 0.14em;
+    }
+
+    .ayah-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.7rem;
+      height: 1.7rem;
+      padding: 0 0.35rem;
+      margin: 0 0.25rem;
+      border-radius: 9999px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    /* Hifz masking styles */
+    .hifz-hidden-word {
+      background: rgba(56, 164, 123, 0.16);
+      color: transparent !important;
+      border-radius: 0.375rem;
+      user-select: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border-bottom: 1.5px dashed rgba(39, 133, 98, 0.45);
+    }
+
+    .hifz-hidden-word:hover,
+    .hifz-revealed-word {
+      background: rgba(212, 159, 42, 0.18);
+      color: inherit !important;
+    }
+
+    .hifz-masked-block {
+      filter: blur(7px);
+      opacity: 0.35;
+      user-select: none;
+      cursor: pointer;
+      transition: filter 0.22s ease, opacity 0.22s ease;
+    }
+
+    .hifz-masked-block:hover,
+    .hifz-masked-block.revealed {
+      filter: blur(0);
+      opacity: 1;
+      user-select: auto;
+    }
+
+    /* Active Verse Highlight (Synced with Audio, Voice & Simulation) */
+    .verse-card-active {
+      border-color: #16a34a !important;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25), 0 10px 25px -5px rgba(22, 163, 74, 0.12);
+      background-color: rgba(240, 253, 244, 0.92) !important;
+    }
+
+    .dark .verse-card-active {
+      border-color: #22c55e !important;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28), 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      background-color: rgba(13, 39, 31, 0.92) !important;
+    }
+
+    .mushaf-verse-active {
+      background: rgba(34, 197, 94, 0.18);
+      border-bottom: 2.5px solid #16a34a;
+      border-radius: 0.5rem;
+      padding: 0.1rem 0.3rem;
+      transition: background 0.2s ease;
+    }
+
+    .dark .mushaf-verse-active {
+      background: rgba(34, 197, 94, 0.24);
+      border-bottom-color: #4ade80;
+    }
+
+    .noor-pattern {
+      background-image: radial-gradient(rgba(39, 133, 98, 0.08) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-noor-200 selection:text-noor-950">
+
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Top Navigation Shell -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-stone-200/80 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="switchTab('quran')" class="flex items-center gap-2.5 text-left focus:outline-none group">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-noor-600 to-noor-800 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor" fill-opacity="0.18" />
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold tracking-tight text-lg text-noor-900 dark:text-noor-200">NoorHifz</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gold-400/20 text-gold-600 dark:text-gold-400 border border-gold-400/30">v2.7</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">114 Sourates • Tafsir • Sync Auto-Scroll • Défi • Kutub</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Primary Navigation Tabs -->
+        <nav class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5" aria-label="Navigation principale">
+          <button type="button" data-tab="quran" onclick="switchTab('quran')" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            Coran &amp; Hifz
+          </button>
+          <button type="button" data-tab="challenge" onclick="switchTab('challenge')" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            Test &amp; Défi Amis
+          </button>
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            Progression &amp; Kutub
+          </button>
+        </nav>
+
+        <!-- Right Controls: Account + personal AI key + theme -->
+        <div class="flex items-center gap-2">
+          <button type="button" id="installButton" onclick="installApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-500/50 bg-noor-50 dark:bg-noor-950/40 text-noor-800 dark:text-noor-200 hover:border-noor-500 transition" title="Installer NoorHifz sur cet appareil"><span aria-hidden="true">⬇</span><span>Installer</span></button>
+          <button type="button" id="accountButton" onclick="openAccountModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition">
+            <span id="accountStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="accountButtonLabel">Connexion</span>
+          </button>
+          <button type="button" id="adminButton" onclick="openAdminPanel()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-400/20 text-gold-700 dark:text-gold-300 border border-gold-400/40">Administration</button>
+          <button type="button" onclick="openApiKeyModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition" title="Configurer votre clé API Gemini locale">
+            <span id="geminiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span>Clé Gemini</span>
+          </button>
+          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:bg-stone-200/70 dark:hover:bg-slate-700 transition" aria-label="Changer de thème">
+            <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CORAN & HIFZ STUDIO                                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-quran" class="tab-panel space-y-5">
+
+      <!-- Surah & Reciter Control Bar -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+          <!-- Surah Selector (All 114 Surahs) -->
+          <div class="md:col-span-5">
+            <label for="surahSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Sourate (1 à 114)
+            </label>
+            <div class="flex gap-2">
+              <button type="button" onclick="stepSurah(-1)" class="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 font-bold text-sm transition" title="Sourate précédente">‹</button>
+              <select id="surahSelect" onchange="selectSurah(Number(this.value))" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-noor-500">
+              </select>
+              <button type="button" onclick="stepSurah(1)" class="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 font-bold text-sm transition" title="Sourate suivante">›</button>
+            </div>
+            <details id="memorizedVersesDetails" class="mt-2 rounded-xl border border-noor-200 dark:border-noor-900/70 bg-noor-50/60 dark:bg-noor-950/20">
+              <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold text-noor-800 dark:text-noor-200 flex items-center justify-between gap-2">
+                <span>☑ Versets que je connais</span>
+                <span id="memorizedVerseCount" class="text-[11px] font-bold text-noor-700 dark:text-noor-300">0 verset connu</span>
+              </summary>
+              <div class="px-3 pb-3">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Coche chaque verset que tu sais réciter de mémoire. Cette liste est indépendante des versets révisés.</p>
+                <div id="memorizedVerseCheckboxes" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Reciter Selector (6 Qaris including Yasser Al-Dossary & Al-Luhaidan) -->
+          <div class="md:col-span-4">
+            <label for="reciterSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Récitateur (Qari)
+            </label>
+            <select id="reciterSelect" onchange="changeReciter(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-noor-500">
+              <option value="alafasy">Mishary Rashid Alafasy</option>
+              <option value="abdulbasit">Abdul Basit (Murattal)</option>
+              <option value="husary">Mahmoud Khalil Al-Hussary</option>
+              <option value="muaiqly">Maher Al-Muaiqly</option>
+              <option value="dossary">Yasser Al-Dossary</option>
+              <option value="luhaidan">Muhammad Al-Luhaidan</option>
+            </select>
+          </div>
+
+          <!-- View Mode Switcher: Mushaf vs Verse-by-Verse -->
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              Mode d'affichage
+            </label>
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700">
+              <button type="button" id="viewModeVerseBtn" onclick="setViewMode('verse')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">
+                Verset / Verset
+              </button>
+              <button type="button" id="viewModeMushafBtn" onclick="setViewMode('mushaf')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">
+                Page Mushaf
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer Toggles & Hifz Masking Controls -->
+        <div class="pt-3 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <!-- Content Layer Toggles -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">Couches :</span>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
+              <input type="checkbox" id="toggleArabic" checked onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
+              <span>Arabe</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
+              <input type="checkbox" id="togglePhonetics" onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
+              <span>Phonétique</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
+              <input type="checkbox" id="toggleFrench" checked onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
+              <span>Traduction FR</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
+              <input type="checkbox" id="toggleTafsir" onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
+              <span>Tafsir</span>
+            </label>
+            <select id="tafsirSourceSelect" onchange="changeTafsirSource(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
+              <option value="ar-tafsir-ibn-kathir">Ibn Kathir (Arabe)</option>
+              <option value="ar-tafsir-al-tabari">At-Tabari (Arabe)</option>
+            </select>
+            <button type="button" id="autoScrollToggleBtn" onclick="toggleAutoScroll()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">
+              Auto-scroll : ON
+            </button>
+          </div>
+
+          <!-- Hifz Masking Mode Selector -->
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-noor-700 dark:text-noor-400">Masquage Hifz :</span>
+            <select id="hifzMaskSelect" onchange="setHifzMaskMode(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+              <option value="none">Aucun masquage (Lecture)</option>
+              <option value="verses">Masquer les versets (cliquer pour révéler)</option>
+              <option value="words-even">Masquer 1 mot sur 2</option>
+              <option value="first-word">Garder uniquement le 1er mot</option>
+            </select>
+            <button type="button" onclick="revealAllMasked()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100/80 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200/80 transition">
+              Tout révéler
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio & Live Voice / Gemini Correction Studio -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Audio Player Card -->
+        <div class="lg:col-span-6 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-noor-600 dark:text-noor-400">Écoute Synchronisée &amp; Répétition</span>
+              <h2 id="audioVerseTitle" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Sourate 1 • Verset 1</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 cursor-pointer">
+                <input type="checkbox" id="repeatVerseToggle" class="rounded text-noor-600" />
+                <span id="repeatAudioLabel">Boucle verset</span>
+              </label>
+              <label class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 cursor-pointer">
+                <input type="checkbox" id="autoNextVerseToggle" checked class="rounded text-noor-600" />
+                <span id="autoNextAudioLabel">Auto-verset suivant</span>
+              </label>
+            </div>
+          </div>
+
+          <audio id="quranAudio" controls preload="none" class="w-full h-10 rounded-xl"></audio>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="playPrevVerse()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">⏮ Préc.</button>
+              <button type="button" onclick="togglePlayCurrentVerse()" id="playPauseBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-noor-600 hover:bg-noor-700 text-white shadow-sm transition">▶ Lire le verset</button>
+              <button type="button" onclick="playNextVerse()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">Suiv. ⏭</button>
+            </div>
+            <button type="button" onclick="markCurrentSurahMemorized()" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-noor-500/40 text-noor-700 dark:text-noor-300 bg-noor-50/70 dark:bg-noor-950/50 hover:bg-noor-100 transition">
+              ✓ Marquer Sourate Mémorisée
+            </button>
+          </div>
+          <p id="audioStatusHint" class="text-[11px] text-slate-500 dark:text-slate-400">Synchronisation active : le cadre vert suit automatiquement le verset récité.</p>
+        </div>
+
+        <!-- Live Voice Tracking & Gemini AI Recitation Correction Card -->
+        <div class="lg:col-span-6 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Suivi Vocal &amp; Correction IA (Gemini)</span>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Récitation en direct ou Simulation</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="liveVoiceBtn" onclick="toggleLiveVoiceTracking()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                Suivi direct
+              </button>
+              <button type="button" id="micRecordBtn" onclick="toggleMicRecording()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1.5">
+                <span id="micDot" class="w-2 h-2 rounded-full bg-white"></span>
+                <span id="micBtnLabel">Corriger IA</span>
+              </button>
+              <button type="button" onclick="runSimulationRecitation()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">
+                Simuler
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Transcript / Feedback Box -->
+          <div id="recitationFeedbackBox" class="rounded-2xl bg-stone-50 dark:bg-slate-800/80 border border-stone-200/70 dark:border-slate-700 p-3 text-xs space-y-1.5 min-h-[82px] max-h-36 overflow-y-auto">
+            <p class="text-slate-500 dark:text-slate-400">
+              Utilisez <strong>Suivi direct</strong> pour avancer automatiquement verset par verset à la voix, <strong>Corriger IA</strong> pour une analyse Tajwid/Hifz par Gemini (avec votre clé API locale), ou <strong>Simuler</strong> pour tester le défilement synchronisé.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Surah Banner & Verses / Mushaf Container -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+        <!-- Surah Header Banner -->
+        <div class="px-5 py-4 bg-gradient-to-r from-noor-900 via-noor-800 to-noor-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-noor-200 font-semibold">
+              <span id="surahNumberBadge">Sourate 1</span>
+              <span>•</span>
+              <span id="surahRevelationBadge">Mecquoise</span>
+              <span>•</span>
+              <span id="surahAyahCountBadge">7 Versets</span>
+            </div>
+            <h1 id="surahTitleDisplay" class="text-xl sm:text-2xl font-extrabold mt-0.5">Al-Fatihah — L'Ouverture</h1>
+          </div>
+          <div id="surahArabicNameDisplay" class="quran-text text-2xl sm:text-3xl font-bold text-gold-400">سُورَةُ ٱلْفَاتِحَة</div>
+        </div>
+
+        <!-- Loading / Verses / Mushaf Content -->
+        <div id="surahContentContainer" class="p-4 sm:p-6 noor-pattern min-h-[320px]">
+          <div class="flex items-center justify-center py-16 text-sm text-slate-500 dark:text-slate-400">
+            Chargement de la sourate...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: HIFZ MEMORIZATION TEST & FRIEND CHALLENGE SCORE              -->
+    <!-- ===================================================================== -->
+    <section id="tab-challenge" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Test Setup & Quiz Card -->
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-noor-600 dark:text-noor-400">Évaluation Hifz</span>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Test de Mémorisation &amp; Défi entre Amis</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+              Testez votre rappel par cœur sur une sourate ou un Juz : identifiez le verset suivant, calculez votre score et votre rang, puis partagez le défi à vos amis.
+            </p>
+          </div>
+
+          <!-- Test Configuration -->
+          <div id="quizSetupPanel" class="space-y-4 rounded-2xl bg-stone-50 dark:bg-slate-800/70 p-4 border border-stone-200/70 dark:border-slate-700">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="quizPlayerName" class="block text-xs font-bold mb-1">Votre pseudo</label>
+                <input type="text" id="quizPlayerName" value="Hafiz Ami" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium" />
+              </div>
+              <div>
+                <label for="quizScopeSelect" class="block text-xs font-bold mb-1">Périmètre</label>
+                <select id="quizScopeSelect" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium">
+                  <option value="surah-current">Sourate sélectionnée</option>
+                  <option value="juz-30">Juz 'Amma (Sourates 78–114)</option>
+                  <option value="short-surahs">Sourates courtes (93–114)</option>
+                  <option value="all-114">Toutes les 114 Sourates</option>
+                </select>
+              </div>
+              <div>
+                <label for="quizQuestionCount" class="block text-xs font-bold mb-1">Nombre de questions</label>
+                <select id="quizQuestionCount" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium">
+                  <option value="5">5 Questions</option>
+                  <option value="8" selected>8 Questions</option>
+                  <option value="12">12 Questions</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="button" onclick="startHifzQuiz()" class="w-full py-3 px-4 rounded-2xl bg-noor-600 hover:bg-noor-700 text-white font-bold text-sm shadow-sm transition">
+              Démarrer le Test Hifz
+            </button>
+          </div>
+
+          <!-- Active Quiz Question Area -->
+          <div id="quizActivePanel" class="hidden space-y-4">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="quizProgressLabel" class="px-3 py-1 rounded-full bg-noor-100 dark:bg-noor-900/60 text-noor-800 dark:text-noor-200">Question 1 / 8</span>
+              <span id="quizLiveScoreLabel" class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">Score : 0 pts</span>
+            </div>
+
+            <div class="rounded-2xl bg-stone-50 dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 p-4 space-y-2">
+              <p id="quizPromptText" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+              <div id="quizArabicPrompt" class="quran-text text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white py-1"></div>
+              <p id="quizTranslationHint" class="text-xs italic text-slate-500 dark:text-slate-400"></p>
+            </div>
+
+            <div id="quizOptionsGrid" class="grid grid-cols-1 gap-2.5"></div>
+          </div>
+
+          <!-- Quiz Result & Shareable Challenge Card -->
+          <div id="quizResultPanel" class="hidden space-y-4 rounded-2xl bg-gradient-to-br from-noor-50 to-amber-50/60 dark:from-noor-950/60 dark:to-slate-900 border border-noor-200 dark:border-noor-800 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-noor-700 dark:text-noor-300">Résultat du Test</span>
+                <h3 id="quizFinalScoreTitle" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">0 / 0</h3>
+              </div>
+              <span id="quizRankBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-gold-400/25 text-gold-600 dark:text-gold-400 border border-gold-400/40">
+                Rang : Apprenti
+              </span>
+            </div>
+
+            <p id="quizSummaryText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="shareChallengeScore()" class="px-4 py-2.5 rounded-xl bg-noor-600 hover:bg-noor-700 text-white text-xs sm:text-sm font-bold transition">
+                Copier le Défi &amp; Score
+              </button>
+              <button type="button" onclick="resetQuizToSetup()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs sm:text-sm font-bold hover:bg-stone-100 transition">
+                Nouveau Test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Friend Leaderboard & Compare Scores Card -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Classement Amis</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Tableau des Scores</h3>
+            </div>
+            <button type="button" onclick="clearLeaderboard()" class="text-xs font-semibold text-rose-600 hover:underline">Réinitialiser</button>
+          </div>
+
+          <form onsubmit="addFriendScore(event)" class="rounded-2xl bg-stone-50 dark:bg-slate-800/70 p-3.5 border border-stone-200/70 dark:border-slate-700 space-y-2.5">
+            <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Ajouter / Comparer le score d'un ami</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="friendNameInput" placeholder="Prénom / Ami" required class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input type="number" id="friendScoreInput" placeholder="Score (%)" min="0" max="100" required class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-noor-700 hover:bg-slate-800 text-white text-xs font-bold transition">
+              + Ajouter au classement
+            </button>
+          </form>
+
+          <div id="leaderboardList" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: USER PROGRESS DASHBOARD & CUSTOM KUTUB / MEMORIZATION PACKS    -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Sourates Mémorisées</p>
+          <p id="kpiMemorizedSurahs" class="text-2xl sm:text-3xl font-extrabold text-noor-700 dark:text-noor-400 mt-1">0 / 114</p>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Versets Révisés</p>
+          <p id="kpiReviewedVerses" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Meilleur Score Test</p>
+          <p id="kpiBestQuiz" class="text-2xl sm:text-3xl font-extrabold text-gold-600 dark:text-gold-400 mt-1">0%</p>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Kutub / Packs Actifs</p>
+          <p id="kpiKutubCount" class="text-2xl sm:text-3xl font-extrabold text-noor-700 dark:text-noor-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-noor-600 dark:text-noor-400">Suivi Hifz</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Sourates Mémorisées</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cliquez sur une sourate pour basculer son statut mémorisé (enregistré localement).</p>
+          </div>
+          <div id="memorizedSurahsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Packs Personnalisés</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Mes Kutub &amp; Packs de Mémorisation</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="installPresetPack('hisn')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-noor-100 dark:bg-noor-900/50 text-noor-800 dark:text-noor-200 hover:bg-noor-200 transition">
+                + Pack Invocations Matin/Soir
+              </button>
+              <button type="button" onclick="installPresetPack('nawawi')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 hover:bg-amber-200 transition">
+                + Pack 40 Hadiths (Extraits)
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="addCustomKitab(event)" class="rounded-2xl bg-stone-50 dark:bg-slate-800/70 p-4 border border-stone-200/70 dark:border-slate-700 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="kitabTitleInput" class="block text-xs font-bold mb-1">Titre du Kitab / Pack</label>
+                <input type="text" id="kitabTitleInput" placeholder="Ex. : Matn Al-Jazariyyah ou Duas" required class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label for="kitabCategoryInput" class="block text-xs font-bold mb-1">Catégorie</label>
+                <input type="text" id="kitabCategoryInput" value="Mémorisation" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="kitabItemsInput" class="block text-xs font-bold mb-1">Textes / Passages à mémoriser (1 entrée par ligne, ou collez un tableau JSON)</label>
+              <textarea id="kitabItemsInput" rows="3" placeholder="Ex. : رَبِّ زِدْنِي عِلْمًا — Seigneur, accroît ma science." required class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-mono"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-noor-600 hover:bg-noor-700 text-white text-xs sm:text-sm font-bold transition">
+                Enregistrer le Kitab
+              </button>
+              <button type="button" onclick="exportKutubJson()" class="px-3 py-2 rounded-xl bg-stone-200/80 dark:bg-slate-700 text-xs font-bold hover:bg-stone-300 dark:hover:bg-slate-600 transition">
+                Exporter JSON
+              </button>
+            </div>
+          </form>
+
+          <div class="rounded-2xl border border-noor-200 dark:border-noor-900/70 p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">Bibliothèque commune</h4><button type="button" onclick="loadSharedBooks()" class="text-xs font-bold text-noor-700 dark:text-noor-300">Actualiser</button></div>
+            <p class="text-xs text-slate-500">Ressources publiées par l'administration. Elles sont accessibles à tous les utilisateurs.</p>
+            <div id="sharedBooksContainer" class="space-y-2"><p class="text-xs text-slate-500">Chargement des ressources…</p></div>
+          </div>
+          <div id="kutubListContainer" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Gemini API Key Modal -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Clé API Gemini (Correction Vocale)</h3>
+        <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        Clé facultative et personnelle : elle reste sur cet appareil dans ce navigateur, séparée pour chaque compte NoorHifz. Elle n'est jamais envoyée au serveur NoorHifz ; lors d'une analyse, l'audio et la demande sont envoyés directement à Google Gemini avec votre clé. Les éventuels frais Gemini restent à votre charge. Il faudra ressaisir la clé sur vos autres appareils.
+      </p>
+      <div>
+        <label for="geminiApiKeyInput" class="block text-xs font-bold mb-1">Clé API Gemini</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="clearGeminiApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+          Effacer
+        </button>
+        <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-noor-600 hover:bg-noor-700 text-white transition">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
+    <p>NoorHifz est un outil d’aide à la lecture et à la mémorisation. Il ne remplace ni un professeur qualifié, ni un mushaf imprimé de référence.</p>
+    <p class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <a href="/confidentialite" class="underline hover:text-noor-600">Confidentialité</a>
+      <a href="/mentions-legales" class="underline hover:text-noor-600">Mentions légales</a>
+    </p>
+  </footer>
+
+  <!-- Account modal -->
+  <div id="accountModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">Compte NoorHifz</h3><button onclick="closeAccountModal()" class="p-2 rounded-lg text-slate-500">✕</button></div>
+      <p id="accountModalInfo" class="text-xs text-slate-500">Créez un compte pour synchroniser votre progression entre vos appareils.</p>
+      <div id="accountForm" class="space-y-3">
+        <label class="block text-xs font-bold">Adresse e-mail<input id="accountEmail" type="email" autocomplete="email" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm"></label>
+        <label class="block text-xs font-bold">Mot de passe (10 caractères minimum)<input id="accountPassword" type="password" autocomplete="current-password" minlength="10" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm"></label>
+        <div class="flex flex-wrap gap-2"><button onclick="submitAccount('login')" class="px-4 py-2 rounded-xl bg-noor-600 text-white text-sm font-bold">Se connecter</button><button onclick="submitAccount('register')" class="px-4 py-2 rounded-xl bg-stone-200 dark:bg-slate-700 text-sm font-bold">Créer un compte</button></div>
+        <div class="border-t border-stone-200 dark:border-slate-700 pt-3"><button onclick="loginWithGoogle()" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-slate-600 text-sm font-bold">Continuer avec Google</button></div>
+        <p class="text-[11px] text-slate-500">En continuant, vous acceptez la <a href="/confidentialite" target="_blank" rel="noopener" class="underline">politique de confidentialité</a>.</p>
+      </div>
+      <div id="accountSignedIn" class="hidden space-y-3"><p id="accountSignedInText" class="text-sm font-semibold"></p><button onclick="syncProgressNow()" class="px-4 py-2 rounded-xl bg-noor-600 text-white text-sm font-bold">Synchroniser maintenant</button><button onclick="logoutAccount()" class="px-4 py-2 rounded-xl bg-stone-200 dark:bg-slate-700 text-sm font-bold">Se déconnecter</button>
+        <div class="w-full border-t border-stone-200 dark:border-slate-700 pt-3 space-y-2">
+          <p class="text-[11px] text-slate-500">Vos données</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportAccountData()" class="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-slate-600 text-xs font-bold">Exporter mes données</button>
+            <button onclick="deleteAccount()" class="px-3 py-1.5 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold">Supprimer mon compte</button>
+          </div>
+        </div>
+      </div>
+      <p id="accountMessage" class="text-xs text-rose-600" role="status"></p>
+    </div>
+  </div>
+
+  <!-- Admin-only content publishing panel -->
+  <div id="adminModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
+    <div class="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-wider text-gold-600">Espace privé</p><h3 class="text-xl font-extrabold">Administration NoorHifz</h3></div><button onclick="closeAdminPanel()" class="p-2 rounded-lg text-slate-500">✕</button></div>
+      <p class="text-xs text-slate-500">Seul un compte ayant le rôle administrateur peut publier ou supprimer les ressources communes. Les packs personnels des utilisateurs restent privés.</p>
+      <form id="adminBookForm" onsubmit="publishAdminBook(event)" class="space-y-3 rounded-2xl bg-stone-50 dark:bg-slate-800/60 p-4">
+        <label class="block text-xs font-bold">Titre<input id="adminBookTitle" required maxlength="180" class="mt-1 w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-900 dark:border-slate-700"></label>
+        <label class="block text-xs font-bold">Catégorie<input id="adminBookCategory" value="Mémorisation" maxlength="80" class="mt-1 w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-900 dark:border-slate-700"></label>
+        <label class="block text-xs font-bold">Textes (une ligne par entrée, ou tableau JSON)<textarea id="adminBookItems" rows="4" required class="mt-1 w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-900 dark:border-slate-700 font-mono text-xs"></textarea></label>
+        <label class="block text-xs font-bold">PDF facultatif (20 Mo maximum)<input id="adminBookPdf" type="file" accept="application/pdf,.pdf" class="mt-1 block w-full text-xs"></label>
+        <label class="flex items-center gap-2 text-xs font-semibold"><input id="adminBookPublished" type="checkbox" checked> Publier immédiatement dans la bibliothèque commune</label>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-noor-600 text-white text-sm font-bold">Enregistrer la ressource</button>
+      </form>
+      <div><h4 class="font-bold text-sm mb-2">Ressources publiées et brouillons</h4><div id="adminBookList" class="space-y-2 text-sm"></div></div>
+      <div class="border-t border-stone-200 dark:border-slate-700 pt-4"><h4 class="font-bold text-sm mb-2">Gestion des comptes</h4><div id="adminUserList" class="space-y-2 text-sm"></div></div>
+      <p id="adminMessage" class="text-xs text-rose-600" role="status"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. COMPLETE METADATA FOR ALL 114 SURAHS
+    // -----------------------------------------------------------------------
+    const SURAHS_META = [
+      [1,"Al-Fatihah","الفاتحة","L'Ouverture",7,"Mecquoise",1],
+      [2,"Al-Baqarah","البقرة","La Vache",286,"Médinoise",1],
+      [3,"Ali 'Imran","آل عمران","La Famille d'Imran",200,"Médinoise",3],
+      [4,"An-Nisa","النساء","Les Femmes",176,"Médinoise",4],
+      [5,"Al-Ma'idah","المائدة","La Table servie",120,"Médinoise",6],
+      [6,"Al-An'am","الأنعام","Les Bestiaux",165,"Mecquoise",7],
+      [7,"Al-A'raf","الأعراف","Les Murailles",206,"Mecquoise",8],
+      [8,"Al-Anfal","الأنفال","Le Butin",75,"Médinoise",9],
+      [9,"At-Tawbah","التوبة","Le Repentir",129,"Médinoise",10],
+      [10,"Yunus","يونس","Jonas",109,"Mecquoise",11],
+      [11,"Hud","هود","Houd",123,"Mecquoise",11],
+      [12,"Yusuf","يوسف","Joseph",111,"Mecquoise",12],
+      [13,"Ar-Ra'd","الرعد","Le Tonnerre",43,"Médinoise",13],
+      [14,"Ibrahim","إبراهيم","Abraham",52,"Mecquoise",13],
+      [15,"Al-Hijr","الحجر","Al-Hijr",99,"Mecquoise",14],
+      [16,"An-Nahl","النحل","Les Abeilles",128,"Mecquoise",14],
+      [17,"Al-Isra","الإسراء","Le Voyage nocturne",111,"Mecquoise",15],
+      [18,"Al-Kahf","الكهف","La Caverne",110,"Mecquoise",15],
+      [19,"Maryam","مريم","Marie",98,"Mecquoise",16],
+      [20,"Ta-Ha","طه","Ta-Ha",135,"Mecquoise",16],
+      [21,"Al-Anbya","الأنبياء","Les Prophètes",112,"Mecquoise",17],
+      [22,"Al-Hajj","الحج","Le Pèlerinage",78,"Médinoise",17],
+      [23,"Al-Mu'minun","المؤمنون","Les Croyants",118,"Mecquoise",18],
+      [24,"An-Nur","النور","La Lumière",64,"Médinoise",18],
+      [25,"Al-Furqan","الفرقان","Le Discernement",77,"Mecquoise",18],
+      [26,"Ash-Shu'ara","الشعراء","Les Poètes",227,"Mecquoise",19],
+      [27,"An-Naml","النمل","Les Fourmis",93,"Mecquoise",19],
+      [28,"Al-Qasas","القصص","Le Récit",88,"Mecquoise",20],
+      [29,"Al-'Ankabut","العنكبوت","L'Araignée",69,"Mecquoise",20],
+      [30,"Ar-Rum","الروم","Les Romains",60,"Mecquoise",21],
+      [31,"Luqman","لقمان","Louqman",34,"Mecquoise",21],
+      [32,"As-Sajdah","السجدة","La Prosternation",30,"Mecquoise",21],
+      [33,"Al-Ahzab","الأحزاب","Les Coalisés",73,"Médinoise",21],
+      [34,"Saba","سبأ","Saba",54,"Mecquoise",22],
+      [35,"Fatir","فاطر","Le Créateur",45,"Mecquoise",22],
+      [36,"Ya-Sin","يس","Ya-Sin",83,"Mecquoise",22],
+      [37,"As-Saffat","الصافات","Les Rangés",182,"Mecquoise",23],
+      [38,"Sad","ص","Sad",88,"Mecquoise",23],
+      [39,"Az-Zumar","الزمر","Les Groupes",75,"Mecquoise",23],
+      [40,"Ghafir","غافر","Le Pardonneur",85,"Mecquoise",24],
+      [41,"Fussilat","فصلت","Les Versets détaillés",54,"Mecquoise",24],
+      [42,"Ash-Shuraa","الشورى","La Consultation",53,"Mecquoise",25],
+      [43,"Az-Zukhruf","الزخرف","L'Ornement",89,"Mecquoise",25],
+      [44,"Ad-Dukhan","الدخان","La Fumée",59,"Mecquoise",25],
+      [45,"Al-Jathiyah","الجاثية","L'Agenouillée",37,"Mecquoise",25],
+      [46,"Al-Ahqaf","الأحقاف","Al-Ahqaf",35,"Mecquoise",26],
+      [47,"Muhammad","محمد","Muhammad",38,"Médinoise",26],
+      [48,"Al-Fath","الفتح","La Victoire éclatante",29,"Médinoise",26],
+      [49,"Al-Hujurat","الحجرات","Les Appartements",18,"Médinoise",26],
+      [50,"Qaf","ق","Qaf",45,"Mecquoise",26],
+      [51,"Adh-Dhariyat","الذاريات","Qui éparpillent",60,"Mecquoise",26],
+      [52,"At-Tur","الطور","Le Mont At-Tur",49,"Mecquoise",27],
+      [53,"An-Najm","النجم","L'Étoile",62,"Mecquoise",27],
+      [54,"Al-Qamar","القمر","La Lune",55,"Mecquoise",27],
+      [55,"Ar-Rahman","الرحمن","Le Tout Miséricordieux",78,"Médinoise",27],
+      [56,"Al-Waqi'ah","الواقعة","L'Événement",96,"Mecquoise",27],
+      [57,"Al-Hadid","الحديد","Le Fer",29,"Médinoise",27],
+      [58,"Al-Mujadila","المجادلة","La Discussion",22,"Médinoise",28],
+      [59,"Al-Hashr","الحشر","L'Exode",24,"Médinoise",28],
+      [60,"Al-Mumtahanah","الممتحنة","L'Éprouvée",13,"Médinoise",28],
+      [61,"As-Saff","الصف","Le Rang",14,"Médinoise",28],
+      [62,"Al-Jumu'ah","الجمعة","Le Vendredi",11,"Médinoise",28],
+      [63,"Al-Munafiqun","المنافقون","Les Hypocrites",11,"Médinoise",28],
+      [64,"At-Taghabun","التغابن","La Grande Perte",18,"Médinoise",28],
+      [65,"At-Talaq","الطلاق","Le Divorce",12,"Médinoise",28],
+      [66,"At-Tahrim","التحريم","L'Interdiction",12,"Médinoise",28],
+      [67,"Al-Mulk","الملك","La Royauté",30,"Mecquoise",29],
+      [68,"Al-Qalam","القلم","La Plume",52,"Mecquoise",29],
+      [69,"Al-Haqqah","الحاقة","Celle qui montre la vérité",52,"Mecquoise",29],
+      [70,"Al-Ma'arij","المعارج","Les Voies d'ascension",44,"Mecquoise",29],
+      [71,"Nuh","نوح","Noé",28,"Mecquoise",29],
+      [72,"Al-Jinn","الجن","Les Djinns",28,"Mecquoise",29],
+      [73,"Al-Muzzammil","المزمل","L'Enveloppé",20,"Mecquoise",29],
+      [74,"Al-Muddaththir","المدثر","Le Revêtu d'un manteau",56,"Mecquoise",29],
+      [75,"Al-Qiyamah","القيامة","La Résurrection",40,"Mecquoise",29],
+      [76,"Al-Insan","الإنسان","L'Homme",31,"Médinoise",29],
+      [77,"Al-Mursalat","المرسلات","Les Envoyés",50,"Mecquoise",29],
+      [78,"An-Naba","النبأ","La Nouvelle",40,"Mecquoise",30],
+      [79,"An-Nazi'at","النازعات","Qui arrachent",46,"Mecquoise",30],
+      [80,"'Abasa","عبس","Il s'est renfrogné",42,"Mecquoise",30],
+      [81,"At-Takwir","التكوير","L'Obscurcissement",29,"Mecquoise",30],
+      [82,"Al-Infitar","الانفطار","La Rupture",19,"Mecquoise",30],
+      [83,"Al-Mutaffifin","المطففين","Les Fraudeurs",36,"Mecquoise",30],
+      [84,"Al-Inshiqaq","الانشقاق","La Déchirure",25,"Mecquoise",30],
+      [85,"Al-Buruj","البروج","Les Constellations",22,"Mecquoise",30],
+      [86,"At-Tariq","الطارق","L'Astre nocturne",17,"Mecquoise",30],
+      [87,"Al-A'la","الأعلى","Le Très-Haut",19,"Mecquoise",30],
+      [88,"Al-Ghashiyah","الغاشية","L'Enveloppante",26,"Mecquoise",30],
+      [89,"Al-Fajr","الفجر","L'Aube",30,"Mecquoise",30],
+      [90,"Al-Balad","البلد","La Cité",20,"Mecquoise",30],
+      [91,"Ash-Shams","الشمس","Le Soleil",15,"Mecquoise",30],
+      [92,"Al-Layl","الليل","La Nuit",21,"Mecquoise",30],
+      [93,"Ad-Duha","الضحى","Le Jour montant",11,"Mecquoise",30],
+      [94,"Ash-Sharh","الشرح","L'Ouverture de poitrine",8,"Mecquoise",30],
+      [95,"At-Tin","التين","Le Figuier",8,"Mecquoise",30],
+      [96,"Al-'Alaq","العلق","L'Adhérence",19,"Mecquoise",30],
+      [97,"Al-Qadr","القدر","La Destinée",5,"Mecquoise",30],
+      [98,"Al-Bayyinah","البينة","La Preuve",8,"Médinoise",30],
+      [99,"Az-Zalzalah","الزلزلة","La Secousse",8,"Médinoise",30],
+      [100,"Al-'Adiyat","العاديات","Les Coursiers",11,"Mecquoise",30],
+      [101,"Al-Qari'ah","القارعة","Le Fracas",11,"Mecquoise",30],
+      [102,"At-Takathur","التكاثر","La Course aux richesses",8,"Mecquoise",30],
+      [103,"Al-'Asr","العصر","Le Temps",3,"Mecquoise",30],
+      [104,"Al-Humazah","الهمزة","Les Calomniateurs",9,"Mecquoise",30],
+      [105,"Al-Fil","الفيل","L'Éléphant",5,"Mecquoise",30],
+      [106,"Quraysh","قريش","Quraysh",4,"Mecquoise",30],
+      [107,"Al-Ma'un","الماعون","L'Ustensile",7,"Mecquoise",30],
+      [108,"Al-Kawthar","الكوثر","L'Abondance",3,"Mecquoise",30],
+      [109,"Al-Kafirun","الكافرون","Les Mécréants",6,"Mecquoise",30],
+      [110,"An-Nasr","النصر","Le Secours",3,"Médinoise",30],
+      [111,"Al-Masad","المسد","Les Fibres",5,"Mecquoise",30],
+      [112,"Al-Ikhlas","الإخلاص","Le Monothéisme pur",4,"Mecquoise",30],
+      [113,"Al-Falaq","الفلق","L'Aube naissante",5,"Mecquoise",30],
+      [114,"An-Nas","الناس","Les Hommes",6,"Mecquoise",30],
+    ];
+
+    const RECITERS = {
+      alafasy: { name: 'Mishary Rashid Alafasy', everyAyahFolder: 'Alafasy_128kbps' },
+      abdulbasit: { name: 'Abdul Basit (Murattal)', everyAyahFolder: 'Abdul_Basit_Murattal_192kbps' },
+      husary: { name: 'Mahmoud Khalil Al-Hussary', everyAyahFolder: 'Husary_128kbps' },
+      muaiqly: { name: 'Maher Al-Muaiqly', everyAyahFolder: 'Maher_AlMuaiqly_128kbps' },
+      dossary: { name: 'Yasser Al-Dossary', everyAyahFolder: 'Yasser_Ad-Dussary_128kbps' },
+      luhaidan: { name: 'Muhammad Al-Luhaidan', mode: 'surah', baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/' }
+    };
+
+    const LOCAL_FALLBACK_SURAHS = {
+      1: [
+        { numberInSurah: 1, ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", fr: "Au nom d'Allah, le Tout Miséricordieux, le Très Miséricordieux.", phon: "Bismi Allahi ar-rahmani ar-rahim", tafsir: "Ouverture du Livre par les plus beaux noms d'Allah : Ar-Rahman et Ar-Rahim." },
+        { numberInSurah: 2, ar: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ", fr: "Louange à Allah, Seigneur de l'univers,", phon: "Al-hamdu lillahi rabbi al-'alamin", tafsir: "Toute louange et gratitude reviennent exclusivement à Allah, Seigneur de toute la création." },
+        { numberInSurah: 3, ar: "الرَّحْمَٰنِ الرَّحِيمِ", fr: "le Tout Miséricordieux, le Très Miséricordieux,", phon: "Ar-rahmani ar-rahim", tafsir: "Confirmation de la miséricorde divine qui embrasse toute chose." },
+        { numberInSurah: 4, ar: "مَالِكِ يَوْمِ الدِّينِ", fr: "Maître du Jour de la rétribution.", phon: "Maliki yawmi ad-din", tafsir: "Allah est l'Unique Souverain du Jour du Jugement." },
+        { numberInSurah: 5, ar: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", fr: "C'est Toi [Seul] que nous adorons, et c'est à Toi [Seul] que nous implorons secours.", phon: "Iyyaka na'budu wa iyyaka nasta'in", tafsir: "Cœur de la servitude sincère (Ikhlas) et de l'appui total sur Allah." },
+        { numberInSurah: 6, ar: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ", fr: "Guide-nous dans le droit chemin,", phon: "Ihdina as-sirata al-mustaqim", tafsir: "Demande de guidance constante vers la voie claire et droite de l'Islam." },
+        { numberInSurah: 7, ar: "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ", fr: "le chemin de ceux que Tu as comblés de bienfaits, non pas de ceux qui ont encouru Ta colère, ni des égarés.", phon: "Sirata alladhina an'amta 'alayhim ghayri al-maghdubi 'alayhim wa la ad-dallin", tafsir: "La voie des prophètes, véridiques, martyrs et pieux." }
+      ],
+      112: [
+        { numberInSurah: 1, ar: "قُلْ هُوَ اللَّهُ أَحَدٌ", fr: "Dis : « Il est Allah, Unique.", phon: "Qul huwa Allahu ahad", tafsir: "Unicité absolue d'Allah dans Son essence, Ses noms et Ses attributs." },
+        { numberInSurah: 2, ar: "اللَّهُ الصَّمَدُ", fr: "Allah, Le Seul à être imploré pour ce que nous désirons.", phon: "Allahu as-samad", tafsir: "Celui dont toutes les créatures ont besoin et qui n'a besoin de rien." },
+        { numberInSurah: 3, ar: "لَمْ يَلِدْ وَلَمْ يُولَدْ", fr: "Il n'a jamais engendré, n'a pas été engendré non plus,", phon: "Lam yalid wa lam yulad", tafsir: "Il n'a ni enfant ni parent." },
+        { numberInSurah: 4, ar: "وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", fr: "et nul n'est égal à Lui. »", phon: "Wa lam yakun lahu kufuwan ahad", tafsir: "Personne ne L'égale ni ne Lui ressemble." }
+      ],
+      113: [
+        { numberInSurah: 1, ar: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", fr: "Dis : « Je cherche protection auprès du Seigneur de l'aube naissante,", phon: "Qul a'udhu bi-rabbi al-falaq", tafsir: "Refuge auprès d'Allah qui fend les ténèbres pour faire surgir l'aurore." },
+        { numberInSurah: 2, ar: "مِنْ شَرِّ مَا خَلَقَ", fr: "contre le mal des êtres qu'Il a créés,", phon: "Min sharri ma khalaq", tafsir: "Protection contre tout mal provenant de toute créature." },
+        { numberInSurah: 3, ar: "وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ", fr: "contre le mal de l'obscurité quand elle s'approfondit,", phon: "Wa min sharri ghasiqin idha waqab", tafsir: "Protection contre les nuisances de la nuit." },
+        { numberInSurah: 4, ar: "وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ", fr: "contre le mal de celles qui soufflent sur les nœuds,", phon: "Wa min sharri an-naffathati fi al-'uqad", tafsir: "Protection contre les pratiques occultes." },
+        { numberInSurah: 5, ar: "وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ", fr: "et contre le mal de l'envieux quand il envie. »", phon: "Wa min sharri hasidin idha hasad", tafsir: "Protection contre le mal de l'envieux." }
+      ],
+      114: [
+        { numberInSurah: 1, ar: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ", fr: "Dis : « Je cherche protection auprès du Seigneur des hommes,", phon: "Qul a'udhu bi-rabbi an-nas", tafsir: "Demande de protection auprès d'Allah qui préserve l'humanité." },
+        { numberInSurah: 2, ar: "مَلِكِ النَّاسِ", fr: "le Souverain des hommes,", phon: "Maliki an-nas", tafsir: "Le Roi véritable de tous les êtres humains." },
+        { numberInSurah: 3, ar: "إِلَٰهِ النَّاسِ", fr: "le Dieu des hommes,", phon: "Ilahi an-nas", tafsir: "La Seule Divinité digne d'être adorée par les hommes." },
+        { numberInSurah: 4, ar: "مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ", fr: "contre le mal du mauvais conseiller, furtif,", phon: "Min sharri al-waswasi al-khannas", tafsir: "Protection contre le chuchoteur qui se retire dès qu'on mentionne Allah." },
+        { numberInSurah: 5, ar: "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ", fr: "qui souffle le mal dans les poitrines des hommes,", phon: "Alladhi yuwaswisu fi suduri an-nas", tafsir: "Il insuffle le doute dans les cœurs." },
+        { numberInSurah: 6, ar: "مِنَ الْجِنَّةِ وَالنَّاسِ", fr: "qu'il soit [parmi] les djinns et les hommes. »", phon: "Mina al-jinnati wa an-nas", tafsir: "Les tentateurs peuvent provenir aussi bien des djinns que des humains." }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // -----------------------------------------------------------------------
+    const STORAGE_KEYS = {
+      THEME: 'noorhifz_theme_v2',
+      GEMINI_KEY: 'noorhifz_gemini_key_v2', // ancienne clé migrée vers un espace local par compte
+      SURAH: 'noorhifz_current_surah_v2',
+      RECITER: 'noorhifz_reciter_v2',
+      VIEW_MODE: 'noorhifz_view_mode_v2',
+      TAFSIR_SRC: 'noorhifz_tafsir_src_v2',
+      HIFZ_MASK: 'noorhifz_hifz_mask_v2',
+      AUTO_SCROLL: 'noorhifz_auto_scroll_v2',
+      MEMORIZED: 'noorhifz_memorized_surahs_v2',
+      REVIEWED_VERSES: 'noorhifz_reviewed_verses_v2',
+      MEMORIZED_VERSES: 'noorhifz_memorized_verses_v1',
+      LEADERBOARD: 'noorhifz_leaderboard_v2',
+      BEST_QUIZ: 'noorhifz_best_quiz_v2',
+      KUTUB: 'noorhifz_kutub_v2',
+    };
+
+    // Lecture tolérante : des données corrompues ne doivent jamais empêcher l'application de démarrer.
+    function readStoredJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        const value = JSON.parse(raw);
+        return Array.isArray(fallback) ? (Array.isArray(value) ? value : fallback) : (value ?? fallback);
+      } catch (_) { return fallback; }
+    }
+
+    const state = {
+      currentSurah: Math.min(114, Math.max(1, Math.trunc(Number(localStorage.getItem(STORAGE_KEYS.SURAH))) || 1)),
+      currentVerseIndex: 0,
+      reciter: localStorage.getItem(STORAGE_KEYS.RECITER) || 'alafasy',
+      viewMode: localStorage.getItem(STORAGE_KEYS.VIEW_MODE) || 'verse',
+      tafsirSource: localStorage.getItem(STORAGE_KEYS.TAFSIR_SRC) || 'ar-tafsir-ibn-kathir',
+      hifzMaskMode: localStorage.getItem(STORAGE_KEYS.HIFZ_MASK) || 'none',
+      autoScroll: localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL) !== 'false',
+      showArabic: true,
+      showPhonetics: false,
+      showFrench: true,
+      showTafsir: false,
+      versesCache: {},
+      memorizedSurahs: readStoredJson(STORAGE_KEYS.MEMORIZED, []),
+      reviewedVerses: readStoredJson(STORAGE_KEYS.REVIEWED_VERSES, []),
+      memorizedVerses: readStoredJson(STORAGE_KEYS.MEMORIZED_VERSES, []),
+      leaderboard: readStoredJson(STORAGE_KEYS.LEADERBOARD, null) || [
+        { name: 'Bilal', score: 88, rank: 'Hafiz en route', date: 'Aujourd\'hui' },
+        { name: 'Amina', score: 75, rank: 'Récitant assidu', date: 'Hier' },
+      ],
+      bestQuizScore: Number(localStorage.getItem(STORAGE_KEYS.BEST_QUIZ)) || 0,
+      kutub: readStoredJson(STORAGE_KEYS.KUTUB, []),
+      quiz: {
+        active: false,
+        questions: [],
+        index: 0,
+        score: 0,
+        playerName: 'Hafiz Ami',
+      },
+      isRecording: false,
+      mediaRecorder: null,
+      audioChunks: [],
+      isLiveVoiceActive: false,
+      speechRec: null,
+      user: null,
+      voiceSpokenText: '',
+      voiceLastFinalResultIndex: -1,
+      voiceValidationDone: false,
+    };
+
+    // Migration : les sourates déjà marquées comme mémorisées avant le suivi par verset
+    // sont considérées comme entièrement connues dans la nouvelle liste détaillée.
+    state.memorizedVerses = [...new Set([
+      ...state.memorizedVerses,
+      ...state.memorizedSurahs.flatMap((surahNum) => {
+        const meta = SURAHS_META[surahNum - 1] || SURAHS_META[0];
+        return Array.from({ length: Number(meta[4]) || 0 }, (_, i) => `${surahNum}:${i + 1}`);
+      })
+    ])];
+
+    const API_BASE = '/api';
+    let progressSyncTimer = null;
+    let isApplyingRemoteProgress = false;
+
+    function saveState() {
+      try {
+      localStorage.setItem(STORAGE_KEYS.SURAH, String(state.currentSurah));
+      localStorage.setItem(STORAGE_KEYS.RECITER, state.reciter);
+      localStorage.setItem(STORAGE_KEYS.VIEW_MODE, state.viewMode);
+      localStorage.setItem(STORAGE_KEYS.TAFSIR_SRC, state.tafsirSource);
+      localStorage.setItem(STORAGE_KEYS.HIFZ_MASK, state.hifzMaskMode);
+      localStorage.setItem(STORAGE_KEYS.AUTO_SCROLL, String(state.autoScroll));
+      localStorage.setItem(STORAGE_KEYS.MEMORIZED, JSON.stringify(state.memorizedSurahs));
+      localStorage.setItem(STORAGE_KEYS.REVIEWED_VERSES, JSON.stringify(state.reviewedVerses));
+      localStorage.setItem(STORAGE_KEYS.MEMORIZED_VERSES, JSON.stringify(state.memorizedVerses));
+      localStorage.setItem(STORAGE_KEYS.LEADERBOARD, JSON.stringify(state.leaderboard));
+      localStorage.setItem(STORAGE_KEYS.BEST_QUIZ, String(state.bestQuizScore));
+      localStorage.setItem(STORAGE_KEYS.KUTUB, JSON.stringify(state.kutub));
+      } catch (error) { console.warn('Stockage local indisponible :', error && error.message ? error.message : error); }
+      if (state.user && !isApplyingRemoteProgress) scheduleProgressSync();
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white dark:bg-slate-800 border-slate-700',
+        success: 'bg-noor-700 text-white border-noor-500',
+        warn: 'bg-amber-600 text-white border-amber-400',
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-lg text-xs sm:text-sm font-medium transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. SYNCHRONIZED ACTIVE VERSE HIGHLIGHT & AUTO-SCROLL ENGINE
+    // -----------------------------------------------------------------------
+    function toggleAutoScroll() {
+      state.autoScroll = !state.autoScroll;
+      saveState();
+      syncAutoScrollButtonUI();
+      showToast(state.autoScroll ? 'Auto-scroll centré activé.' : 'Auto-scroll désactivé.', 'info');
+    }
+
+    function syncAutoScrollButtonUI() {
+      const btn = document.getElementById('autoScrollToggleBtn');
+      if (!btn) return;
+      if (state.autoScroll) {
+        btn.textContent = 'Auto-scroll : ON';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 transition';
+      } else {
+        btn.textContent = 'Auto-scroll : OFF';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 transition';
+      }
+    }
+
+    /**
+     * Moves the green active frame/highlight to `index` without re-rendering the entire DOM,
+     * and smoothly scrolls the active verse into the center of the viewport if autoScroll is ON.
+     */
+    function syncActiveVerseUI(index, shouldScroll = true) {
+      state.currentVerseIndex = index;
+
+      // Update Verse-by-Verse cards
+      document.querySelectorAll('[id^="verse-card-"]').forEach((card) => {
+        card.classList.remove('verse-card-active');
+      });
+
+      // Update Mushaf inline verse spans
+      document.querySelectorAll('[id^="mushaf-verse-"]').forEach((span) => {
+        span.classList.remove('mushaf-verse-active', 'text-noor-700', 'dark:text-noor-300', 'font-bold');
+      });
+
+      const targetEl =
+        state.viewMode === 'verse'
+          ? document.getElementById(`verse-card-${index}`)
+          : document.getElementById(`mushaf-verse-${index}`);
+
+      if (targetEl) {
+        if (state.viewMode === 'verse') {
+          targetEl.classList.add('verse-card-active');
+        } else {
+          targetEl.classList.add('mushaf-verse-active', 'text-noor-700', 'dark:text-noor-300', 'font-bold');
+        }
+
+        if (shouldScroll && state.autoScroll) {
+          targetEl.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+            inline: 'nearest'
+          });
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. THEME & GEMINI KEY MANAGEMENT
+    // -----------------------------------------------------------------------
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (saved === 'dark' || (!saved && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    function getGeminiKeyStorageKey() {
+      return `${STORAGE_KEYS.GEMINI_KEY}:${state.user?.id || 'guest'}`;
+    }
+
+    function migrateLegacyGeminiKey() {
+      const legacy = localStorage.getItem(STORAGE_KEYS.GEMINI_KEY);
+      const guestKey = `${STORAGE_KEYS.GEMINI_KEY}:guest`;
+      if (legacy && !localStorage.getItem(guestKey)) localStorage.setItem(guestKey, legacy);
+      if (legacy) localStorage.removeItem(STORAGE_KEYS.GEMINI_KEY);
+    }
+
+    function updateGeminiStatusDot() {
+      const dot = document.getElementById('geminiStatusDot');
+      const key = localStorage.getItem(getGeminiKeyStorageKey()) || '';
+      dot.className = key.trim().length > 10 ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('geminiApiKeyInput').value = localStorage.getItem(getGeminiKeyStorageKey()) || '';
+      const modal = document.getElementById('apiKeyModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+    function closeApiKeyModal() {
+      const modal = document.getElementById('apiKeyModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+    function saveGeminiApiKey() {
+      const val = document.getElementById('geminiApiKeyInput').value.trim();
+      if (val) localStorage.setItem(getGeminiKeyStorageKey(), val);
+      else localStorage.removeItem(getGeminiKeyStorageKey());
+      updateGeminiStatusDot(); closeApiKeyModal();
+      showToast(val ? 'Clé personnelle enregistrée sur cet appareil.' : 'Aucune clé enregistrée.', 'success');
+    }
+    function clearGeminiApiKey() {
+      localStorage.removeItem(getGeminiKeyStorageKey());
+      document.getElementById('geminiApiKeyInput').value = '';
+      updateGeminiStatusDot(); showToast('Votre clé personnelle a été effacée de cet appareil.', 'info');
+    }
+
+    async function apiRequest(path, options = {}) {
+      const response = await fetch(`${API_BASE}${path}`, { credentials: 'same-origin', ...options, headers: { ...(options.headers || {}) } });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.ok === false) throw new Error(data.error || `Erreur serveur (${response.status})`);
+      return data;
+    }
+
+    function openAccountModal() {
+      document.getElementById('accountMessage').textContent = '';
+      const modal = document.getElementById('accountModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+      renderAccountUI();
+    }
+    function closeAccountModal() {
+      const modal = document.getElementById('accountModal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+    function renderAccountUI() {
+      const signedIn = !!state.user;
+      document.getElementById('accountForm').classList.toggle('hidden', signedIn);
+      document.getElementById('accountSignedIn').classList.toggle('hidden', !signedIn);
+      document.getElementById('accountModalInfo').textContent = signedIn ? 'Votre compte est connecté. Votre progression peut être synchronisée.' : 'Créez un compte pour synchroniser votre progression entre vos appareils.';
+      document.getElementById('accountSignedInText').textContent = signedIn ? `${state.user.email} — ${state.user.role === 'admin' ? 'Administrateur' : 'Utilisateur'}` : '';
+      document.getElementById('accountButtonLabel').textContent = signedIn ? 'Mon compte' : 'Connexion';
+      document.getElementById('accountStatusDot').className = `w-2 h-2 rounded-full ${signedIn ? 'bg-emerald-400' : 'bg-slate-400'}`;
+      document.getElementById('adminButton').classList.toggle('hidden', state.user?.role !== 'admin');
+    }
+    function loginWithGoogle() { window.location.href = `${API_BASE}/auth/google/start`; }
+    async function submitAccount(action) {
+      const email = document.getElementById('accountEmail').value.trim();
+      const password = document.getElementById('accountPassword').value;
+      const msg = document.getElementById('accountMessage'); msg.textContent = '';
+      try {
+        const data = await apiRequest(`/auth/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+        state.user = data.user;
+        updateGeminiStatusDot(); renderAccountUI();
+        try { await syncProgressFromServer(); } catch (syncError) { console.warn('Synchronisation initiale :', syncError.message); }
+        renderDashboard();
+        msg.className = 'text-xs text-emerald-600'; msg.textContent = action === 'register' ? 'Compte créé. Vous êtes connecté.' : 'Connexion réussie.';
+      } catch (error) { msg.className = 'text-xs text-rose-600'; msg.textContent = error.message; }
+    }
+    async function logoutAccount() {
+      try { await apiRequest('/auth/logout', { method: 'POST' }); } catch (_) {}
+      state.user = null; updateGeminiStatusDot(); renderAccountUI(); closeAccountModal();
+      showToast('Déconnexion effectuée. Votre progression locale reste disponible.', 'info');
+    }
+    async function exportAccountData() {
+      try {
+        const data = await apiRequest('/account/export');
+        const blob = new Blob([JSON.stringify(data.export, null, 2)], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'noorhifz-mes-donnees.json';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+        showToast('Export téléchargé.', 'success');
+      } catch (error) { showToast(error.message, 'warn'); }
+    }
+    async function deleteAccount() {
+      if (!state.user) return;
+      const answer = prompt('Cette action est définitive : votre compte et votre progression synchronisée seront supprimés de nos serveurs (les données stockées sur cet appareil restent présentes).\n\nPour confirmer, tapez SUPPRIMER :');
+      if (answer !== 'SUPPRIMER') return;
+      try {
+        await apiRequest('/account', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: 'SUPPRIMER' }) });
+        localStorage.removeItem(getGeminiKeyStorageKey());
+        state.user = null; updateGeminiStatusDot(); renderAccountUI(); closeAccountModal();
+        showToast('Votre compte a été supprimé.', 'success');
+      } catch (error) { showToast(error.message, 'warn'); }
+    }
+    // Les sourates marquées « mémorisées » sans détail par verset (anciennes données ou autre appareil)
+    // sont considérées comme entièrement connues. Renvoie true si quelque chose a changé.
+    function expandMemorizedSurahsToVerses() {
+      let changed = false;
+      (state.memorizedSurahs || []).forEach((surahNum) => {
+        if (!state.memorizedVerses.some((key) => key.startsWith(`${surahNum}:`))) {
+          const meta = SURAHS_META[surahNum - 1] || SURAHS_META[0];
+          for (let ayah = 1; ayah <= Number(meta[4] || 0); ayah += 1) state.memorizedVerses.push(`${surahNum}:${ayah}`);
+          changed = true;
+        }
+      });
+      return changed;
+    }
+
+    function progressPayload() {
+      return { memorizedSurahs: state.memorizedSurahs, memorizedVerses: state.memorizedVerses, reviewedVerses: state.reviewedVerses, bestQuizScore: state.bestQuizScore, currentSurah: state.currentSurah };
+    }
+    function scheduleProgressSync() {
+      clearTimeout(progressSyncTimer);
+      progressSyncTimer = setTimeout(() => syncProgressNow().catch(err => console.warn('Sync NoorHifz:', err.message)), 1200);
+    }
+    async function syncProgressNow() {
+      if (!state.user) throw new Error('Connectez-vous pour synchroniser votre progression.');
+      const data = await apiRequest('/progress', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ progress: progressPayload() }) });
+      showToast('Progression synchronisée.', 'success'); return data;
+    }
+    async function syncProgressFromServer() {
+      if (!state.user) return;
+      const data = await apiRequest('/progress');
+      if (!data.progress) { await syncProgressNow(); return; }
+      isApplyingRemoteProgress = true;
+      try {
+        state.memorizedSurahs = [...new Set([...(state.memorizedSurahs || []), ...(data.progress.memorizedSurahs || [])])];
+        state.reviewedVerses = [...new Set([...(state.reviewedVerses || []), ...(data.progress.reviewedVerses || [])])];
+        state.memorizedVerses = [...new Set([...(state.memorizedVerses || []), ...(data.progress.memorizedVerses || [])])];
+        expandMemorizedSurahsToVerses();
+        state.bestQuizScore = Math.max(Number(data.progress.bestQuizScore) || 0, state.bestQuizScore || 0);
+        state.currentSurah = Math.max(1, Math.min(114, Number(data.progress.currentSurah) || state.currentSurah));
+        saveState();
+        if (typeof renderMemorizedVerseSelector === 'function') renderMemorizedVerseSelector();
+        await apiRequest('/progress', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ progress: progressPayload() }) });
+      } finally { isApplyingRemoteProgress = false; }
+    }
+    async function refreshAuthState() {
+      try { const data = await apiRequest('/auth/me'); state.user = data.user || null; }
+      catch (_) { state.user = null; }
+      renderAccountUI(); updateGeminiStatusDot();
+      if (state.user) {
+        try { await syncProgressFromServer(); }
+        catch (error) { console.warn('Progression non synchronisée :', error.message); }
+      }
+    }
+
+    async function loadSharedBooks() {
+      const box = document.getElementById('sharedBooksContainer');
+      if (!box) return;
+      box.innerHTML = '<p class="text-xs text-slate-500">Chargement…</p>';
+      try {
+        const data = await apiRequest('/books');
+        if (!data.books.length) { box.innerHTML = '<p class="text-xs text-slate-500">Aucune ressource publiée pour le moment.</p>'; return; }
+        box.innerHTML = data.books.map(book => `<article class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-stone-50 dark:bg-slate-800/70 p-3"><div><p class="font-bold text-sm">${escapeHtml(book.title)}</p><p class="text-xs text-slate-500">${escapeHtml(book.category)} · ${book.items.length} passage(s)</p></div><div class="flex gap-2">${book.hasPdf ? `<a class="text-xs font-bold text-noor-700 dark:text-noor-300 underline" href="/api/books/${encodeURIComponent(book.id)}/pdf" target="_blank" rel="noopener">Ouvrir le PDF</a>` : ''}<button class="text-xs font-bold text-noor-700 dark:text-noor-300" onclick="installSharedBook('${book.id}')">Ajouter à mes Kutub</button></div></article>`).join('');
+        window.__noorSharedBooks = data.books;
+      } catch (error) { box.innerHTML = `<p class="text-xs text-amber-600">Bibliothèque distante indisponible : ${escapeHtml(error.message)}. Le reste de l'application fonctionne localement.</p>`; }
+    }
+    function installSharedBook(id) {
+      const book = (window.__noorSharedBooks || []).find(item => item.id === id);
+      if (!book) return;
+      if (state.kutub.some(item => item.id === `shared-${id}`)) { showToast('Ce pack est déjà ajouté.', 'info'); return; }
+      state.kutub.unshift({ id: `shared-${id}`, title: book.title, category: book.category, items: book.items });
+      saveState(); renderDashboard(); showToast('Ressource ajoutée à vos Kutub.', 'success');
+    }
+    function openAdminPanel() {
+      if (state.user?.role !== 'admin') return showToast('Accès réservé à l’administrateur.', 'warn');
+      const modal = document.getElementById('adminModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+      loadAdminBooks();
+      loadAdminUsers();
+    }
+    function closeAdminPanel() { const modal = document.getElementById('adminModal'); modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    async function loadAdminBooks() {
+      const box = document.getElementById('adminBookList'); box.innerHTML = 'Chargement…';
+      try {
+        const data = await apiRequest('/admin/books');
+        box.innerHTML = data.books.length ? data.books.map(book => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-slate-700 py-2"><div><b>${escapeHtml(book.title)}</b><p class="text-xs text-slate-500">${book.published ? 'Publié' : 'Brouillon'} · ${book.hasPdf ? 'PDF présent' : 'Sans PDF'}</p></div><div class="flex gap-2"><button onclick="toggleAdminPublish('${book.id}',${!book.published})" class="text-xs underline">${book.published ? 'Dépublier' : 'Publier'}</button><button onclick="deleteAdminBook('${book.id}')" class="text-xs text-rose-600 underline">Supprimer</button></div></div>`).join('') : '<p class="text-xs text-slate-500">Aucune ressource créée.</p>';
+      } catch (error) { box.textContent = error.message; }
+    }
+    async function loadAdminUsers() {
+      const box = document.getElementById('adminUserList'); box.innerHTML = 'Chargement…';
+      try {
+        const data = await apiRequest('/admin/users');
+        box.innerHTML = data.users.map(user => `<div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 dark:border-slate-700 py-2"><div><b>${escapeHtml(user.email)}</b><p class="text-xs text-slate-500">${user.role === 'admin' ? 'Administrateur' : 'Utilisateur'}</p></div><button onclick="changeUserRole('${user.id}','${user.role === 'admin' ? 'user' : 'admin'}')" class="text-xs underline">${user.role === 'admin' ? 'Retirer admin' : 'Promouvoir admin'}</button></div>`).join('') || '<p class="text-xs text-slate-500">Aucun compte.</p>';
+      } catch (error) { box.textContent = error.message; }
+    }
+    async function changeUserRole(id, role) {
+      const action = role === 'admin' ? 'promouvoir cet utilisateur administrateur' : 'retirer ses droits administrateur';
+      if (!confirm(`Confirmer : ${action} ?`)) return;
+      try { await apiRequest(`/admin/users/${id}/role`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role }) }); await loadAdminUsers(); }
+      catch (error) { showToast(error.message, 'warn'); }
+    }
+
+    async function publishAdminBook(event) {
+      event.preventDefault(); const msg = document.getElementById('adminMessage'); msg.textContent = '';
+      try {
+        const raw = document.getElementById('adminBookItems').value.trim(); let items;
+        try { const parsed = JSON.parse(raw); items = Array.isArray(parsed) ? parsed : null; } catch (_) { items = raw.split('\n').map(line => line.trim()).filter(Boolean); }
+        if (!items?.length) throw new Error('Ajoutez au moins un passage.');
+        const data = await apiRequest('/admin/books', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: document.getElementById('adminBookTitle').value, category: document.getElementById('adminBookCategory').value, items, published: document.getElementById('adminBookPublished').checked }) });
+        const file = document.getElementById('adminBookPdf').files[0];
+        if (file) {
+          if (file.type !== 'application/pdf' || file.size > 20 * 1024 * 1024) throw new Error('Le PDF doit être valide et inférieur à 20 Mo. La fiche du livre a été créée sans PDF.');
+          await apiRequest(`/admin/books/${data.book.id}/pdf`, { method: 'PUT', headers: { 'Content-Type': 'application/pdf' }, body: file });
+        }
+        document.getElementById('adminBookForm').reset(); document.getElementById('adminBookCategory').value = 'Mémorisation';
+        msg.className = 'text-xs text-emerald-600'; msg.textContent = 'Ressource enregistrée.';
+        await loadAdminBooks(); await loadSharedBooks();
+      } catch (error) { msg.className = 'text-xs text-rose-600'; msg.textContent = error.message; }
+    }
+    async function toggleAdminPublish(id, published) {
+      try { await apiRequest(`/admin/books/${id}/publish`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ published }) }); await loadAdminBooks(); await loadSharedBooks(); }
+      catch (error) { showToast(error.message, 'warn'); }
+    }
+    async function deleteAdminBook(id) {
+      if (!confirm('Supprimer définitivement cette ressource et son PDF ?')) return;
+      try { await apiRequest(`/admin/books/${id}`, { method: 'DELETE' }); await loadAdminBooks(); await loadSharedBooks(); }
+      catch (error) { showToast(error.message, 'warn'); }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. TAB NAVIGATION
+    // -----------------------------------------------------------------------
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = `nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap ${
+          isActive
+            ? 'bg-noor-600 text-white shadow-sm'
+            : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800'
+        }`;
+      });
+      if (tabName === 'dashboard') renderDashboard();
+      else if (tabName === 'challenge') renderLeaderboard();
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. QURAN API FETCHING (ALL 114 SURAHS, FRENCH TRANSLATION, TAFSIR)
+    // -----------------------------------------------------------------------
+    function populateSurahSelect() {
+      const sel = document.getElementById('surahSelect');
+      sel.innerHTML = SURAHS_META.map(([num, enName, arName, frName, count]) =>
+        `<option value="${num}">${num}. ${enName} (${frName}) — ${count} v.</option>`
+      ).join('');
+      sel.value = String(state.currentSurah);
+      renderMemorizedVerseSelector();
+    }
+
+    function renderMemorizedVerseSelector() {
+      const container = document.getElementById('memorizedVerseCheckboxes');
+      const countLabel = document.getElementById('memorizedVerseCount');
+      if (!container || !countLabel) return;
+      const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
+      const total = Number(meta[4]) || 0;
+      const known = Array.from({ length: total }, (_, i) => i + 1)
+        .filter((ayah) => state.memorizedVerses.includes(`${state.currentSurah}:${ayah}`)).length;
+      countLabel.textContent = `${known}/${total} versets connus`;
+      container.innerHTML = Array.from({ length: total }, (_, i) => {
+        const ayah = i + 1;
+        const checked = state.memorizedVerses.includes(`${state.currentSurah}:${ayah}`);
+        return `<label class="flex items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-xs font-semibold cursor-pointer transition ${checked ? 'bg-emerald-100 dark:bg-emerald-900/40 border-emerald-400 text-emerald-800 dark:text-emerald-200' : 'bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+          <input type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500" ${checked ? 'checked' : ''} onchange="toggleMemorizedVerse(${state.currentSurah}, ${ayah})" />
+          <span>${ayah}</span>
+        </label>`;
+      }).join('');
+    }
+
+    function stepSurah(delta) {
+      let next = state.currentSurah + delta;
+      if (next < 1) next = 114;
+      if (next > 114) next = 1;
+      selectSurah(next, false);
+    }
+
+    async function selectSurah(surahNum, autoPlayFirst = false) {
+      state.currentSurah = surahNum;
+      state.currentVerseIndex = 0;
+      document.getElementById('surahSelect').value = String(surahNum);
+      renderMemorizedVerseSelector();
+      saveState();
+      updateSurahBanner();
+      await loadAndRenderSurah(surahNum);
+      prepareAudioForVerse(0, autoPlayFirst, true);
+    }
+
+    function updateSurahBanner() {
+      const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
+      const [num, enName, arName, frName, count, revType, juz] = meta;
+      document.getElementById('surahNumberBadge').textContent = `Sourate ${num} • Juz ${juz}`;
+      document.getElementById('surahRevelationBadge').textContent = revType;
+      document.getElementById('surahAyahCountBadge').textContent = `${count} Versets`;
+      document.getElementById('surahTitleDisplay').textContent = `${enName} — ${frName}`;
+      document.getElementById('surahArabicNameDisplay').textContent = `سُورَةُ ${arName}`;
+    }
+
+    function generatePhoneticFallback(arabicText) {
+      if (!arabicText) return '';
+      const map = {
+        'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'aa', 'ب': 'b', 'ت': 't', 'ث': 'th',
+        'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z',
+        'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': "'",
+        'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n',
+        'ه': 'h', 'و': 'w', 'ي': 'y', 'ى': 'a', 'ة': 'h', 'ء': "'"
+      };
+      const cleaned = arabicText.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '');
+      return cleaned.split(/\s+/).map(word =>
+        word.split('').map(ch => map[ch] || '').join('')
+      ).filter(Boolean).join(' ');
+    }
+
+    async function fetchTafsirForSurah(surahNum, tafsirSlug) {
+      const slugCandidates = tafsirSlug === 'ar-tafsir-al-tabari'
+        ? ['ar-tafsir-al-tabari', 'ar-tafsir-tabari']
+        : ['ar-tafsir-ibn-kathir'];
+
+      for (const slug of slugCandidates) {
+        // Branche « main » du projet Tafsir API d'abord, puis l'ancienne référence « @1 » en secours.
+        for (const ref of ['main', '1']) {
+          try {
+            const res = await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@${ref}/tafsir/${slug}/${surahNum}.json`);
+            if (res.ok) {
+              const json = await res.json();
+              const map = {};
+              if (Array.isArray(json.ayahs)) {
+                json.ayahs.forEach(a => {
+                  map[a.ayah || a.verse || a.numberInSurah] = a.text;
+                });
+              }
+              return map;
+            }
+          } catch (_) {}
+        }
+      }
+      return {};
+    }
+
+    async function loadAndRenderSurah(surahNum) {
+      const cacheKey = `${surahNum}_${state.tafsirSource}`;
+      const container = document.getElementById('surahContentContainer');
+
+      if (state.versesCache[cacheKey]) {
+        renderSurahVerses(state.versesCache[cacheKey]);
+        return;
+      }
+
+      container.innerHTML = `<div class="flex items-center justify-center py-14 text-sm text-slate-500 dark:text-slate-400">Chargement de la sourate ${surahNum}...</div>`;
+
+      try {
+        const endpoint = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,en.transliteration,fr.hamidullah`;
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('API response not OK');
+        const data = await res.json();
+        if (!data.data || !Array.isArray(data.data) || data.data.length < 3) {
+          throw new Error('Incomplete editions payload');
+        }
+
+        const arEdition = data.data[0].ayahs || [];
+        const trEdition = data.data[1].ayahs || [];
+        const frEdition = data.data[2].ayahs || [];
+        const tafsirMap = await fetchTafsirForSurah(surahNum, state.tafsirSource);
+
+        const merged = arEdition.map((ayah, idx) => {
+          const vNum = ayah.numberInSurah || idx + 1;
+          return {
+            numberInSurah: vNum,
+            ar: ayah.text,
+            phon: (trEdition[idx] && trEdition[idx].text) || generatePhoneticFallback(ayah.text),
+            fr: (frEdition[idx] && frEdition[idx].text) || '',
+            tafsir: tafsirMap[vNum] || 'Tafsir disponible via connexion réseau ou sélectionnez une autre sourate.'
+          };
+        });
+
+        state.versesCache[cacheKey] = merged;
+        renderSurahVerses(merged);
+      } catch (err) {
+        const fallback = LOCAL_FALLBACK_SURAHS[surahNum];
+        if (fallback) {
+          state.versesCache[cacheKey] = fallback;
+          renderSurahVerses(fallback);
+          showToast('Mode hors-ligne / secours local activé pour cette sourate.', 'warn');
+        } else {
+          const meta = SURAHS_META[surahNum - 1] || SURAHS_META[0];
+          const count = meta[4];
+          const synth = Array.from({ length: count }, (_, i) => ({
+            numberInSurah: i + 1,
+            ar: `﴿${i + 1}﴾`,
+            phon: `Verset ${i + 1}`,
+            fr: `Verset ${i + 1} — Connexion API momentanément indisponible, réessayez dans un instant.`,
+            tafsir: 'Tafsir indisponible hors connexion.'
+          }));
+          renderSurahVerses(synth);
+          showToast('Impossible de joindre api.alquran.cloud. Vérifiez votre connexion.', 'warn');
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. DISPLAY OPTIONS: MUSHAF VS VERSE-BY-VERSE, LAYERS, HIFZ MASKING
+    // -----------------------------------------------------------------------
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      saveState();
+      syncViewModeButtons();
+      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
+      if (state.versesCache[cacheKey]) {
+        renderSurahVerses(state.versesCache[cacheKey]);
+        syncActiveVerseUI(state.currentVerseIndex, true);
+      }
+    }
+
+    function syncViewModeButtons() {
+      const vBtn = document.getElementById('viewModeVerseBtn');
+      const mBtn = document.getElementById('viewModeMushafBtn');
+      if (state.viewMode === 'verse') {
+        vBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-noor-600 text-white shadow-xs transition';
+        mBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+      } else {
+        mBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold bg-noor-600 text-white shadow-xs transition';
+        vBtn.className = 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 transition';
+      }
+    }
+
+    function updateDisplayOptions() {
+      state.showArabic = document.getElementById('toggleArabic').checked;
+      state.showPhonetics = document.getElementById('togglePhonetics').checked;
+      state.showFrench = document.getElementById('toggleFrench').checked;
+      state.showTafsir = document.getElementById('toggleTafsir').checked;
+      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
+      if (state.versesCache[cacheKey]) {
+        renderSurahVerses(state.versesCache[cacheKey]);
+      }
+    }
+
+    async function changeTafsirSource(slug) {
+      state.tafsirSource = slug;
+      saveState();
+      state.showTafsir = true;
+      document.getElementById('toggleTafsir').checked = true;
+      await loadAndRenderSurah(state.currentSurah);
+    }
+
+    function setHifzMaskMode(mode) {
+      state.hifzMaskMode = mode;
+      saveState();
+      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
+      if (state.versesCache[cacheKey]) {
+        renderSurahVerses(state.versesCache[cacheKey]);
+      }
+    }
+
+    function revealAllMasked() {
+      document.querySelectorAll('.hifz-masked-block').forEach(el => el.classList.add('revealed'));
+      document.querySelectorAll('.hifz-hidden-word').forEach(el => el.classList.add('hifz-revealed-word'));
+      showToast('Tous les passages masqués sont révélés.', 'info');
+    }
+
+    function formatArabicWithHifzMask(arabicText) {
+      if (!arabicText) return '';
+      const words = arabicText.trim().split(/\s+/);
+      return words.map((word, idx) => {
+        const shouldHide = state.hifzMaskMode !== 'none' && state.hifzMaskMode !== 'verses' && (
+          (state.hifzMaskMode === 'words-even' && idx % 2 === 1) ||
+          (state.hifzMaskMode === 'first-word' && idx > 0)
+        );
+        const classes = shouldHide ? 'voice-word hifz-hidden-word px-1' : 'voice-word';
+        const click = shouldHide ? `onclick="event.stopPropagation(); this.classList.toggle('hifz-revealed-word')" title="Cliquer pour révéler"` : '';
+        return `<span class="${classes}" data-word-index="${idx}" ${click}>${escapeHtml(word)}</span>`;
+      }).join(' ');
+    }
+
+    function updateVoiceWordHighlights(statuses, currentIndex) {
+      const selector = `#verse-card-${state.currentVerseIndex} .voice-word, #mushaf-verse-${state.currentVerseIndex} .voice-word`;
+      document.querySelectorAll(selector).forEach((el) => {
+        const index = Number(el.dataset.wordIndex);
+        el.classList.remove('text-emerald-600', 'dark:text-emerald-300', 'text-rose-600', 'dark:text-rose-300', 'underline', 'decoration-2', 'underline-offset-8', 'decoration-amber-500');
+        if (statuses[index] === 'correct') el.classList.add('text-emerald-600', 'dark:text-emerald-300');
+        else if (statuses[index] === 'error') el.classList.add('text-rose-600', 'dark:text-rose-300');
+        else if (index === currentIndex) el.classList.add('underline', 'decoration-2', 'underline-offset-8', 'decoration-amber-500');
+      });
+    }
+
+    function renderSurahVerses(verses) {
+      const container = document.getElementById('surahContentContainer');
+      if (!verses || verses.length === 0) {
+        container.innerHTML = `<p class="text-center py-10 text-sm text-slate-500">Aucun verset disponible.</p>`;
+        return;
+      }
+
+      const tafsirLabel = state.tafsirSource === 'ar-tafsir-al-tabari' ? 'Tafsir At-Tabari' : 'Tafsir Ibn Kathir';
+
+      // MUSHAF VIEW
+      if (state.viewMode === 'mushaf') {
+        const mushafBody = verses.map((v, idx) => {
+          const isCurrent = idx === state.currentVerseIndex;
+          const maskedVerseClass = state.hifzMaskMode === 'verses' ? 'hifz-masked-block' : '';
+          const activeMushafClass = isCurrent ? 'mushaf-verse-active text-noor-700 dark:text-noor-300 font-bold' : '';
+          return state.showArabic
+            ? `<span id="mushaf-verse-${idx}" class="${maskedVerseClass} ${activeMushafClass} cursor-pointer" onclick="handleVerseClick(${idx}, this)">${formatArabicWithHifzMask(v.ar)}</span><span class="ayah-badge bg-noor-100 dark:bg-noor-900/70 text-noor-800 dark:text-noor-200 border border-noor-300/60">${v.numberInSurah}</span>`
+            : `<span class="ayah-badge bg-noor-100 text-noor-800">${v.numberInSurah}</span>`;
+        }).join(' ');
+
+        const secondaryNotes = (state.showPhonetics || state.showFrench || state.showTafsir)
+          ? `<div class="mt-6 pt-5 border-t border-stone-200/80 dark:border-slate-800 space-y-3 text-left">
+              ${verses.map(v => `
+                <div class="p-3 rounded-2xl bg-stone-50/90 dark:bg-slate-800/60 border border-stone-200/60 dark:border-slate-700/60 space-y-1">
+                  <div class="text-xs font-bold text-noor-700 dark:text-noor-400">Verset ${v.numberInSurah}</div>
+                  ${state.showPhonetics ? `<p class="text-xs text-slate-500 dark:text-slate-400 italic">${escapeHtml(v.phon)}</p>` : ''}
+                  ${state.showFrench ? `<p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200">${escapeHtml(v.fr)}</p>` : ''}
+                  ${state.showTafsir ? `<p class="quran-text text-base text-slate-700 dark:text-slate-300 bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl mt-1"><span class="text-xs font-sans font-bold text-gold-600 block text-left mb-1">${tafsirLabel} :</span>${escapeHtml(v.tafsir)}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>`
+          : '';
+
+        container.innerHTML = `
+          <div class="max-w-4xl mx-auto rounded-3xl bg-amber-50/40 dark:bg-slate-900/90 border border-amber-200/70 dark:border-slate-800 p-5 sm:p-8 shadow-inner">
+            ${state.showArabic ? `<div class="mushaf-page text-2xl sm:text-3xl text-slate-900 dark:text-slate-100">${mushafBody}</div>` : '<p class="text-center text-sm text-slate-500">Activez la couche Arabe pour voir la page Mushaf.</p>'}
+            ${secondaryNotes}
+          </div>
+        `;
+        return;
+      }
+
+      // VERSE-BY-VERSE VIEW
+      container.innerHTML = `<div class="space-y-3.5">${verses.map((v, idx) => {
+        const isCurrent = idx === state.currentVerseIndex;
+        const maskedClass = state.hifzMaskMode === 'verses' ? 'hifz-masked-block' : '';
+        return `
+          <article id="verse-card-${idx}" onclick="handleCardSelect(${idx})" class="rounded-2xl p-4 sm:p-5 border transition-all duration-200 cursor-pointer ${
+            isCurrent
+              ? 'verse-card-active'
+              : 'bg-white/95 dark:bg-slate-900/80 border-stone-200/80 dark:border-slate-800 hover:border-noor-300'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-noor-100 dark:bg-noor-900/70 text-noor-800 dark:text-noor-200">
+                  ${state.currentSurah}:${v.numberInSurah}
+                </span>
+                <button type="button" onclick="event.stopPropagation(); selectAndPlayVerse(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 dark:bg-slate-800 hover:bg-noor-100 dark:hover:bg-noor-900 transition">
+                  ▶ Écouter
+                </button>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); toggleVerseReviewed(${state.currentSurah}, ${v.numberInSurah})" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${
+                isVerseReviewed(state.currentSurah, v.numberInSurah)
+                  ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border-emerald-300'
+                  : 'border-stone-200 dark:border-slate-700 text-slate-500 hover:text-noor-700'
+              }">
+                ${isVerseReviewed(state.currentSurah, v.numberInSurah) ? '✓ Révisé' : 'Marquer révisé'}
+              </button>
+            </div>
+
+            ${state.showArabic ? `
+              <div onclick="event.stopPropagation(); handleVerseClick(${idx}, this)" class="quran-text text-2xl sm:text-3xl text-slate-900 dark:text-white mb-2.5 ${maskedClass}">
+                ${formatArabicWithHifzMask(v.ar)}
+              </div>
+            ` : ''}
+
+            ${state.showPhonetics ? `
+              <p class="text-xs sm:text-sm text-noor-700 dark:text-noor-400 italic mb-1.5">${escapeHtml(v.phon)}</p>
+            ` : ''}
+
+            ${state.showFrench ? `
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(v.fr)}</p>
+            ` : ''}
+
+            ${state.showTafsir ? `
+              <div class="mt-3 pt-3 border-t border-stone-100 dark:border-slate-800 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 p-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400 mb-1">${tafsirLabel}</p>
+                <p class="quran-text text-lg text-slate-800 dark:text-slate-200">${escapeHtml(v.tafsir)}</p>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('')}</div>`;
+    }
+
+    function handleCardSelect(idx) {
+      prepareAudioForVerse(idx, false, false);
+    }
+
+    function handleVerseClick(idx, el) {
+      if (state.hifzMaskMode === 'verses' && el && el.classList.contains('hifz-masked-block')) {
+        el.classList.toggle('revealed');
+      }
+      prepareAudioForVerse(idx, false, false);
+    }
+
+    function isVerseReviewed(surah, ayah) {
+      return state.reviewedVerses.includes(`${surah}:${ayah}`);
+    }
+
+    function toggleMemorizedVerse(surah, ayah) {
+      const key = `${surah}:${ayah}`;
+      const idx = state.memorizedVerses.indexOf(key);
+      if (idx >= 0) state.memorizedVerses.splice(idx, 1);
+      else state.memorizedVerses.push(key);
+      const meta = SURAHS_META[surah - 1] || SURAHS_META[0];
+      const allKnown = Array.from({ length: Number(meta[4]) || 0 }, (_, i) => `${surah}:${i + 1}`)
+        .every((verseKey) => state.memorizedVerses.includes(verseKey));
+      if (allKnown && !state.memorizedSurahs.includes(surah)) state.memorizedSurahs.push(surah);
+      if (!allKnown) state.memorizedSurahs = state.memorizedSurahs.filter((num) => num !== surah);
+      saveState();
+      renderMemorizedVerseSelector();
+      renderDashboard();
+    }
+
+    function toggleVerseReviewed(surah, ayah) {
+      const key = `${surah}:${ayah}`;
+      const idx = state.reviewedVerses.indexOf(key);
+      if (idx >= 0) state.reviewedVerses.splice(idx, 1);
+      else state.reviewedVerses.push(key);
+      saveState();
+      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
+      if (state.versesCache[cacheKey]) renderSurahVerses(state.versesCache[cacheKey]);
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. AUDIO PLAYBACK WITH REAL-TIME GREEN BORDER SYNC & AUTO-SCROLL
+    // -----------------------------------------------------------------------
+    function isFullSurahReciter(reciterKey = state.reciter) {
+      return (RECITERS[reciterKey] || RECITERS.alafasy).mode === 'surah';
+    }
+
+    function syncAudioControlsMode() {
+      const full = isFullSurahReciter();
+      const repeatLabel = document.getElementById('repeatAudioLabel');
+      const nextLabel = document.getElementById('autoNextAudioLabel');
+      const playButton = document.getElementById('playPauseBtn');
+      if (repeatLabel) repeatLabel.textContent = full ? 'Boucle sourate' : 'Boucle verset';
+      if (nextLabel) nextLabel.textContent = full ? 'Sourate suivante' : 'Verset suivant';
+      if (playButton && document.getElementById('quranAudio').paused) {
+        playButton.textContent = full ? '▶ Lire la sourate' : '▶ Lire le verset';
+      }
+    }
+
+    function changeReciter(reciterKey) {
+      if (!RECITERS[reciterKey]) reciterKey = 'alafasy';
+      const audioEl = document.getElementById('quranAudio');
+      const wasPlaying = !audioEl.paused;
+      state.reciter = reciterKey;
+      saveState();
+      syncAudioControlsMode();
+      prepareAudioForVerse(state.currentVerseIndex, wasPlaying, false);
+      const reciter = RECITERS[reciterKey];
+      if (reciter.mode === 'surah') {
+        showToast('Al-Luhaidan : fichiers audio par sourate entière. Le saut et la répétition par verset ne sont pas disponibles.', 'info');
+      } else {
+        showToast(`Récitateur : ${reciter.name}`, 'info');
+      }
+    }
+
+    function buildVerseAudioUrl(surahNum, ayahNum, reciterKey) {
+      const r = RECITERS[reciterKey] || RECITERS.alafasy;
+      const sPad = String(surahNum).padStart(3, '0');
+      const aPad = String(ayahNum).padStart(3, '0');
+      // Al-Luhaidan est hébergé en fichiers d'une sourate complète (001.mp3…114.mp3),
+      // contrairement aux autres récitants ici chargés verset par verset.
+      if (r.mode === 'surah') return `${r.baseUrl}${sPad}.mp3`;
+      return `https://everyayah.com/data/${r.everyAyahFolder}/${sPad}${aPad}.mp3`;
+    }
+
+    async function playAudioSafely(audioEl) {
+      try {
+        await audioEl.play();
+      } catch (error) {
+        console.warn('Lecture audio impossible :', error);
+        if (error && error.name === 'NotAllowedError') {
+          showToast('Appuyez sur Lire pour autoriser la lecture audio.', 'warn');
+        } else {
+          showToast('Cette piste audio ne peut pas être lue. Vérifiez votre connexion puis réessayez.', 'warn');
+        }
+      }
+    }
+
+    function prepareAudioForVerse(index, autoPlay = false, shouldScroll = true) {
+      const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
+      const maxAyah = meta[4];
+      let safeIdx = Math.max(0, Math.min(index, maxAyah - 1));
+      const fullSurahMode = isFullSurahReciter();
+      // Al-Luhaidan n'a pas de minutage par ayah : on reste au début de la sourate
+      // pour ne jamais afficher un faux alignement entre le lecteur et le texte.
+      if (fullSurahMode && safeIdx !== 0) {
+        safeIdx = 0;
+        showToast('Cette récitation est disponible par sourate entière : lecture depuis le début.', 'info');
+      }
+      const ayahNum = safeIdx + 1;
+      if (safeIdx !== state.currentVerseIndex) {
+        state.voiceSpokenText = '';
+        state.voiceValidationDone = false;
+      }
+
+      syncActiveVerseUI(safeIdx, shouldScroll);
+
+      const audioEl = document.getElementById('quranAudio');
+      const reciterObj = RECITERS[state.reciter] || RECITERS.alafasy;
+      const nextSrc = buildVerseAudioUrl(state.currentSurah, ayahNum, state.reciter);
+      const currentSrc = audioEl.getAttribute('src') || '';
+      const sourceChanged = !currentSrc || new URL(currentSrc, window.location.href).href !== new URL(nextSrc, window.location.href).href;
+
+      if (sourceChanged) {
+        audioEl.pause();
+        audioEl.src = nextSrc;
+        audioEl.load();
+      }
+
+      syncAudioControlsMode();
+      document.getElementById('audioVerseTitle').textContent = fullSurahMode
+        ? `Sourate ${state.currentSurah} • ${reciterObj.name} — sourate complète`
+        : `Sourate ${state.currentSurah} • Verset ${ayahNum} / ${maxAyah} (${reciterObj.name})`;
+      document.getElementById('audioStatusHint').textContent = fullSurahMode
+        ? 'Lecture de la sourate entière : défilement estimé selon la progression audio et la longueur des versets (pas de timecodes exacts).'
+        : `Piste ${String(state.currentSurah).padStart(3, '0')}${String(ayahNum).padStart(3, '0')}.mp3 — encadré vert synchronisé`;
+
+      if (autoPlay) playAudioSafely(audioEl);
+    }
+
+    function togglePlayCurrentVerse() {
+      const audioEl = document.getElementById('quranAudio');
+      if (!audioEl.getAttribute('src')) prepareAudioForVerse(state.currentVerseIndex, false, true);
+      if (audioEl.paused) {
+        syncActiveVerseUI(state.currentVerseIndex, true);
+        playAudioSafely(audioEl);
+      } else {
+        audioEl.pause();
+      }
+    }
+
+    function selectAndPlayVerse(idx) {
+      if (isFullSurahReciter() && idx !== 0) {
+        showToast('Al-Luhaidan est disponible en sourate complète : la lecture repart du début.', 'info');
+      }
+      prepareAudioForVerse(idx, true, true);
+    }
+
+    function playPrevVerse() {
+      if (isFullSurahReciter()) {
+        if (state.currentSurah > 1) selectSurah(state.currentSurah - 1, true);
+        else showToast('Vous êtes déjà sur la première sourate.', 'info');
+        return;
+      }
+      if (state.currentVerseIndex > 0) {
+        prepareAudioForVerse(state.currentVerseIndex - 1, true, true);
+      } else if (state.currentSurah > 1) {
+        selectSurah(state.currentSurah - 1, true);
+      }
+    }
+
+    function playNextVerse() {
+      if (isFullSurahReciter()) {
+        if (state.currentSurah < 114) selectSurah(state.currentSurah + 1, true);
+        else showToast('Vous êtes à la fin du Coran.', 'info');
+        return;
+      }
+      const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
+      if (state.currentVerseIndex + 1 < meta[4]) {
+        prepareAudioForVerse(state.currentVerseIndex + 1, true, true);
+      } else if (state.currentSurah < 114) {
+        selectSurah(state.currentSurah + 1, true);
+      }
+    }
+
+    function setupAudioListeners() {
+      const audioEl = document.getElementById('quranAudio');
+      const btn = document.getElementById('playPauseBtn');
+      syncAudioControlsMode();
+      audioEl.addEventListener('play', () => {
+        btn.textContent = '⏸ Pause';
+        syncActiveVerseUI(state.currentVerseIndex, true);
+      });
+      audioEl.addEventListener('pause', () => {
+        btn.textContent = isFullSurahReciter() ? '▶ Lire la sourate' : '▶ Lire le verset';
+      });
+      audioEl.addEventListener('timeupdate', () => {
+        if (!isFullSurahReciter() || !state.autoScroll || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+        const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
+        const verses = state.versesCache[cacheKey];
+        if (!Array.isArray(verses) || !verses.length) return;
+        // Approximation : répartit la durée totale selon le nombre de mots arabes de chaque verset.
+        // Le fichier Al-Luhaidan n'expose pas de timecodes exacts par verset.
+        const weights = verses.map((verse) => Math.max(1, String(verse.ar || '').trim().split(/\s+/).filter(Boolean).length));
+        const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+        const progress = Math.min(1, Math.max(0, audioEl.currentTime / audioEl.duration)) * totalWeight;
+        let accumulated = 0;
+        let estimatedIndex = 0;
+        for (let i = 0; i < weights.length; i += 1) {
+          accumulated += weights[i];
+          if (progress < accumulated) { estimatedIndex = i; break; }
+          estimatedIndex = i;
+        }
+        if (estimatedIndex !== state.currentVerseIndex) syncActiveVerseUI(estimatedIndex, true);
+      });
+      audioEl.addEventListener('error', () => {
+        const code = audioEl.error ? audioEl.error.code : 0;
+        console.error('Erreur lecteur audio HTML5, code :', code, 'source :', audioEl.currentSrc);
+        document.getElementById('audioStatusHint').textContent = 'Erreur de chargement audio. Essayez un autre récitateur ou réessayez dans quelques instants.';
+      });
+      audioEl.addEventListener('ended', () => {
+        const repeatLoop = document.getElementById('repeatVerseToggle').checked;
+        const autoNext = document.getElementById('autoNextVerseToggle').checked;
+        if (repeatLoop) {
+          audioEl.currentTime = 0;
+          if (!isFullSurahReciter()) syncActiveVerseUI(state.currentVerseIndex, true);
+          playAudioSafely(audioEl);
+        } else if (autoNext) {
+          playNextVerse();
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. LIVE VOICE TRACKING, GEMINI AI CORRECTION & SIMULATION
+    // -----------------------------------------------------------------------
+    function getCurrentVerseObject() {
+      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
+      const list = state.versesCache[cacheKey];
+      if (list && list[state.currentVerseIndex]) return list[state.currentVerseIndex];
+      return { numberInSurah: state.currentVerseIndex + 1, ar: '', fr: '' };
+    }
+
+    function normalizeArabic(text) {
+      return String(text || '')
+        .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+        .replace(/[إأآٱ]/g, 'ا')
+        .replace(/ى/g, 'ي')
+        .replace(/ة/g, 'ه')
+        .replace(/[^\u0621-\u064A\s]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function toggleLiveVoiceTracking() {
+      const btn = document.getElementById('liveVoiceBtn');
+      const box = document.getElementById('recitationFeedbackBox');
+
+      if (state.isLiveVoiceActive) {
+        state.isLiveVoiceActive = false;
+        if (state.speechRec) {
+          try { state.speechRec.stop(); } catch (_) {}
+          state.speechRec = null;
+        }
+        btn.textContent = 'Suivi direct';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition';
+        return;
+      }
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        box.innerHTML = `<p class="text-amber-600 font-medium">Reconnaissance vocale directe non disponible sur ce navigateur. Utilisez <strong>Corriger IA</strong> ou <strong>Simuler</strong>.</p>`;
+        return;
+      }
+
+      const rec = new SpeechRec();
+      state.voiceSpokenText = '';
+      state.voiceLastFinalResultIndex = -1;
+      state.voiceValidationDone = false;
+      rec.lang = 'ar-SA';
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      rec.onstart = () => {
+        state.isLiveVoiceActive = true;
+        btn.textContent = 'Arrêter suivi';
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition';
+        syncActiveVerseUI(state.currentVerseIndex, true);
+        updateVoiceWordHighlights([], 0);
+        box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Suivi vocal direct actif — récitez à voix haute. Le suivi des mots est indicatif.</p>`;
+      };
+
+      rec.onresult = (event) => {
+        let interim = '';
+        for (let i = Math.max(event.resultIndex || 0, state.voiceLastFinalResultIndex + 1); i < event.results.length; i++) {
+          const result = event.results[i];
+          if (result.isFinal) {
+            state.voiceSpokenText += `${result[0].transcript} `;
+            state.voiceLastFinalResultIndex = i;
+          } else {
+            interim += `${result[0].transcript} `;
+          }
+        }
+        const transcript = `${state.voiceSpokenText} ${interim}`.trim();
+        const spokenNorm = normalizeArabic(transcript);
+        const verse = getCurrentVerseObject();
+        const expectedWords = normalizeArabic(verse.ar).split(/\s+/).filter(Boolean);
+        const spokenWords = spokenNorm.split(/\s+/).filter(Boolean);
+        const statuses = [];
+        let correctCount = 0;
+        for (let i = 0; i < expectedWords.length; i++) {
+          if (i < spokenWords.length) {
+            if (expectedWords[i] === spokenWords[i]) { statuses[i] = 'correct'; correctCount++; }
+            else statuses[i] = 'error';
+          }
+        }
+        updateVoiceWordHighlights(statuses, Math.min(spokenWords.length, expectedWords.length - 1));
+        box.innerHTML = `
+          <div class="font-bold text-emerald-700 dark:text-emerald-300">Suivi estimatif : ${state.currentSurah}:${verse.numberInSurah}</div>
+          <p class="text-xs text-slate-500 mb-2">Vert : mot reconnu identique · Rouge : différence détectée · Souligné : prochain mot attendu. La reconnaissance vocale peut se tromper : ce n'est pas une validation du Tajwid.</p>
+          <div class="quran-text text-base text-slate-800 dark:text-slate-100">${escapeHtml(transcript || 'En attente de votre récitation…')}</div>
+          <p class="text-xs text-slate-500 mt-2">Correspondances détectées : ${correctCount} / ${expectedWords.length}</p>
+        `;
+
+        if (!state.voiceValidationDone && expectedWords.length > 0 && correctCount === expectedWords.length) {
+          state.voiceValidationDone = true;
+          const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
+          if (state.currentVerseIndex + 1 < meta[4]) {
+            const nextIndex = state.currentVerseIndex + 1;
+            state.voiceSpokenText = '';
+            prepareAudioForVerse(nextIndex, false, true);
+            state.voiceValidationDone = false;
+            showToast(`Tous les mots ont été reconnus pour le verset ${verse.numberInSurah}. Vérifiez la récitation puis continuez.`, 'success');
+          } else {
+            box.innerHTML += `<p class="text-emerald-700 dark:text-emerald-300 font-bold mt-2">Fin de la sourate atteinte.</p>`;
+          }
+        }
+      };
+
+      rec.onerror = () => {
+        state.isLiveVoiceActive = false;
+        btn.textContent = 'Suivi direct';
+      };
+
+      rec.onend = () => {
+        if (state.isLiveVoiceActive) {
+          try { rec.start(); } catch (_) {}
+        }
+      };
+
+      state.speechRec = rec;
+      rec.start();
+    }
+
+    function runSimulationRecitation() {
+      const verse = getCurrentVerseObject();
+      const box = document.getElementById('recitationFeedbackBox');
+      syncActiveVerseUI(state.currentVerseIndex, true);
+
+      box.innerHTML = `
+        <div class="font-bold text-noor-700 dark:text-noor-400">Simulation — Sourate ${state.currentSurah}, Verset ${verse.numberInSurah}</div>
+        <div class="quran-text text-lg text-slate-900 dark:text-white">${escapeHtml(verse.ar || 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ')}</div>
+        <p class="text-slate-700 dark:text-slate-300">
+          <strong>Verset validé (96%) :</strong> Passage automatique au verset suivant avec synchronisation de l'encadré vert...
+        </p>
+      `;
+
+      setTimeout(() => {
+        const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
+        if (state.currentVerseIndex + 1 < meta[4]) {
+          prepareAudioForVerse(state.currentVerseIndex + 1, false, true);
+        }
+      }, 900);
+    }
+
+    async function toggleMicRecording() {
+      const box = document.getElementById('recitationFeedbackBox');
+      const label = document.getElementById('micBtnLabel');
+      const dot = document.getElementById('micDot');
+
+      if (!state.isRecording) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          box.innerHTML = `<p class="text-amber-600 font-medium">Micro indisponible sur ce navigateur. Utilisez <strong>Simuler</strong>.</p>`;
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.audioChunks = [];
+          const recordingTarget = { surah: state.currentSurah, index: state.currentVerseIndex, verse: getCurrentVerseObject() };
+          state.mediaRecorder = new MediaRecorder(stream);
+          state.mediaRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) state.audioChunks.push(e.data);
+          };
+          state.mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(state.audioChunks, { type: state.mediaRecorder.mimeType || 'audio/webm' });
+            await analyzeAudioWithGemini(blob, recordingTarget);
+          };
+          state.mediaRecorder.start();
+          state.isRecording = true;
+          clearTimeout(state.recordingTimeout);
+          state.recordingTimeout = setTimeout(() => {
+            if (state.isRecording) { showToast('Durée maximale atteinte (2 min) : analyse en cours.', 'info'); toggleMicRecording(); }
+          }, MAX_RECORDING_SECONDS * 1000);
+          label.textContent = 'Analyser IA';
+          dot.classList.add('animate-ping');
+          syncActiveVerseUI(state.currentVerseIndex, true);
+          box.innerHTML = `<p class="text-rose-600 dark:text-rose-400 font-bold">● Enregistrement en cours... Récitez le verset encadré en vert puis cliquez sur Analyser IA.</p>`;
+        } catch (err) {
+          box.innerHTML = `<p class="text-amber-600 font-medium">Autorisation micro refusée ou indisponible. Vous pouvez utiliser <strong>Simuler</strong>.</p>`;
+        }
+      } else {
+        clearTimeout(state.recordingTimeout);
+        state.isRecording = false;
+        label.textContent = 'Corriger IA';
+        dot.classList.remove('animate-ping');
+        if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+          state.mediaRecorder.stop();
+        }
+      }
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64 = String(reader.result || '').split(',')[1] || '';
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // Modèles Gemini essayés dans l'ordre (Google renomme et retire régulièrement ses modèles :
+    // si le premier n'existe plus pour la clé de l'utilisateur, on passe au suivant).
+    const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
+    const MAX_RECORDING_SECONDS = 120;
+
+    function encodeWav16(samples, sampleRate) {
+      const dataLen = samples.length * 2;
+      const buf = new ArrayBuffer(44 + dataLen);
+      const v = new DataView(buf);
+      const str = (offset, s) => { for (let i = 0; i < s.length; i++) v.setUint8(offset + i, s.charCodeAt(i)); };
+      str(0, 'RIFF'); v.setUint32(4, 36 + dataLen, true); str(8, 'WAVE');
+      str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      str(36, 'data'); v.setUint32(40, dataLen, true);
+      let o = 44;
+      for (let i = 0; i < samples.length; i++, o += 2) {
+        const s = Math.max(-1, Math.min(1, samples[i]));
+        v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      }
+      return buf;
+    }
+
+    // Gemini lit sans surprise le WAV : on convertit l'enregistrement (webm/mp4 selon le navigateur)
+    // en WAV mono 16 kHz. En cas d'échec de conversion, on envoie l'enregistrement tel quel.
+    async function prepareAudioForGemini(blob) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx || typeof OfflineAudioContext === 'undefined') throw new Error('Web Audio indisponible');
+        const ctx = new Ctx();
+        let decoded;
+        try { decoded = await ctx.decodeAudioData(await blob.arrayBuffer()); }
+        finally { try { Promise.resolve(ctx.close()).catch(() => {}); } catch (_) {} }
+        const rate = 16000;
+        const offline = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * rate)), rate);
+        const src = offline.createBufferSource();
+        src.buffer = decoded; src.connect(offline.destination); src.start();
+        const samples = (await offline.startRendering()).getChannelData(0);
+        let peak = 0;
+        for (let i = 0; i < samples.length; i++) { const a = Math.abs(samples[i]); if (a > peak) peak = a; }
+        const wav = new Blob([encodeWav16(samples, rate)], { type: 'audio/wav' });
+        return { base64: await blobToBase64(wav), mimeType: 'audio/wav', duration: decoded.duration, peak };
+      } catch (_) {
+        return { base64: await blobToBase64(blob), mimeType: (blob.type || 'audio/webm').split(';')[0], duration: null, peak: null };
+      }
+    }
+
+    function describeGeminiFailure(status, detail) {
+      const text = String(detail || '');
+      if ((status === 400 && /api key not valid|api_key_invalid|invalid api key/i.test(text)) || status === 401) return 'Clé API invalide. Vérifiez-la dans « Clé Gemini ».';
+      if (status === 403) return 'Clé refusée par Google (supprimée, restreinte à un autre site, ou API non activée).';
+      if (status === 429) return 'Quota Gemini atteint (limite par minute ou par jour). Patientez un moment puis réessayez.';
+      if (status >= 500) return 'Les serveurs Gemini rencontrent un problème. Réessayez dans quelques instants.';
+      return `Gemini a refusé la demande${text ? ` : ${text.slice(0, 160)}` : '.'}`;
+    }
+
+    async function analyzeAudioWithGemini(audioBlob, target) {
+      const box = document.getElementById('recitationFeedbackBox');
+      // Verset et sourate figés au moment où l'enregistrement a commencé (la page a pu changer de verset depuis)
+      const verse = (target && target.verse) || getCurrentVerseObject();
+      const surahNum = (target && target.surah) || state.currentSurah;
+      const apiKey = (localStorage.getItem(getGeminiKeyStorageKey()) || '').trim();
+
+      if (!apiKey) {
+        box.innerHTML = `
+          <p class="font-bold text-amber-600 dark:text-amber-400">Clé API Gemini non configurée.</p>
+          <p class="text-slate-600 dark:text-slate-300">Cliquez sur <strong>Clé Gemini</strong> en haut à droite pour ajouter votre clé personnelle, ou testez avec <strong>Simuler</strong>.</p>
+        `;
+        return;
+      }
+
+      box.innerHTML = `<p class="text-noor-700 dark:text-noor-400 font-semibold">Analyse de votre récitation par Gemini en cours...</p>`;
+
+      try {
+        const audio = await prepareAudioForGemini(audioBlob);
+        if (audio.duration !== null && audio.duration < 0.8) throw new Error('Enregistrement trop court : récitez le verset en entier avant de cliquer sur Analyser.');
+        if (audio.peak !== null && audio.peak < 0.01) throw new Error("Aucun son détecté : vérifiez que le bon micro est sélectionné et rapprochez-vous.");
+
+        const prompt = `Tu es un professeur de Coran, de Hifz et de Tajwid (récitation Hafs 'an 'Asim), bienveillant, précis et honnête.
+La sourate cible est la sourate ${surahNum}, verset ${verse.numberInSurah}.
+Texte coranique attendu : ${verse.ar}
+Écoute l'enregistrement audio de l'utilisateur (n'imagine pas qu'il a récité le texte attendu : base-toi sur ce que tu entends) et réponds en français, de façon courte :
+1) Fidélité de la mémorisation : mots oubliés, ajoutés ou inversés.
+2) Points de Tajwid à améliorer (prononciation des lettres, madd, ghunna, qalqala, idgham...), en nommant la règle.
+3) Un court encouragement.
+Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'audio est silencieux ou ne correspond pas au verset, dis-le clairement.`;
+
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: audio.mimeType, data: audio.base64 } }] }]
+        };
+
+        let response = null;
+        let data = null;
+        for (const model of GEMINI_MODELS) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 90000);
+          try {
+            response = await fetch(`${GEMINI_ENDPOINT}${model}:generateContent`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              body: JSON.stringify(payload),
+              signal: controller.signal
+            });
+          } catch (networkError) {
+            throw new Error(networkError && networkError.name === 'AbortError'
+              ? "Gemini n'a pas répondu à temps. Réessayez avec un enregistrement plus court."
+              : 'Impossible de joindre Gemini. Vérifiez votre connexion internet.');
+          } finally { clearTimeout(timer); }
+          data = await response.json().catch(() => ({}));
+          if (response.status !== 404) break; // modèle introuvable : on essaie le suivant
+        }
+        if (!response.ok) throw new Error(describeGeminiFailure(response.status, data?.error?.message));
+
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const text = parts.filter(p => p && p.text && !p.thought).map(p => p.text).join('\n').trim();
+        if (!text) {
+          if (data?.promptFeedback?.blockReason) throw new Error("Gemini a refusé d'analyser cet enregistrement.");
+          throw new Error('Gemini n’a renvoyé aucune réponse exploitable. Réessayez.');
+        }
+
+        box.innerHTML = `<div class="whitespace-pre-line text-slate-800 dark:text-slate-200 leading-relaxed">${escapeHtml(text)}</div>
+          <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Analyse indicative générée par IA : elle peut se tromper et ne remplace pas un professeur qualifié.</p>`;
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600 font-medium">Erreur Gemini : ${escapeHtml(err.message || 'Échec de l’analyse')}</p>`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. HIFZ MEMORIZATION TEST & FRIEND CHALLENGE SCORE
+    // -----------------------------------------------------------------------
+    function getQuizRank(pct) {
+      if (pct >= 95) return 'Maître Hafiz';
+      if (pct >= 80) return 'Hafiz en route';
+      if (pct >= 60) return 'Récitant assidu';
+      if (pct >= 40) return 'Étudiant motivé';
+      return 'Apprenti';
+    }
+
+    async function startHifzQuiz() {
+      const playerName = (document.getElementById('quizPlayerName').value || 'Hafiz Ami').trim();
+      const scope = document.getElementById('quizScopeSelect').value;
+      const count = Number(document.getElementById('quizQuestionCount').value) || 8;
+
+      let candidateSurahs = [state.currentSurah];
+      if (scope === 'juz-30') {
+        candidateSurahs = SURAHS_META.filter(s => s[6] === 30).map(s => s[0]);
+      } else if (scope === 'short-surahs') {
+        candidateSurahs = SURAHS_META.filter(s => s[0] >= 93).map(s => s[0]);
+      } else if (scope === 'all-114') {
+        candidateSurahs = SURAHS_META.map(s => s[0]);
+      }
+
+      const shuffledSurahs = [...candidateSurahs].sort(() => Math.random() - 0.5).slice(0, 6);
+      const pool = [];
+      for (const sNum of shuffledSurahs) {
+        const key = `${sNum}_${state.tafsirSource}`;
+        if (!state.versesCache[key]) {
+          await loadAndRenderSurah(sNum);
+        }
+        const vList = state.versesCache[key] || LOCAL_FALLBACK_SURAHS[sNum] || [];
+        for (let i = 0; i < vList.length - 1; i++) {
+          pool.push({
+            surah: sNum,
+            promptAyah: vList[i],
+            nextAyah: vList[i + 1],
+          });
+        }
+      }
+
+      if (pool.length === 0) {
+        const f = LOCAL_FALLBACK_SURAHS[112];
+        pool.push({ surah: 112, promptAyah: f[0], nextAyah: f[1] });
+      }
+
+      const selected = pool.sort(() => Math.random() - 0.5).slice(0, Math.min(count, pool.length));
+      const questions = selected.map((item) => {
+        const distractors = pool
+          .filter(p => p.nextAyah.ar !== item.nextAyah.ar)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3)
+          .map(p => p.nextAyah.ar);
+
+        while (distractors.length < 3) {
+          distractors.push(`﴿${Math.floor(Math.random() * 100) + 1}﴾`);
+        }
+
+        const options = [item.nextAyah.ar, ...distractors].sort(() => Math.random() - 0.5);
+        return {
+          surah: item.surah,
+          promptAr: item.promptAyah.ar,
+          promptFr: item.promptAyah.fr,
+          correctAr: item.nextAyah.ar,
+          options,
+          answered: false,
+        };
+      });
+
+      state.quiz = {
+        active: true,
+        questions,
+        index: 0,
+        score: 0,
+        playerName,
+      };
+
+      document.getElementById('quizSetupPanel').classList.add('hidden');
+      document.getElementById('quizResultPanel').classList.add('hidden');
+      document.getElementById('quizActivePanel').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = state.quiz.questions[state.quiz.index];
+      const total = state.quiz.questions.length;
+      const meta = SURAHS_META[q.surah - 1] || SURAHS_META[0];
+
+      document.getElementById('quizProgressLabel').textContent = `Question ${state.quiz.index + 1} / ${total}`;
+      document.getElementById('quizLiveScoreLabel').textContent = `Score : ${state.quiz.score} pts`;
+      document.getElementById('quizPromptText').textContent = `Sourate ${q.surah} (${meta[1]}) — Quel est le verset suivant ?`;
+      document.getElementById('quizArabicPrompt').textContent = q.promptAr;
+      document.getElementById('quizTranslationHint').textContent = q.promptFr ? `Traduction : ${q.promptFr}` : '';
+
+      const grid = document.getElementById('quizOptionsGrid');
+      grid.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" onclick="answerQuizOption(${idx})" class="w-full text-right p-3.5 rounded-2xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-noor-500 hover:bg-noor-50/50 dark:hover:bg-slate-800 transition">
+          <span class="quran-text text-xl text-slate-900 dark:text-white">${escapeHtml(opt)}</span>
+        </button>
+      `).join('');
+    }
+
+    function answerQuizOption(optIdx) {
+      const q = state.quiz.questions[state.quiz.index];
+      if (q.answered) return;
+      q.answered = true;
+
+      const chosen = q.options[optIdx];
+      const isCorrect = chosen === q.correctAr;
+      if (isCorrect) {
+        state.quiz.score += 10;
+        showToast('Bonne réponse ! +10 pts', 'success');
+      } else {
+        showToast('Pas tout à fait, continuez !', 'warn');
+      }
+
+      document.getElementById('quizLiveScoreLabel').textContent = `Score : ${state.quiz.score} pts`;
+
+      setTimeout(() => {
+        if (state.quiz.index + 1 < state.quiz.questions.length) {
+          state.quiz.index += 1;
+          renderQuizQuestion();
+        } else {
+          finishHifzQuiz();
+        }
+      }, 450);
+    }
+
+    function finishHifzQuiz() {
+      const totalPts = state.quiz.questions.length * 10;
+      const pct = totalPts > 0 ? Math.round((state.quiz.score / totalPts) * 100) : 0;
+      const rank = getQuizRank(pct);
+
+      if (pct > state.bestQuizScore) state.bestQuizScore = pct;
+
+      state.leaderboard.push({
+        name: state.quiz.playerName,
+        score: pct,
+        rank,
+        date: 'Maintenant'
+      });
+      state.leaderboard.sort((a, b) => b.score - a.score);
+      saveState();
+      renderLeaderboard();
+
+      document.getElementById('quizActivePanel').classList.add('hidden');
+      document.getElementById('quizResultPanel').classList.remove('hidden');
+      document.getElementById('quizFinalScoreTitle').textContent = `${pct}% (${state.quiz.score} / ${totalPts} pts)`;
+      document.getElementById('quizRankBadge').textContent = `Rang : ${rank}`;
+      document.getElementById('quizSummaryText').textContent =
+        `${state.quiz.playerName} a obtenu ${pct}% de réussite avec le rang "${rank}". Partagez votre score pour défier vos amis !`;
+    }
+
+    function resetQuizToSetup() {
+      document.getElementById('quizResultPanel').classList.add('hidden');
+      document.getElementById('quizActivePanel').classList.add('hidden');
+      document.getElementById('quizSetupPanel').classList.remove('hidden');
+    }
+
+    function shareChallengeScore() {
+      const totalPts = state.quiz.questions.length * 10;
+      const pct = totalPts > 0 ? Math.round((state.quiz.score / totalPts) * 100) : 0;
+      const rank = getQuizRank(pct);
+      const text = `Défi NoorHifz : ${state.quiz.playerName} a obtenu ${pct}% (${rank}) au Test de Mémorisation du Coran ! Ferez-vous mieux ?`;
+      copyTextFallback(text, 'Message de défi copié dans le presse-papiers !');
+    }
+
+    function addFriendScore(e) {
+      e.preventDefault();
+      const name = document.getElementById('friendNameInput').value.trim();
+      const score = Math.max(0, Math.min(100, Number(document.getElementById('friendScoreInput').value) || 0));
+      if (!name) return;
+      state.leaderboard.push({
+        name,
+        score,
+        rank: getQuizRank(score),
+        date: 'Ajouté'
+      });
+      state.leaderboard.sort((a, b) => b.score - a.score);
+      saveState();
+      renderLeaderboard();
+      document.getElementById('friendNameInput').value = '';
+      document.getElementById('friendScoreInput').value = '';
+      showToast(`Score de ${name} (${score}%) ajouté au classement.`, 'success');
+    }
+
+    function clearLeaderboard() {
+      state.leaderboard = [];
+      saveState();
+      renderLeaderboard();
+      showToast('Classement réinitialisé.', 'info');
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboardList');
+      if (!state.leaderboard.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">Aucun score enregistré pour le moment.</p>`;
+        return;
+      }
+      list.innerHTML = state.leaderboard.map((entry, idx) => `
+        <div class="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-slate-800/70 border border-stone-200/70 dark:border-slate-700">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold ${
+              idx === 0 ? 'bg-gold-400/30 text-gold-600 dark:text-gold-400' : 'bg-stone-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+            }">#${idx + 1}</span>
+            <div>
+              <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(entry.name)}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">${escapeHtml(entry.rank)} • ${escapeHtml(entry.date)}</p>
+            </div>
+          </div>
+          <span class="text-sm sm:text-base font-extrabold text-noor-700 dark:text-noor-400">${entry.score}%</span>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. USER PROGRESS DASHBOARD & CUSTOM KUTUB / MEMORIZATION PACKS
+    // -----------------------------------------------------------------------
+    function markCurrentSurahMemorized() {
+      const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
+      const keys = Array.from({ length: Number(meta[4]) || 0 }, (_, i) => `${state.currentSurah}:${i + 1}`);
+      state.memorizedVerses = [...new Set([...state.memorizedVerses, ...keys])];
+      if (!state.memorizedSurahs.includes(state.currentSurah)) state.memorizedSurahs.push(state.currentSurah);
+      saveState();
+      renderMemorizedVerseSelector();
+      renderDashboard();
+      showToast(`Tous les versets de la sourate ${state.currentSurah} sont marqués comme connus.`, 'success');
+    }
+
+    function toggleMemorizedSurah(surahNum) {
+      const idx = state.memorizedSurahs.indexOf(surahNum);
+      const meta = SURAHS_META[surahNum - 1] || SURAHS_META[0];
+      const keys = Array.from({ length: Number(meta[4]) || 0 }, (_, i) => `${surahNum}:${i + 1}`);
+      if (idx >= 0) {
+        state.memorizedSurahs.splice(idx, 1);
+        state.memorizedVerses = state.memorizedVerses.filter((key) => !key.startsWith(`${surahNum}:`));
+      } else {
+        state.memorizedSurahs.push(surahNum);
+        state.memorizedVerses = [...new Set([...state.memorizedVerses, ...keys])];
+      }
+      saveState();
+      renderDashboard();
+      renderMemorizedVerseSelector();
+    }
+
+    function installPresetPack(packKey) {
+      if (packKey === 'hisn') {
+        if (state.kutub.some(k => k.id === 'preset-hisn')) {
+          showToast('Pack Invocations Matin/Soir déjà installé.', 'info');
+          return;
+        }
+        state.kutub.unshift({
+          id: 'preset-hisn',
+          title: 'Invocations Matin & Soir (Sélection)',
+          category: 'Adhkar',
+          items: [
+            'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ — Nous voici au matin et la royauté appartient à Allah.',
+            'اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا — Ô Allah, c’est par Toi que nous atteignons le matin et le soir.'
+          ]
+        });
+      } else if (packKey === 'nawawi') {
+        if (state.kutub.some(k => k.id === 'preset-nawawi')) {
+          showToast('Pack 40 Hadiths (Extraits) déjà installé.', 'info');
+          return;
+        }
+        state.kutub.unshift({
+          id: 'preset-nawawi',
+          title: 'Les 40 Hadiths — Extraits Fondamentaux',
+          category: 'Hadith',
+          items: [
+            'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ — Les actions ne valent que par les intentions.',
+            'مِنْ حُسْنِ إِسْلَامِ الْمَرْءِ تَرْكُهُ مَا لَا يَعْنِيهِ — Faire partie du bon Islam d’une personne est de délaisser ce qui ne le concerne pas.'
+          ]
+        });
+      }
+      saveState();
+      renderDashboard();
+      showToast('Pack ajouté à vos Kutub.', 'success');
+    }
+
+    function addCustomKitab(e) {
+      e.preventDefault();
+      const title = document.getElementById('kitabTitleInput').value.trim();
+      const category = (document.getElementById('kitabCategoryInput').value || 'Mémorisation').trim();
+      const rawItems = document.getElementById('kitabItemsInput').value.trim();
+      if (!title || !rawItems) return;
+
+      let parsedItems = [];
+      try {
+        const maybeJson = JSON.parse(rawItems);
+        if (Array.isArray(maybeJson)) {
+          parsedItems = maybeJson.map(x => typeof x === 'string' ? x : (x.text || x.arabic || JSON.stringify(x)));
+        }
+      } catch (_) {
+        parsedItems = rawItems.split('\n').map(line => line.trim()).filter(Boolean);
+      }
+
+      if (!parsedItems.length) {
+        showToast('Ajoutez au moins une ligne ou un élément JSON.', 'warn');
+        return;
+      }
+
+      state.kutub.unshift({
+        id: `kitab-${Date.now()}`,
+        title,
+        category,
+        items: parsedItems
+      });
+      saveState();
+      renderDashboard();
+      document.getElementById('kitabTitleInput').value = '';
+      document.getElementById('kitabItemsInput').value = '';
+      showToast(`Kitab "${title}" enregistré.`, 'success');
+    }
+
+    function deleteKitab(id) {
+      state.kutub = state.kutub.filter(k => k.id !== id);
+      saveState();
+      renderDashboard();
+      showToast('Kitab supprimé.', 'info');
+    }
+
+    function exportKutubJson() {
+      const jsonStr = JSON.stringify(state.kutub, null, 2);
+      copyTextFallback(jsonStr, 'JSON des Kutub copié dans le presse-papiers !');
+    }
+
+    function renderDashboard() {
+      document.getElementById('kpiMemorizedSurahs').textContent = `${state.memorizedSurahs.length} / 114`;
+      document.getElementById('kpiReviewedVerses').textContent = String(state.reviewedVerses.length);
+      document.getElementById('kpiBestQuiz').textContent = `${state.bestQuizScore}%`;
+      document.getElementById('kpiKutubCount').textContent = String(state.kutub.length);
+
+      const grid = document.getElementById('memorizedSurahsGrid');
+      grid.innerHTML = SURAHS_META.map(([num, enName]) => {
+        const checked = state.memorizedSurahs.includes(num);
+        return `
+          <button type="button" onclick="toggleMemorizedSurah(${num})" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold border text-left transition ${
+            checked
+              ? 'bg-noor-50 dark:bg-noor-950/50 border-noor-400 text-noor-800 dark:text-noor-200'
+              : 'bg-stone-50 dark:bg-slate-800/60 border-stone-200/70 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+          }">
+            <span class="truncate">${num}. ${escapeHtml(enName)}</span>
+            <span>${checked ? '✓' : '+'}</span>
+          </button>
+        `;
+      }).join('');
+
+      const kContainer = document.getElementById('kutubListContainer');
+      if (!state.kutub.length) {
+        kContainer.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Aucun Kitab personnalisé pour le moment. Installez un pack rapide ou créez le vôtre ci-dessus.</p>`;
+        return;
+      }
+
+      kContainer.innerHTML = state.kutub.map(kitab => `
+        <div class="rounded-2xl border border-stone-200 dark:border-slate-700 bg-stone-50/70 dark:bg-slate-800/50 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-noor-100 dark:bg-noor-900/60 text-noor-800 dark:text-noor-200">${escapeHtml(kitab.category)}</span>
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white mt-1">${escapeHtml(kitab.title)}</h4>
+            </div>
+            <button type="button" onclick="deleteKitab('${kitab.id}')" class="text-xs font-bold text-rose-600 hover:underline">Supprimer</button>
+          </div>
+          <ul class="space-y-1.5">
+            ${kitab.items.map((item, i) => `
+              <li onclick="this.classList.toggle('hifz-masked-block')" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200/60 dark:border-slate-800 text-xs sm:text-sm cursor-pointer" title="Cliquer pour masquer/révéler en mode révision">
+                <span class="font-bold text-noor-700 dark:text-noor-400 mr-1.5">${i + 1}.</span>
+                <span>${escapeHtml(item)}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. BACKEND STARTER COPY & DOWNLOAD + UTILITIES
+    // -----------------------------------------------------------------------
+
+
+
+
+    function copyTextFallback(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (_) {
+        showToast('Copie manuelle requise.', 'warn');
+      }
+      ta.remove();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // -----------------------------------------------------------------------
+    // 13. INITIALIZATION
+    // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // INSTALLATION (PWA) & MODE HORS LIGNE
+    // -----------------------------------------------------------------------
+    let deferredInstallPrompt = null;
+    function isStandaloneDisplay() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+    }
+    function isIosDevice() {
+      return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+    function setInstallButtonVisible(visible) {
+      const btn = document.getElementById('installButton');
+      if (!btn) return;
+      btn.classList.toggle('hidden', !visible);
+      btn.classList.toggle('flex', visible);
+    }
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (!isStandaloneDisplay()) setInstallButtonVisible(true);
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      setInstallButtonVisible(false);
+      showToast('NoorHifz est installé sur cet appareil.', 'success');
+    });
+    async function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice.catch(() => ({ outcome: 'dismissed' }));
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') setInstallButtonVisible(false);
+        return;
+      }
+      if (isIosDevice()) showToast('Sur iPhone/iPad : touchez Partager, puis « Sur l’écran d’accueil ».', 'info');
+      else showToast('Utilisez le menu du navigateur : « Installer l’application » ou « Ajouter à l’écran d’accueil ».', 'info');
+    }
+    if (!isStandaloneDisplay() && isIosDevice()) setInstallButtonVisible(true);
+
+    window.addEventListener('offline', () => showToast('Vous êtes hors ligne : l’audio, le tafsir et la correction IA ont besoin d’internet.', 'warn'));
+    window.addEventListener('online', () => showToast('Connexion rétablie.', 'success'));
+
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('Service worker :', error)); });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTheme();
+      migrateLegacyGeminiKey();
+      if (expandMemorizedSurahsToVerses()) saveState();
+      await refreshAuthState();
+      updateGeminiStatusDot();
+      populateSurahSelect();
+      document.getElementById('reciterSelect').value = state.reciter;
+      document.getElementById('tafsirSourceSelect').value = state.tafsirSource;
+      document.getElementById('hifzMaskSelect').value = state.hifzMaskMode;
+      syncViewModeButtons();
+      syncAutoScrollButtonUI();
+      setupAudioListeners();
+      switchTab('quran');
+      updateSurahBanner();
+      await loadAndRenderSurah(state.currentSurah);
+      prepareAudioForVerse(0, false, false);
+      renderLeaderboard();
+      await loadSharedBooks();
+    });
+  </script>
+</body>
+</html>
