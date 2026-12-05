@@ -23,7 +23,7 @@ bucket_name = "noorhifz-files"
 
 [vars]
 # Adresse exacte du site, avec https:// et SANS slash final. Ex. : "https://noorhifz.fr"
-APP_ORIGIN = "https://REMPLACER_PAR_DOMAINE"
+APP_ORIGIN = "https://noorhifz-v2.contact-byemreh.workers.dev/"
 SESSION_DAYS = "30"
 MAX_PDF_BYTES = "20971520"
 # Laisser tel quel si vous n'activez pas « Continuer avec Google ».
