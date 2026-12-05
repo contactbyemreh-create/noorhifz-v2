@@ -15,7 +15,7 @@ enabled = true
 [[d1_databases]]
 binding = "DB"
 database_name = "noorhifz-db"
-database_id = "REMPLACER_PAR_ID_D1"
+database_id = "a663cd12-bf9e-42bb-8f96-fafccf28ae6d"
 
 [[r2_buckets]]
 binding = "FILES"
