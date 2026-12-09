@@ -1,4 +1,4 @@
-name = "noorhifz"
+name = "noorhifz-v2"
 main = "src/worker.js"
 compatibility_date = "2026-11-30"
 
@@ -15,7 +15,7 @@ enabled = true
 [[d1_databases]]
 binding = "DB"
 database_name = "noorhifz-db"
-database_id = "REMPLACER_PAR_ID_D1"
+database_id = "a663cd12-bf9e-42bb-8f96-fafccf28ae6d"
 
 [[r2_buckets]]
 binding = "FILES"
@@ -23,7 +23,7 @@ bucket_name = "noorhifz-files"
 
 [vars]
 # Adresse exacte du site, avec https:// et SANS slash final. Ex. : "https://noorhifz.fr"
-APP_ORIGIN = "https://REMPLACER_PAR_DOMAINE"
+APP_ORIGIN = "https://noorhifz-v2.contact-byemreh.workers.dev/"
 SESSION_DAYS = "30"
 MAX_PDF_BYTES = "20971520"
 # Laisser tel quel si vous n'activez pas « Continuer avec Google ».
