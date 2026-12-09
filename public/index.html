@@ -2,7 +2,7 @@
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>NoorHifz — Studio Coran, Tafsir, Hifz &amp; Défi Mémorisation</title>
   <meta name="description" content="NoorHifz : lecture du Coran (114 sourates), audio de plusieurs récitateurs, tafsir, mémorisation (Hifz), quiz et correction de récitation par IA." />
   <meta name="theme-color" content="#1e5542" />
@@ -167,246 +167,98 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(100, 116, 139, 0.7);
     }
+      /* ---------- Interface épurée ---------- */
+    :root { --hdr: calc(3.5rem + env(safe-area-inset-top, 0px)); }
+    .nav-tab { color: #475569; }
+    .dark .nav-tab { color: #cbd5e1; }
+    .nav-tab:hover { background: rgba(120, 113, 108, 0.12); }
+    .nav-tab[aria-current="page"] { background: #278562; color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+    .bnav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 600; color: #64748b; }
+    .dark .bnav-item { color: #94a3b8; }
+    .bnav-item[aria-current="page"] { color: #278562; }
+    .dark .bnav-item[aria-current="page"] { color: #5fc099; }
+    #playPauseBtn .icon-pause { display: none; }
+    #playPauseBtn[data-playing="true"] .icon-play { display: none; }
+    #playPauseBtn[data-playing="true"] .icon-pause { display: block; }
+    .mic-fab { background: linear-gradient(135deg, #278562, #1e5542); transition: background 0.2s, filter 0.15s; }
+    .mic-fab:hover { filter: brightness(1.08); }
+    .mic-fab[data-state="active"] { background: #e11d48; animation: micpulse 1.6s infinite; }
+    .mic-fab[data-state="preparing"] { opacity: 0.75; }
+    @keyframes micpulse { 0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); } 70% { box-shadow: 0 0 0 16px rgba(225, 29, 72, 0); } 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); } }
+    @media (prefers-reduced-motion: reduce) { .mic-fab[data-state="active"] { animation: none; } }
+    button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #38a47b; outline-offset: 2px; }
   </style>
 </head>
 <body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-noor-200 selection:text-noor-950">
 
   <!-- Toast / Non-blocking Notification Banner -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+  <div id="toastContainer" class="fixed top-[4.25rem] left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3"></div>
 
-  <!-- Top Navigation Shell -->
-  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-stone-200/80 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <div class="flex flex-wrap items-center justify-between gap-2 py-2.5">
-        <!-- Brand -->
-        <div class="flex items-center gap-2.5">
-          <button type="button" onclick="switchTab('quran')" class="flex items-center gap-2.5 text-left focus:outline-none group">
-            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-noor-600 to-noor-800 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor" fill-opacity="0.18" />
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
-              </svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="font-extrabold tracking-tight text-lg text-noor-900 dark:text-noor-200">NoorHifz</span>
-                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gold-400/20 text-gold-600 dark:text-gold-400 border border-gold-400/30">v2.7</span>
-              </div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">114 Sourates • Tafsir • Sync Auto-Scroll • Défi • Kutub</p>
-            </div>
-          </button>
-        </div>
+  <!-- En-tête épuré : logo, onglets (ordinateur), réglages et compte -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-stone-200/80 dark:border-slate-800 pt-[env(safe-area-inset-top)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+      <button type="button" onclick="switchTab('quran')" class="flex items-center gap-2.5 text-left group" aria-label="NoorHifz — accueil">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-noor-600 to-noor-800 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor" fill-opacity="0.18" />
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" />
+          </svg>
+        </span>
+        <span class="font-extrabold tracking-tight text-lg text-noor-900 dark:text-noor-200">NoorHifz</span>
+      </button>
 
-        <!-- Primary Navigation Tabs -->
-        <nav class="flex items-center gap-1 overflow-x-auto max-w-full py-0.5" aria-label="Navigation principale">
-          <button type="button" data-tab="quran" onclick="switchTab('quran')" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
-            Coran &amp; Hifz
-          </button>
-          <button type="button" data-tab="challenge" onclick="switchTab('challenge')" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
-            Test &amp; Défi Amis
-          </button>
-          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
-            Progression &amp; Kutub
-          </button>
-        </nav>
+      <nav class="hidden md:flex items-center gap-1" aria-label="Navigation principale">
+        <button type="button" data-tab="quran" aria-current="page" onclick="switchTab('quran')" class="nav-tab px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">Lire</button>
+        <button type="button" data-tab="challenge" onclick="switchTab('challenge')" class="nav-tab px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">Défi</button>
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">Progrès</button>
+      </nav>
 
-        <!-- Right Controls: Account + personal AI key + theme -->
-        <div class="flex items-center gap-2">
-          <button type="button" id="installButton" onclick="installApp()" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-500/50 bg-noor-50 dark:bg-noor-950/40 text-noor-800 dark:text-noor-200 hover:border-noor-500 transition" title="Installer NoorHifz sur cet appareil"><span aria-hidden="true">⬇</span><span>Installer</span></button>
-          <button type="button" id="accountButton" onclick="openAccountModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition">
-            <span id="accountStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span><span id="accountButtonLabel">Connexion</span>
-          </button>
-          <button type="button" id="adminButton" onclick="openAdminPanel()" class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-gold-400/20 text-gold-700 dark:text-gold-300 border border-gold-400/40">Administration</button>
-          <button type="button" onclick="openApiKeyModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition" title="Configurer votre clé API Gemini locale">
-            <span id="geminiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span>Clé Gemini</span>
-          </button>
-          <button type="button" onclick="toggleTheme()" class="p-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:bg-stone-200/70 dark:hover:bg-slate-700 transition" aria-label="Changer de thème">
-            <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-            </svg>
-            <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-            </svg>
-          </button>
-        </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openSettings()" class="hidden md:flex items-center justify-center w-9 h-9 rounded-full border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition" aria-label="Réglages" title="Réglages">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>
+        </button>
+        <button type="button" id="accountButton" onclick="openAccountModal()" class="flex items-center gap-2 h-9 px-2.5 rounded-full border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition" aria-label="Mon compte">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span id="accountStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="accountButtonLabel" class="hidden sm:inline text-xs font-semibold max-w-[9rem] truncate">Connexion</span>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content Area -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-6">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-40 md:pb-28 space-y-6">
 
     <!-- ===================================================================== -->
     <!-- TAB 1: CORAN & HIFZ STUDIO                                            -->
     <!-- ===================================================================== -->
-    <section id="tab-quran" class="tab-panel space-y-5">
+    <section id="tab-quran" class="tab-panel max-w-3xl mx-auto w-full space-y-3">
 
-      <!-- Surah & Reciter Control Bar -->
-      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
-          <!-- Surah Selector (All 114 Surahs) -->
-          <div class="md:col-span-5">
-            <label for="surahSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Sourate (1 à 114)
-            </label>
-            <div class="flex gap-2">
-              <button type="button" onclick="stepSurah(-1)" class="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 font-bold text-sm transition" title="Sourate précédente">‹</button>
-              <select id="surahSelect" onchange="selectSurah(Number(this.value))" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-noor-500">
-              </select>
-              <button type="button" onclick="stepSurah(1)" class="px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 font-bold text-sm transition" title="Sourate suivante">›</button>
-            </div>
-            <details id="memorizedVersesDetails" class="mt-2 rounded-xl border border-noor-200 dark:border-noor-900/70 bg-noor-50/60 dark:bg-noor-950/20">
-              <summary class="cursor-pointer list-none px-3 py-2 text-xs font-semibold text-noor-800 dark:text-noor-200 flex items-center justify-between gap-2">
-                <span>☑ Versets que je connais</span>
-                <span id="memorizedVerseCount" class="text-[11px] font-bold text-noor-700 dark:text-noor-300">0 verset connu</span>
-              </summary>
-              <div class="px-3 pb-3">
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Coche chaque verset que tu sais réciter de mémoire. Cette liste est indépendante des versets révisés.</p>
-                <div id="memorizedVerseCheckboxes" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
-              </div>
-            </details>
-          </div>
-
-          <!-- Reciter Selector (6 Qaris including Yasser Al-Dossary & Al-Luhaidan) -->
-          <div class="md:col-span-4">
-            <label for="reciterSelect" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Récitateur (Qari)
-            </label>
-            <select id="reciterSelect" onchange="changeReciter(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-noor-500">
-              <option value="alafasy">Mishary Rashid Alafasy</option>
-              <option value="abdulbasit">Abdul Basit (Murattal)</option>
-              <option value="husary">Mahmoud Khalil Al-Hussary</option>
-              <option value="muaiqly">Maher Al-Muaiqly</option>
-              <option value="dossary">Yasser Al-Dossary</option>
-              <option value="luhaidan">Muhammad Al-Luhaidan</option>
-            </select>
-          </div>
-
-          <!-- View Mode Switcher: Mushaf vs Verse-by-Verse -->
-          <div class="md:col-span-3">
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
-              Mode d'affichage
-            </label>
-            <div class="grid grid-cols-2 p-1 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700">
-              <button type="button" id="viewModeVerseBtn" onclick="setViewMode('verse')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">
-                Verset / Verset
-              </button>
-              <button type="button" id="viewModeMushafBtn" onclick="setViewMode('mushaf')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">
-                Page Mushaf
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Layer Toggles & Hifz Masking Controls -->
-        <div class="pt-3 border-t border-stone-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <!-- Content Layer Toggles -->
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1">Couches :</span>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
-              <input type="checkbox" id="toggleArabic" checked onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
-              <span>Arabe</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
-              <input type="checkbox" id="togglePhonetics" onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
-              <span>Phonétique</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
-              <input type="checkbox" id="toggleFrench" checked onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
-              <span>Traduction FR</span>
-            </label>
-            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 dark:bg-slate-800 cursor-pointer select-none">
-              <input type="checkbox" id="toggleTafsir" onchange="updateDisplayOptions()" class="rounded text-noor-600 focus:ring-noor-500" />
-              <span>Tafsir</span>
-            </label>
-            <select id="tafsirSourceSelect" onchange="changeTafsirSource(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
-              <option value="ar-tafsir-ibn-kathir">Ibn Kathir (Arabe)</option>
-              <option value="ar-tafsir-al-tabari">At-Tabari (Arabe)</option>
-            </select>
-            <button type="button" id="autoScrollToggleBtn" onclick="toggleAutoScroll()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">
-              Auto-scroll : ON
-            </button>
-          </div>
-
-          <!-- Hifz Masking Mode Selector -->
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-noor-700 dark:text-noor-400">Masquage Hifz :</span>
-            <select id="hifzMaskSelect" onchange="setHifzMaskMode(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
-              <option value="none">Aucun masquage (Lecture)</option>
-              <option value="verses">Masquer les versets (cliquer pour révéler)</option>
-              <option value="words-even">Masquer 1 mot sur 2</option>
-              <option value="first-word">Garder uniquement le 1er mot</option>
-            </select>
-            <button type="button" onclick="revealAllMasked()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100/80 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200/80 transition">
-              Tout révéler
-            </button>
-          </div>
-        </div>
+      <!-- Barre de lecture : choix de la sourate -->
+      <div id="readToolbar" class="sticky top-[var(--hdr)] z-30 h-[52px] flex items-center gap-2 bg-stone-50/95 dark:bg-slate-950/95 backdrop-blur">
+        <button type="button" onclick="stepSurah(-1)" class="w-10 h-10 shrink-0 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Sourate précédente" title="Sourate précédente">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <label for="surahSelect" class="sr-only">Sourate</label>
+        <select id="surahSelect" onchange="selectSurah(Number(this.value))" class="flex-1 min-w-0 h-10 px-4 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-noor-500">
+        </select>
+        <button type="button" onclick="stepSurah(1)" class="w-10 h-10 shrink-0 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Sourate suivante" title="Sourate suivante">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
       </div>
 
-      <!-- Audio & Live Voice / Gemini Correction Studio -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Audio Player Card -->
-        <div class="lg:col-span-6 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-noor-600 dark:text-noor-400">Écoute Synchronisée &amp; Répétition</span>
-              <h2 id="audioVerseTitle" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Sourate 1 • Verset 1</h2>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <label class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 cursor-pointer">
-                <input type="checkbox" id="repeatVerseToggle" class="rounded text-noor-600" />
-                <span id="repeatAudioLabel">Boucle verset</span>
-              </label>
-              <label class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-slate-800 cursor-pointer">
-                <input type="checkbox" id="autoNextVerseToggle" checked class="rounded text-noor-600" />
-                <span id="autoNextAudioLabel">Auto-verset suivant</span>
-              </label>
-            </div>
-          </div>
-
-          <audio id="quranAudio" controls preload="none" class="w-full h-10 rounded-xl"></audio>
-
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button type="button" onclick="playPrevVerse()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">⏮ Préc.</button>
-              <button type="button" onclick="togglePlayCurrentVerse()" id="playPauseBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-noor-600 hover:bg-noor-700 text-white shadow-sm transition">▶ Lire le verset</button>
-              <button type="button" onclick="playNextVerse()" class="px-3 py-2 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">Suiv. ⏭</button>
-            </div>
-            <button type="button" onclick="markCurrentSurahMemorized()" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-noor-500/40 text-noor-700 dark:text-noor-300 bg-noor-50/70 dark:bg-noor-950/50 hover:bg-noor-100 transition">
-              ✓ Marquer Sourate Mémorisée
+      <!-- Panneau de récitation : n'apparaît que lorsqu'il y a quelque chose à dire -->
+      <div id="voicePanel" class="hidden sticky top-[calc(var(--hdr)+52px)] z-20">
+        <div class="relative rounded-2xl border border-stone-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-md p-3 pr-10">
+          <button type="button" id="voicePanelClose" class="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Fermer le panneau" title="Fermer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <div id="recitationFeedbackBox" class="text-xs space-y-1.5 max-h-36 overflow-y-auto" role="status" aria-live="polite"></div>
+          <div id="voicePanelActions" class="mt-2 pt-2 border-t border-stone-100 dark:border-slate-800">
+            <button type="button" id="micRecordBtn" onclick="toggleMicRecording()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 hover:bg-rose-100 transition">
+              <span id="micDot" class="w-2 h-2 rounded-full bg-rose-600"></span>
+              <span id="micBtnLabel">Corriger avec l’IA</span>
             </button>
-          </div>
-          <p id="audioStatusHint" class="text-[11px] text-slate-500 dark:text-slate-400">Synchronisation active : le cadre vert suit automatiquement le verset récité.</p>
-        </div>
-
-        <!-- Live Voice Tracking & Gemini AI Recitation Correction Card -->
-        <div class="lg:col-span-6 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Suivi Vocal &amp; Correction IA (Gemini)</span>
-              <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Récitation en direct ou Simulation</h2>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="liveVoiceBtn" onclick="toggleLiveVoiceTracking()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-                Suivi direct
-              </button>
-              <button type="button" id="micRecordBtn" onclick="toggleMicRecording()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition flex items-center gap-1.5">
-                <span id="micDot" class="w-2 h-2 rounded-full bg-white"></span>
-                <span id="micBtnLabel">Corriger IA</span>
-              </button>
-              <button type="button" onclick="runSimulationRecitation()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-stone-100 dark:bg-slate-800 hover:bg-stone-200 dark:hover:bg-slate-700 transition">
-                Simuler
-              </button>
-            </div>
-          </div>
-
-          <!-- Live Transcript / Feedback Box -->
-          <div id="recitationFeedbackBox" class="rounded-2xl bg-stone-50 dark:bg-slate-800/80 border border-stone-200/70 dark:border-slate-700 p-3 text-xs space-y-1.5 min-h-[82px] max-h-36 overflow-y-auto">
-            <p class="text-slate-500 dark:text-slate-400">
-              Utilisez <strong>Suivi direct</strong> pour avancer automatiquement verset par verset à la voix, <strong>Corriger IA</strong> pour une analyse Tajwid/Hifz par Gemini (avec votre clé API locale), ou <strong>Simuler</strong> pour tester le défilement synchronisé.
-            </p>
           </div>
         </div>
       </div>
@@ -414,18 +266,18 @@
       <!-- Surah Banner & Verses / Mushaf Container -->
       <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
         <!-- Surah Header Banner -->
-        <div class="px-5 py-4 bg-gradient-to-r from-noor-900 via-noor-800 to-noor-900 text-white flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2 text-xs text-noor-200 font-semibold">
+        <div class="px-4 py-3 sm:px-5 sm:py-4 bg-gradient-to-r from-noor-900 via-noor-800 to-noor-900 text-white flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-2 text-xs text-noor-200 font-semibold">
               <span id="surahNumberBadge">Sourate 1</span>
               <span>•</span>
               <span id="surahRevelationBadge">Mecquoise</span>
               <span>•</span>
               <span id="surahAyahCountBadge">7 Versets</span>
             </div>
-            <h1 id="surahTitleDisplay" class="text-xl sm:text-2xl font-extrabold mt-0.5">Al-Fatihah — L'Ouverture</h1>
+            <h1 id="surahTitleDisplay" class="text-lg sm:text-2xl font-extrabold mt-0.5">Al-Fatihah — L'Ouverture</h1>
           </div>
-          <div id="surahArabicNameDisplay" class="quran-text text-2xl sm:text-3xl font-bold text-gold-400">سُورَةُ ٱلْفَاتِحَة</div>
+          <div id="surahArabicNameDisplay" class="quran-text text-xl sm:text-3xl font-bold text-gold-400">سُورَةُ ٱلْفَاتِحَة</div>
         </div>
 
         <!-- Loading / Verses / Mushaf Content -->
@@ -599,7 +451,9 @@
             </div>
           </div>
 
-          <form onsubmit="addCustomKitab(event)" class="rounded-2xl bg-stone-50 dark:bg-slate-800/70 p-4 border border-stone-200/70 dark:border-slate-700 space-y-3">
+          <details class="rounded-2xl border border-stone-200/70 dark:border-slate-700">
+          <summary class="cursor-pointer list-none px-4 py-3 text-sm font-bold text-noor-700 dark:text-noor-300">+ Créer mon propre pack</summary>
+          <form onsubmit="addCustomKitab(event)" class="rounded-b-2xl bg-stone-50 dark:bg-slate-800/70 p-4 border-t border-stone-200/70 dark:border-slate-700 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label for="kitabTitleInput" class="block text-xs font-bold mb-1">Titre du Kitab / Pack</label>
@@ -623,6 +477,7 @@
               </button>
             </div>
           </form>
+          </details>
 
           <div class="rounded-2xl border border-noor-200 dark:border-noor-900/70 p-4 space-y-2">
             <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">Bibliothèque commune</h4><button type="button" onclick="loadSharedBooks()" class="text-xs font-bold text-noor-700 dark:text-noor-300">Actualiser</button></div>
@@ -635,6 +490,200 @@
     </section>
 
   </main>
+
+  <!-- Lecteur audio compact : visible seulement quand un verset est en lecture -->
+  <div id="miniPlayer" class="hidden fixed z-30 left-3 right-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-8 md:w-[26rem] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-stone-200 dark:border-slate-700 shadow-lg overflow-hidden" role="region" aria-label="Lecteur audio">
+    <div class="h-0.5 bg-stone-200 dark:bg-slate-700"><div id="miniProgress" class="h-full bg-noor-500" style="width:0%"></div></div>
+    <div class="flex items-center gap-1 px-2 py-1.5">
+      <button type="button" onclick="playPrevVerse()" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Verset précédent" title="Verset précédent">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg>
+      </button>
+      <button type="button" id="playPauseBtn" onclick="togglePlayCurrentVerse()" data-playing="false" class="w-10 h-10 rounded-full bg-noor-600 hover:bg-noor-700 text-white flex items-center justify-center shadow-sm transition" aria-label="Lire le verset" title="Lire le verset">
+        <svg class="icon-play w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="icon-pause w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <button type="button" onclick="playNextVerse()" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Verset suivant" title="Verset suivant">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>
+      </button>
+      <div class="min-w-0 flex-1 px-2">
+        <p id="audioVerseTitle" class="truncate text-xs font-bold text-slate-900 dark:text-white">Sourate 1 • Verset 1</p>
+        <p id="audioStatusHint" class="truncate text-[11px] text-slate-500 dark:text-slate-400"></p>
+      </div>
+      <button type="button" onclick="closeMiniPlayer()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Fermer le lecteur" title="Fermer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <audio id="quranAudio" preload="none"></audio>
+
+  <!-- Bulle d'aide, une seule fois -->
+  <div id="micHint" class="hidden fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(7.75rem+env(safe-area-inset-bottom))] md:left-auto md:translate-x-0 md:right-8 md:bottom-24 max-w-[16rem] rounded-xl bg-slate-900 text-white text-xs font-medium px-3 py-2 shadow-lg text-center">
+    Appuyez et récitez : je trouve le verset tout seul.
+  </div>
+
+  <!-- Bouton principal : suivi automatique de la récitation -->
+  <button type="button" id="liveVoiceBtn" onclick="toggleLiveVoiceTracking()" data-state="idle" aria-pressed="false" aria-label="Démarrer le suivi automatique : récitez, l’appli trouve le verset" class="mic-fab fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(1.75rem+env(safe-area-inset-bottom))] md:left-auto md:translate-x-0 md:right-8 md:bottom-8 flex items-center justify-center gap-2 w-16 h-16 md:w-auto md:h-14 md:px-6 rounded-full text-white shadow-xl ring-4 ring-white/90 dark:ring-slate-900/90 md:ring-0">
+    <svg class="w-7 h-7 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+    <span data-follow-label class="hidden md:inline text-sm font-bold">Réciter</span>
+  </button>
+
+  <!-- Navigation du bas (téléphone) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-stone-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]" aria-label="Navigation principale">
+    <div class="grid grid-cols-5 h-14">
+      <button type="button" data-tab="quran" aria-current="page" onclick="switchTab('quran')" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Lire</span>
+      </button>
+      <button type="button" data-tab="challenge" onclick="switchTab('challenge')" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+        <span>Défi</span>
+      </button>
+      <div class="flex items-end justify-center pb-1"><span data-follow-label class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Réciter</span></div>
+      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14v4M12 9v9M17 5v13"/></svg>
+        <span>Progrès</span>
+      </button>
+      <button type="button" onclick="openSettings()" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>
+        <span>Réglages</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== RÉGLAGES (regroupés par thème) ==================== -->
+  <div id="settingsSheet" class="hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div id="settingsBackdrop" class="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[88vh] md:inset-y-0 md:left-auto md:right-0 md:w-[26rem] md:max-h-none overflow-y-auto rounded-t-3xl md:rounded-none bg-white dark:bg-slate-900 shadow-2xl pb-[env(safe-area-inset-bottom)]">
+      <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-stone-100 dark:border-slate-800">
+        <h2 id="settingsTitle" class="text-base font-extrabold">Réglages</h2>
+        <button type="button" id="settingsClose" onclick="closeSettings()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Fermer les réglages">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-4 space-y-7">
+
+        <!-- 1. Affichage -->
+        <section aria-labelledby="sh-display">
+          <h3 id="sh-display" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Affichage</h3>
+          <div class="space-y-3.5">
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700">
+              <button type="button" id="viewModeVerseBtn" onclick="setViewMode('verse')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Verset / Verset</button>
+              <button type="button" id="viewModeMushafBtn" onclick="setViewMode('mushaf')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Page Mushaf</button>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Afficher</p>
+              <div class="flex flex-wrap gap-2">
+                <label class="cursor-pointer"><input type="checkbox" id="toggleArabic" checked onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Arabe</span></label>
+                <label class="cursor-pointer"><input type="checkbox" id="togglePhonetics" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Phonétique</span></label>
+                <label class="cursor-pointer"><input type="checkbox" id="toggleFrench" checked onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Traduction</span></label>
+                <label class="cursor-pointer"><input type="checkbox" id="toggleTafsir" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Tafsir</span></label>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="tafsirSourceSelect" class="text-sm font-medium">Tafsir</label>
+              <select id="tafsirSourceSelect" onchange="changeTafsirSource(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="ar-tafsir-ibn-kathir">Ibn Kathir (arabe)</option>
+                <option value="ar-tafsir-al-tabari">At-Tabari (arabe)</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-medium">Défilement automatique</span>
+              <button type="button" id="autoScrollToggleBtn" onclick="toggleAutoScroll()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">Auto-scroll : ON</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Audio -->
+        <section aria-labelledby="sh-audio">
+          <h3 id="sh-audio" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Audio</h3>
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <label for="reciterSelect" class="text-sm font-medium">Récitateur</label>
+              <select id="reciterSelect" onchange="changeReciter(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="alafasy">Mishary Rashid Alafasy</option>
+                <option value="abdulbasit">Abdul Basit (Murattal)</option>
+                <option value="husary">Mahmoud Khalil Al-Hussary</option>
+                <option value="muaiqly">Maher Al-Muaiqly</option>
+                <option value="dossary">Yasser Al-Dossary</option>
+                <option value="luhaidan">Muhammad Al-Luhaidan</option>
+              </select>
+            </div>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <span id="repeatAudioLabel" class="text-sm font-medium">Boucle verset</span>
+              <span class="relative inline-flex"><input type="checkbox" id="repeatVerseToggle" class="peer sr-only" /><span class="w-10 h-6 rounded-full bg-stone-300 dark:bg-slate-700 peer-checked:bg-noor-600 peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-4"></span></span>
+            </label>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <span id="autoNextAudioLabel" class="text-sm font-medium">Verset suivant</span>
+              <span class="relative inline-flex"><input type="checkbox" id="autoNextVerseToggle" checked class="peer sr-only" /><span class="w-10 h-6 rounded-full bg-stone-300 dark:bg-slate-700 peer-checked:bg-noor-600 peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-4"></span></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. Mémorisation -->
+        <section aria-labelledby="sh-hifz">
+          <h3 id="sh-hifz" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Mémorisation (Hifz)</h3>
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <label for="hifzMaskSelect" class="text-sm font-medium">Masquage</label>
+              <select id="hifzMaskSelect" onchange="setHifzMaskMode(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="none">Aucun (lecture)</option>
+                <option value="verses">Masquer les versets</option>
+                <option value="words-even">1 mot sur 2</option>
+                <option value="first-word">Seulement le 1er mot</option>
+              </select>
+            </div>
+            <button type="button" onclick="revealAllMasked()" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100/80 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200/80 transition">Tout révéler</button>
+            <details id="memorizedVersesDetails" class="rounded-xl border border-noor-200 dark:border-noor-900/70 bg-noor-50/60 dark:bg-noor-950/20">
+              <summary class="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-noor-800 dark:text-noor-200 flex items-center justify-between gap-2">
+                <span>Versets que je connais</span>
+                <span id="memorizedVerseCount" class="text-[11px] font-bold text-noor-700 dark:text-noor-300">0 verset connu</span>
+              </summary>
+              <div class="px-3 pb-3">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Coche chaque verset de la sourate affichée que tu sais réciter de mémoire.</p>
+                <div id="memorizedVerseCheckboxes" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+              </div>
+            </details>
+            <button type="button" onclick="markCurrentSurahMemorized()" class="w-full px-3 py-2 rounded-xl text-xs font-bold border border-noor-500/40 text-noor-700 dark:text-noor-300 bg-noor-50/70 dark:bg-noor-950/50 hover:bg-noor-100 transition">✓ Marquer cette sourate comme mémorisée</button>
+          </div>
+        </section>
+
+        <!-- 4. Récitation & IA -->
+        <section aria-labelledby="sh-ai">
+          <h3 id="sh-ai" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Correction par IA</h3>
+          <div class="space-y-2.5">
+            <button type="button" onclick="closeSettings(); openApiKeyModal()" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left" title="Configurer votre clé API Gemini locale">
+              <span class="text-sm font-medium">Clé Gemini</span>
+              <span class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><span id="geminiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>Configurer</span>
+            </button>
+            <button type="button" onclick="openAiPanel()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left text-sm font-medium">Corriger le verset avec l’IA…</button>
+            <button type="button" onclick="closeSettings(); runSimulationRecitation()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left text-sm font-medium text-slate-600 dark:text-slate-300">Mode démo (simulation)</button>
+          </div>
+        </section>
+
+        <!-- 5. Application -->
+        <section aria-labelledby="sh-app">
+          <h3 id="sh-app" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Application</h3>
+          <div class="space-y-2.5">
+            <button type="button" onclick="toggleTheme()" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left">
+              <span class="text-sm font-medium">Thème clair / sombre</span>
+              <span>
+                <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+                <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+              </span>
+            </button>
+            <button type="button" id="installButton" onclick="installApp()" class="hidden w-full items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-noor-500/50 bg-noor-50 dark:bg-noor-950/40 text-noor-800 dark:text-noor-200 hover:border-noor-500 transition text-left text-sm font-medium" title="Installer NoorHifz sur cet appareil"><span>Installer l’application</span><span aria-hidden="true">⬇</span></button>
+            <button type="button" id="adminButton" onclick="closeSettings(); openAdminPanel()" class="hidden w-full px-3.5 py-2.5 rounded-xl text-sm font-bold bg-gold-400/20 text-gold-700 dark:text-gold-300 border border-gold-400/40 text-left">Administration</button>
+          </div>
+        </section>
+
+        <p class="text-center text-[11px] text-slate-400 pb-2">
+          <a href="/confidentialite" class="underline hover:text-noor-600">Confidentialité</a> · <a href="/mentions-legales" class="underline hover:text-noor-600">Mentions légales</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
 
   <!-- Gemini API Key Modal -->
   <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
@@ -1316,16 +1365,13 @@
       document.querySelectorAll('.tab-panel').forEach((panel) => {
         panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
       });
-      document.querySelectorAll('.nav-tab').forEach((btn) => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.className = `nav-tab px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap ${
-          isActive
-            ? 'bg-noor-600 text-white shadow-sm'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800'
-        }`;
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        if (btn.dataset.tab === tabName) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
       });
       if (tabName === 'dashboard') renderDashboard();
       else if (tabName === 'challenge') renderLeaderboard();
+      window.scrollTo({ top: 0 });
     }
 
     // -----------------------------------------------------------------------
@@ -1334,7 +1380,7 @@
     function populateSurahSelect() {
       const sel = document.getElementById('surahSelect');
       sel.innerHTML = SURAHS_META.map(([num, enName, arName, frName, count]) =>
-        `<option value="${num}">${num}. ${enName} (${frName}) — ${count} v.</option>`
+        `<option value="${num}">${num}. ${enName} · ${frName}</option>`
       ).join('');
       sel.value = String(state.currentSurah);
       renderMemorizedVerseSelector();
@@ -1625,22 +1671,22 @@
               ? 'verse-card-active'
               : 'bg-white/95 dark:bg-slate-900/80 border-stone-200/80 dark:border-slate-800 hover:border-noor-300'
           }">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-noor-100 dark:bg-noor-900/70 text-noor-800 dark:text-noor-200">
-                  ${state.currentSurah}:${v.numberInSurah}
-                </span>
-                <button type="button" onclick="event.stopPropagation(); selectAndPlayVerse(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-100 dark:bg-slate-800 hover:bg-noor-100 dark:hover:bg-noor-900 transition">
-                  ▶ Écouter
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-noor-100 dark:bg-noor-900/70 text-noor-800 dark:text-noor-200">
+                ${state.currentSurah}:${v.numberInSurah}
+              </span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="event.stopPropagation(); selectAndPlayVerse(${idx})" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-noor-100 dark:hover:bg-noor-900 hover:text-noor-700 transition" aria-label="Écouter le verset ${v.numberInSurah}" title="Écouter">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+                <button type="button" onclick="event.stopPropagation(); toggleVerseReviewed(${state.currentSurah}, ${v.numberInSurah})" class="w-8 h-8 rounded-full flex items-center justify-center transition ${
+                  isVerseReviewed(state.currentSurah, v.numberInSurah)
+                    ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+                    : 'text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800 hover:text-noor-700'
+                }" aria-pressed="${isVerseReviewed(state.currentSurah, v.numberInSurah)}" aria-label="${isVerseReviewed(state.currentSurah, v.numberInSurah) ? 'Verset révisé (annuler)' : 'Marquer le verset comme révisé'}" title="${isVerseReviewed(state.currentSurah, v.numberInSurah) ? 'Révisé' : 'Marquer comme révisé'}">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                 </button>
               </div>
-              <button type="button" onclick="event.stopPropagation(); toggleVerseReviewed(${state.currentSurah}, ${v.numberInSurah})" class="text-xs font-semibold px-2.5 py-1 rounded-lg border ${
-                isVerseReviewed(state.currentSurah, v.numberInSurah)
-                  ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border-emerald-300'
-                  : 'border-stone-200 dark:border-slate-700 text-slate-500 hover:text-noor-700'
-              }">
-                ${isVerseReviewed(state.currentSurah, v.numberInSurah) ? '✓ Révisé' : 'Marquer révisé'}
-              </button>
             </div>
 
             ${state.showArabic ? `
@@ -1722,9 +1768,7 @@
       const playButton = document.getElementById('playPauseBtn');
       if (repeatLabel) repeatLabel.textContent = full ? 'Boucle sourate' : 'Boucle verset';
       if (nextLabel) nextLabel.textContent = full ? 'Sourate suivante' : 'Verset suivant';
-      if (playButton && document.getElementById('quranAudio').paused) {
-        playButton.textContent = full ? '▶ Lire la sourate' : '▶ Lire le verset';
-      }
+      if (playButton && document.getElementById('quranAudio').paused) setPlayButtonState(false, full);
     }
 
     function changeReciter(reciterKey) {
@@ -1857,12 +1901,16 @@
       const audioEl = document.getElementById('quranAudio');
       const btn = document.getElementById('playPauseBtn');
       syncAudioControlsMode();
+      audioEl.addEventListener('play', () => { state.playerEngaged = true; syncMiniPlayer(); });
+      audioEl.addEventListener('pause', syncMiniPlayer);
+      audioEl.addEventListener('emptied', syncMiniPlayer);
+      audioEl.addEventListener('timeupdate', updateMiniProgress);
       audioEl.addEventListener('play', () => {
-        btn.textContent = '⏸ Pause';
+        setPlayButtonState(true, isFullSurahReciter());
         syncActiveVerseUI(state.currentVerseIndex, true);
       });
       audioEl.addEventListener('pause', () => {
-        btn.textContent = isFullSurahReciter() ? '▶ Lire la sourate' : '▶ Lire le verset';
+        setPlayButtonState(false, isFullSurahReciter());
       });
       audioEl.addEventListener('timeupdate', () => {
         if (!isFullSurahReciter() || !state.autoScroll || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
@@ -1922,104 +1970,523 @@
         .trim();
     }
 
-    function toggleLiveVoiceTracking() {
+    // -----------------------------------------------------------------------
+    // SUIVI AUTOMATIQUE À LA TARTEEL : l'appli retrouve toute seule la sourate et le verset récités
+    // (dans tout le Coran), change de page, puis suit la récitation mot à mot.
+    // Principe : reconnaissance vocale du navigateur (Web Speech, ar-SA) → texte sans voyelles →
+    // comparaison approximative avec un index de tout le texte coranique.
+    // -----------------------------------------------------------------------
+    const FINDER_DB = 'noorhifz-finder';
+    const FINDER_STORE_KEY = 'quran-skeleton-v1';
+    const FINDER_TOTAL_VERSES = 6236;
+    const FINDER = {
+      ready: false, partial: false, loading: null,
+      skel: [],        // mots de tout le Coran, sous forme « squelette » (voyelles et alifs retirés)
+      verseOf: [],     // pour chaque mot : numéro de verset global
+      wordOf: [],      // pour chaque mot : rang dans le verset
+      verses: [],      // [{ s, a, start, count }]
+      postings: new Map(), // squelette → positions
+      session: null,
+    };
+
+    // Squelette d'un mot : même résultat pour le texte coranique (avec voyelles) et pour ce que
+    // renvoie la reconnaissance vocale (sans voyelles, orthographe courante).
+    function skeletonOf(token) {
+      return String(token || '')
+        .replace(/\u0670/g, 'ا')
+        .replace(/[\u064B-\u065F\u06D6-\u06ED\u0640]/g, '')
+        .replace(/[إأآٱ]/g, 'ا')
+        .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+        .replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+        .replace(/[^\u0621-\u064A]/g, '')
+        .replace(/[اء]/g, '');
+    }
+    const BASMALA_SKEL = 'بسم الله الرحمن الرحيم'.split(' ').map(skeletonOf);
+
+    function startsWithBasmala(tokens) {
+      if (tokens.length < 4) return false;
+      for (let i = 0; i < 4; i++) if (tokenSim(tokens[i], BASMALA_SKEL[i]) < 0.7) return false;
+      return true;
+    }
+
+    // Mots « récitables » d'un verset : indices d'affichage (dans le texte découpé par espaces)
+    // des mots qui comptent, hors signes de pause et hors basmala de tête (sourates ≠ 1 et 9).
+    function matchableWords(text, surah, ayah) {
+      const raw = String(text || '').split(/\s+/).filter(Boolean);
+      const list = [];
+      raw.forEach((tok, displayIdx) => {
+        const sk = skeletonOf(tok);
+        if (sk) list.push({ sk, displayIdx });
+      });
+      if (ayah === 1 && surah !== 1 && surah !== 9 && startsWithBasmala(list.map(w => w.sk))) list.splice(0, 4);
+      return list;
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n; if (!n) return m;
+      let prev = new Array(n + 1), cur = new Array(n + 1);
+      for (let j = 0; j <= n; j++) prev[j] = j;
+      for (let i = 1; i <= m; i++) {
+        cur[0] = i;
+        for (let j = 1; j <= n; j++) {
+          cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1));
+        }
+        [prev, cur] = [cur, prev];
+      }
+      return prev[n];
+    }
+    function tokenSim(a, b) {
+      if (a === b) return 1;
+      const la = a.length, lb = b.length;
+      if (la < 3 || lb < 3 || Math.abs(la - lb) > 2) return 0;
+      const s = 1 - levenshtein(a, b) / Math.max(la, lb);
+      return s >= 0.6 ? s : 0;
+    }
+
+    function finderReset() {
+      Object.assign(FINDER, { ready: false, partial: false, skel: [], verseOf: [], wordOf: [], verses: [], postings: new Map() });
+    }
+
+    // Construit l'index à partir de [{ s, a, text }] (texte coranique avec voyelles).
+    function finderBuild(verseList) {
+      finderReset();
+      for (const v of verseList) {
+        const words = matchableWords(v.text, v.s, v.a);
+        const gid = FINDER.verses.length;
+        const start = FINDER.skel.length;
+        words.forEach((w, i) => {
+          const idx = FINDER.skel.length;
+          FINDER.skel.push(w.sk); FINDER.verseOf.push(gid); FINDER.wordOf.push(i);
+          const list = FINDER.postings.get(w.sk);
+          if (list) list.push(idx); else FINDER.postings.set(w.sk, [idx]);
+        });
+        FINDER.verses.push({ s: v.s, a: v.a, start, count: words.length });
+      }
+      FINDER.ready = FINDER.skel.length > 0;
+    }
+
+    function finderOpenDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(FINDER_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('kv');
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function finderCacheGet() {
+      try {
+        const db = await finderOpenDb();
+        return await new Promise((resolve) => {
+          const r = db.transaction('kv').objectStore('kv').get(FINDER_STORE_KEY);
+          r.onsuccess = () => resolve(r.result || null);
+          r.onerror = () => resolve(null);
+        });
+      } catch (_) { return null; }
+    }
+    async function finderCachePut(value) {
+      try {
+        const db = await finderOpenDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(value, FINDER_STORE_KEY);
+          tx.oncomplete = resolve; tx.onerror = resolve; tx.onabort = resolve;
+        });
+      } catch (_) { /* cache facultatif */ }
+    }
+
+    // Contrôle d'intégrité : on refuse un texte incomplet plutôt que de reconnaître au hasard.
+    function finderIsComplete(verseList) {
+      if (verseList.length !== FINDER_TOTAL_VERSES) return false;
+      const counts = {};
+      verseList.forEach(v => { counts[v.s] = (counts[v.s] || 0) + 1; });
+      return SURAHS_META.every(m => counts[m[0]] === m[4]);
+    }
+
+    async function finderFetchAll(onProgress) {
+      // 1) tout le Coran en une requête
+      try {
+        const res = await fetch('https://api.alquran.cloud/v1/quran/quran-uthmani');
+        if (res.ok) {
+          const json = await res.json();
+          const surahs = json && json.data && json.data.surahs;
+          if (Array.isArray(surahs)) {
+            const list = [];
+            surahs.forEach((su) => (su.ayahs || []).forEach((ay, i) => list.push({ s: su.number, a: ay.numberInSurah || i + 1, text: ay.text })));
+            if (finderIsComplete(list)) return list;
+          }
+        }
+      } catch (_) { /* repli ci-dessous */ }
+      // 2) repli : sourate par sourate
+      const list = [];
+      let done = 0;
+      const queue = SURAHS_META.map(m => m[0]);
+      const results = {};
+      let failures = 0, successes = 0;
+      async function worker() {
+        // si rien ne répond (hors ligne), on abandonne vite au lieu d'attendre pendant une minute
+        while (queue.length && !(failures >= 6 && successes === 0)) {
+          const n = queue.shift();
+          for (let attempt = 0; attempt < 2 && !results[n]; attempt++) {
+            try {
+              const res = await fetch(`https://api.alquran.cloud/v1/surah/${n}/quran-uthmani`);
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const json = await res.json();
+              results[n] = (json.data.ayahs || []).map((ay, i) => ({ s: n, a: ay.numberInSurah || i + 1, text: ay.text }));
+              successes++;
+            } catch (_) { failures++; await new Promise(r => setTimeout(r, 400 * (attempt + 1))); }
+          }
+          done++; if (onProgress) onProgress(done, SURAHS_META.length);
+        }
+      }
+      await Promise.all(Array.from({ length: 6 }, worker));
+      SURAHS_META.forEach(m => { (results[m[0]] || []).forEach(v => list.push(v)); });
+      if (!finderIsComplete(list)) throw new Error('Texte du Coran incomplet');
+      return list;
+    }
+
+    // Repli hors ligne : uniquement les sourates déjà ouvertes dans l'appli.
+    function finderCollectLoadedVerses() {
+      const out = [];
+      for (const m of SURAHS_META) {
+        const n = m[0];
+        const key = Object.keys(state.versesCache).find(k => k.startsWith(`${n}_`));
+        const list = key ? state.versesCache[key] : LOCAL_FALLBACK_SURAHS[n];
+        if (Array.isArray(list) && list.length === m[4] && list.every(v => v && typeof v.ar === 'string' && !/^﴿/.test(v.ar))) {
+          list.forEach((v, i) => out.push({ s: n, a: v.numberInSurah || i + 1, text: v.ar }));
+        }
+      }
+      return out;
+    }
+
+    async function ensureFinderIndex(onStatus) {
+      if (FINDER.ready && !FINDER.partial) return;
+      if (FINDER.loading) return FINDER.loading;
+      FINDER.loading = (async () => {
+        try {
+          const cached = await finderCacheGet();
+          if (cached && cached.version === 1 && Array.isArray(cached.verses) && cached.verses.length === FINDER_TOTAL_VERSES) {
+            finderBuild(cached.verses);
+            if (FINDER.ready) return;
+          }
+          if (onStatus) onStatus('Préparation de la reconnaissance automatique (première utilisation uniquement)…');
+          const list = await finderFetchAll((d, t) => { if (onStatus) onStatus(`Préparation de la reconnaissance automatique… ${d}/${t} sourates`); });
+          finderBuild(list);
+          await finderCachePut({ version: 1, verses: list });
+        } catch (error) {
+          const partialList = finderCollectLoadedVerses();
+          if (partialList.length) {
+            finderBuild(partialList);
+            FINDER.partial = true;
+          } else {
+            throw error;
+          }
+        }
+      })();
+      try { await FINDER.loading; } finally { FINDER.loading = null; }
+    }
+
+    // ---- Recherche : alignement approximatif d'une suite de mots reconnus sur le texte coranique ----
+    const GAP_COST = 0.35;
+    function alignTail(tail, qStart, qEnd) {
+      // alignement semi-global : toute la suite reconnue est alignée, le texte coranique est libre aux deux bouts
+      const n = tail.length, m = qEnd - qStart;
+      if (m <= 0) return null;
+      const dp = Array.from({ length: n + 1 }, () => new Float32Array(m + 1));
+      const bt = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));
+      for (let i = 1; i <= n; i++) {
+        dp[i][0] = dp[i - 1][0] - GAP_COST; bt[i][0] = 1;
+        for (let j = 1; j <= m; j++) {
+          const sim = tokenSim(tail[i - 1], FINDER.skel[qStart + j - 1]);
+          let best = dp[i - 1][j - 1] + (sim > 0 ? sim : -0.5); let how = 0;
+          const up = dp[i - 1][j] - GAP_COST; if (up > best) { best = up; how = 1; }
+          const left = dp[i][j - 1] - GAP_COST; if (left > best) { best = left; how = 2; }
+          dp[i][j] = best; bt[i][j] = how;
+        }
+      }
+      let bj = 0, bv = -Infinity;
+      for (let j = 0; j <= m; j++) if (dp[n][j] > bv) { bv = dp[n][j]; bj = j; }
+      // retour arrière : quels mots du Coran ont été alignés sur quels mots reconnus
+      const aligned = new Map(); // indice global → similarité
+      let i = n, j = bj;
+      while (i > 0 && j > 0) {
+        const how = bt[i][j];
+        if (how === 0) { const sim = tokenSim(tail[i - 1], FINDER.skel[qStart + j - 1]); if (sim > 0) aligned.set(qStart + j - 1, sim); i--; j--; }
+        else if (how === 1) i--; else j--;
+      }
+      if (!aligned.size) return null;
+      const idxs = [...aligned.keys()];
+      return { score: bv / n, start: Math.min(...idxs), end: Math.max(...idxs) + 1, aligned };
+    }
+
+    function finderCandidates(tail, lo, hi) {
+      // positions plausibles : un mot exact de la suite reconnue suffit à proposer un point de départ
+      const votes = new Map();
+      const n = tail.length;
+      for (let i = 0; i < n; i++) {
+        const list = FINDER.postings.get(tail[i]);
+        if (!list || list.length > 900) continue;
+        for (const p of list) {
+          if (p < lo || p >= hi) continue;
+          votes.set(p - i, (votes.get(p - i) || 0) + 1);
+        }
+      }
+      // un point de départ est d'autant plus crédible que plusieurs mots exacts y convergent (± 1 mot)
+      const strong = [], all = [];
+      for (const [k, v] of votes) {
+        all.push(k);
+        if (v + (votes.get(k - 1) || 0) + (votes.get(k + 1) || 0) >= 2) strong.push(k);
+      }
+      const chosen = n >= 4 && strong.length ? strong : all;
+      return new Set(chosen.map(k => Math.max(0, k - 1)));
+    }
+
+    function finderSearch(tail, lo, hi) {
+      const results = [];
+      const n = tail.length;
+      for (const st of finderCandidates(tail, lo, hi)) {
+        const r = alignTail(tail, st, Math.min(FINDER.skel.length, st + n + 4));
+        if (r) results.push(r);
+      }
+      // regrouper les candidats qui tombent sur la même zone
+      results.sort((a, b) => b.score - a.score);
+      const kept = [];
+      for (const r of results) if (!kept.some(k => Math.abs(k.end - r.end) <= 2)) kept.push(r);
+      return kept;
+    }
+
+    // Choisit parmi les candidats globaux, avec l'aide du contexte (sourate affichée).
+    function finderPickGlobal(cands, tailLen) {
+      if (!cands.length) return null;
+      const bonus = (r) => (FINDER.verses[FINDER.verseOf[r.start]].s === state.currentSurah ? 0.06 : 0);
+      const ranked = cands.map(r => ({ r, adj: r.score + bonus(r) })).sort((a, b) => b.adj - a.adj);
+      const best = ranked[0];
+      // deux mots seulement : on exige une correspondance quasi exacte et un passage unique
+      if (tailLen < 2 || best.r.score < (tailLen >= 3 ? 0.72 : 0.95)) return null;
+      const second = ranked[1];
+      if (second && best.adj - second.adj < 0.05 && !(tailLen >= 6 && best.r.score >= 0.85)) return { ambiguous: true, r: best.r };
+      return { r: best.r };
+    }
+
+    // ---- Session de suivi ----
+    function finderNewSession() {
+      return { pos: null, status: new Map(), lost: 0, lastTokensKey: '', navBusy: false, pendingNav: null, lastVerseGid: -1, matchedWords: 0 };
+    }
+
+    function finderTokensFromEvent(event) {
+      const parts = [];
+      for (let i = 0; i < event.results.length; i++) parts.push(event.results[i][0].transcript);
+      const full = parts.join(' ');
+      return { full, tokens: full.split(/\s+/).map(skeletonOf).filter(Boolean) };
+    }
+
+    function finderProcess(tokens) {
+      const S = FINDER.session;
+      if (!S) return;
+      let t = tokens;
+      if (S.pos === null && startsWithBasmala(t)) t = t.slice(4);   // on ignore la basmala d'ouverture
+      if (t.length < 2) return;
+      const key = t.slice(-8).join(' ');
+      if (key === S.lastTokensKey) return;
+      S.lastTokensKey = key;
+      const tail = t.slice(-Math.min(7, t.length));
+
+      let match = null;
+      if (S.pos !== null) {
+        const local = finderSearch(tail, Math.max(0, S.pos - 25), Math.min(FINDER.skel.length, S.pos + 90));
+        if (local.length && local[0].score >= 0.55 && local[0].end >= S.pos - 6) match = local[0];
+      }
+      if (!match) {
+        if (S.pos !== null) S.lost++;
+        if (S.pos === null || S.lost >= 3) {
+          const pick = finderPickGlobal(finderSearch(tail, 0, FINDER.skel.length), tail.length);
+          if (pick && (!pick.ambiguous || S.pos === null)) {
+            if (pick.ambiguous) { finderShowStatus(`Plusieurs passages se ressemblent : continuez à réciter…`); return; }
+            if (S.pos === null || pick.r.score >= 0.8) { match = pick.r; S.lost = 0; }
+          } else if (pick && pick.ambiguous) {
+            finderShowStatus('Plusieurs passages se ressemblent : continuez à réciter…');
+            return;
+          }
+        }
+      } else { S.lost = 0; }
+      if (!match) return;
+
+      // mise à jour des statuts de mots : jamais de « correct » rétrogradé en « erreur »
+      for (let p = match.start; p < match.end; p++) {
+        if (match.aligned.has(p)) S.status.set(p, 'correct');
+        else if (!S.status.has(p)) S.status.set(p, 'error'); // mot sauté ou mal reconnu, entre deux mots reconnus
+      }
+      S.pos = match.end;
+      S.matchedWords = [...S.status.values()].filter(v => v === 'correct').length;
+      finderGoto(Math.max(match.start, Math.min(match.end - 1, FINDER.skel.length - 1)));
+    }
+
+    function finderShowStatus(html) {
+      const box = document.getElementById('recitationFeedbackBox');
+      if (box) box.innerHTML = `<p class="text-slate-600 dark:text-slate-300">${html}</p>`;
+    }
+
+    // Affichage : va à la sourate / au verset du mot repéré, puis colore les mots.
+    async function finderGoto(flatIdx) {
+      const S = FINDER.session;
+      if (!S) return;
+      const gid = FINDER.verseOf[flatIdx];
+      const v = FINDER.verses[gid];
+      if (S.navBusy) { S.pendingNav = flatIdx; return; }
+      S.navBusy = true;
+      try {
+        const audioEl = document.getElementById('quranAudio');
+        if (v.s !== state.currentSurah) {
+          await selectSurah(v.s, false);
+          clearAudioForFollow(audioEl);
+        }
+        if (state.currentVerseIndex !== v.a - 1) {
+          syncActiveVerseUI(v.a - 1, true);
+          clearAudioForFollow(audioEl);
+        }
+        S.lastVerseGid = gid;
+        finderPaintWords(v.s);
+        finderRenderBox(v, flatIdx);
+      } finally {
+        S.navBusy = false;
+        if (S.pendingNav !== null) { const next = S.pendingNav; S.pendingNav = null; finderGoto(next); }
+      }
+    }
+
+    function finderDisplayMap(surah, ayah) {
+      const list = state.versesCache[Object.keys(state.versesCache).find(k => k.startsWith(`${surah}_`))] || LOCAL_FALLBACK_SURAHS[surah];
+      const verse = list && list[ayah - 1];
+      return verse ? matchableWords(verse.ar, surah, ayah).map(w => w.displayIdx) : null;
+    }
+
+    function finderPaintWords(surah) {
+      const S = FINDER.session;
+      if (!S || surah !== state.currentSurah) return;
+      const CLS_OK = ['text-emerald-600', 'dark:text-emerald-300'];
+      const CLS_ERR = ['text-rose-600', 'dark:text-rose-300'];
+      const NEXT = ['underline', 'decoration-2', 'underline-offset-8', 'decoration-amber-500'];
+      FINDER.verses.forEach((v, gid) => {
+        if (v.s !== surah || !v.count) return;
+        let any = false;
+        for (let k = 0; k < v.count; k++) if (S.status.has(v.start + k)) { any = true; break; }
+        const isNextVerse = S.pos !== null && FINDER.verseOf[Math.min(S.pos, FINDER.skel.length - 1)] === gid;
+        if (!any && !isNextVerse) return;
+        const map = finderDisplayMap(surah, v.a);
+        if (!map) return;
+        const spans = document.querySelectorAll(`#verse-card-${v.a - 1} .voice-word, #mushaf-verse-${v.a - 1} .voice-word`);
+        spans.forEach((el) => {
+          el.classList.remove(...CLS_OK, ...CLS_ERR, ...NEXT);
+          const k = map.indexOf(Number(el.dataset.wordIndex));
+          if (k < 0) return;
+          const st = S.status.get(v.start + k);
+          if (st === 'correct') el.classList.add(...CLS_OK);
+          else if (st === 'error') el.classList.add(...CLS_ERR);
+          else if (S.pos !== null && v.start + k === S.pos) el.classList.add(...NEXT);
+        });
+      });
+    }
+
+    function finderRenderBox(v, flatIdx) {
+      const box = document.getElementById('recitationFeedbackBox');
+      const S = FINDER.session;
+      if (!box || !S) return;
+      const meta = SURAHS_META[v.s - 1] || SURAHS_META[0];
+      box.innerHTML = `
+        <div class="font-bold text-emerald-700 dark:text-emerald-300">● ${escapeHtml(meta[1])} (${v.s}) — verset ${v.a}</div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">${S.matchedWords} mot${S.matchedWords > 1 ? 's' : ''} reconnu${S.matchedWords > 1 ? 's' : ''} : vert = reconnu, rouge = sauté ou mal reconnu, souligné = prochain mot. Indicatif, ce n’est pas une validation du Tajwid.${FINDER.partial ? ' <strong>Mode limité :</strong> seules les sourates déjà ouvertes sont reconnues.' : ''}</p>`;
+    }
+
+    function stopAutoFollow(message) {
+      state.isLiveVoiceActive = false;
+      if (state.speechRec) {
+        state.speechRec.onend = null;
+        try { state.speechRec.stop(); } catch (_) {}
+        state.speechRec = null;
+      }
+      FINDER.session = null;
+      setFollowButton('idle');
+      if (message) finderShowStatus(message);
+    }
+
+    async function toggleLiveVoiceTracking() {
       const btn = document.getElementById('liveVoiceBtn');
       const box = document.getElementById('recitationFeedbackBox');
 
-      if (state.isLiveVoiceActive) {
-        state.isLiveVoiceActive = false;
-        if (state.speechRec) {
-          try { state.speechRec.stop(); } catch (_) {}
-          state.speechRec = null;
-        }
-        btn.textContent = 'Suivi direct';
-        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition';
+      if (state.isLiveVoiceActive || state.liveVoiceStarting) {
+        state.liveVoiceStarting = false;
+        stopAutoFollow('Suivi arrêté. Appuyez sur le micro <strong>Réciter</strong> pour reprendre.');
         return;
       }
+      if (state.isRecording) { showToast('Terminez d’abord l’enregistrement de la correction IA.', 'info'); return; }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        box.innerHTML = `<p class="text-amber-600 font-medium">Reconnaissance vocale directe non disponible sur ce navigateur. Utilisez <strong>Corriger IA</strong> ou <strong>Simuler</strong>.</p>`;
+        box.innerHTML = `<p class="text-amber-600 font-medium">La reconnaissance vocale n’est pas disponible sur ce navigateur (Firefox, par exemple). Utilisez <strong>Chrome</strong>, <strong>Edge</strong> ou <strong>Safari</strong>. Vous pouvez aussi choisir un verset à la main puis utiliser <strong>Corriger avec l’IA</strong> (Réglages).</p>`;
         return;
       }
 
+      switchTab('quran');
+      state.liveVoiceStarting = true;
+      setFollowButton('preparing');
+      try {
+        await ensureFinderIndex((msg) => finderShowStatus(msg));
+      } catch (error) {
+        state.liveVoiceStarting = false;
+        setFollowButton('idle');
+        box.innerHTML = `<p class="text-rose-600 font-medium">Impossible de préparer la reconnaissance automatique : ${escapeHtml(error.message || 'connexion indisponible')}. Vérifiez votre connexion puis réessayez.</p>`;
+        return;
+      }
+      if (!state.liveVoiceStarting) return; // l'utilisateur a annulé pendant la préparation
+      state.liveVoiceStarting = false;
+
+      const audioEl = document.getElementById('quranAudio');
+      if (audioEl && !audioEl.paused) audioEl.pause();
+
+      FINDER.session = finderNewSession();
       const rec = new SpeechRec();
-      state.voiceSpokenText = '';
-      state.voiceLastFinalResultIndex = -1;
-      state.voiceValidationDone = false;
       rec.lang = 'ar-SA';
       rec.continuous = true;
       rec.interimResults = true;
+      rec.maxAlternatives = 1;
 
+      let timer = null;
+      let latest = null;
       rec.onstart = () => {
         state.isLiveVoiceActive = true;
-        btn.textContent = 'Arrêter suivi';
-        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition';
-        syncActiveVerseUI(state.currentVerseIndex, true);
-        updateVoiceWordHighlights([], 0);
-        box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Suivi vocal direct actif — récitez à voix haute. Le suivi des mots est indicatif.</p>`;
+        setFollowButton('active');
+        if (!FINDER.session.status.size) {
+          box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Je vous écoute — récitez n’importe quel passage du Coran, je trouve l’endroit tout seul.</p>${FINDER.partial ? '<p class="text-xs text-amber-600 mt-1">Mode limité : seules les sourates déjà ouvertes sont reconnues.</p>' : ''}`;
+        }
       };
-
       rec.onresult = (event) => {
-        let interim = '';
-        for (let i = Math.max(event.resultIndex || 0, state.voiceLastFinalResultIndex + 1); i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result.isFinal) {
-            state.voiceSpokenText += `${result[0].transcript} `;
-            state.voiceLastFinalResultIndex = i;
-          } else {
-            interim += `${result[0].transcript} `;
-          }
-        }
-        const transcript = `${state.voiceSpokenText} ${interim}`.trim();
-        const spokenNorm = normalizeArabic(transcript);
-        const verse = getCurrentVerseObject();
-        const expectedWords = normalizeArabic(verse.ar).split(/\s+/).filter(Boolean);
-        const spokenWords = spokenNorm.split(/\s+/).filter(Boolean);
-        const statuses = [];
-        let correctCount = 0;
-        for (let i = 0; i < expectedWords.length; i++) {
-          if (i < spokenWords.length) {
-            if (expectedWords[i] === spokenWords[i]) { statuses[i] = 'correct'; correctCount++; }
-            else statuses[i] = 'error';
-          }
-        }
-        updateVoiceWordHighlights(statuses, Math.min(spokenWords.length, expectedWords.length - 1));
-        box.innerHTML = `
-          <div class="font-bold text-emerald-700 dark:text-emerald-300">Suivi estimatif : ${state.currentSurah}:${verse.numberInSurah}</div>
-          <p class="text-xs text-slate-500 mb-2">Vert : mot reconnu identique · Rouge : différence détectée · Souligné : prochain mot attendu. La reconnaissance vocale peut se tromper : ce n'est pas une validation du Tajwid.</p>
-          <div class="quran-text text-base text-slate-800 dark:text-slate-100">${escapeHtml(transcript || 'En attente de votre récitation…')}</div>
-          <p class="text-xs text-slate-500 mt-2">Correspondances détectées : ${correctCount} / ${expectedWords.length}</p>
-        `;
-
-        if (!state.voiceValidationDone && expectedWords.length > 0 && correctCount === expectedWords.length) {
-          state.voiceValidationDone = true;
-          const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
-          if (state.currentVerseIndex + 1 < meta[4]) {
-            const nextIndex = state.currentVerseIndex + 1;
-            state.voiceSpokenText = '';
-            prepareAudioForVerse(nextIndex, false, true);
-            state.voiceValidationDone = false;
-            showToast(`Tous les mots ont été reconnus pour le verset ${verse.numberInSurah}. Vérifiez la récitation puis continuez.`, 'success');
-          } else {
-            box.innerHTML += `<p class="text-emerald-700 dark:text-emerald-300 font-bold mt-2">Fin de la sourate atteinte.</p>`;
-          }
-        }
+        latest = finderTokensFromEvent(event);
+        if (timer) return;
+        timer = setTimeout(() => {   // on regroupe les mises à jour rapides
+          timer = null;
+          try { finderProcess(latest.tokens); } catch (error) { console.warn('Suivi auto :', error); }
+        }, 120);
       };
-
-      rec.onerror = () => {
-        state.isLiveVoiceActive = false;
-        btn.textContent = 'Suivi direct';
+      rec.onerror = (event) => {
+        const code = event && event.error;
+        if (code === 'no-speech' || code === 'aborted') return;   // relancé par onend
+        const messages = {
+          'not-allowed': 'Micro refusé : autorisez-le dans votre navigateur puis réessayez.',
+          'service-not-allowed': 'Reconnaissance vocale non autorisée par ce navigateur ou cet appareil.',
+          'audio-capture': 'Aucun micro détecté.',
+          'network': 'La reconnaissance vocale a besoin d’une connexion internet.',
+          'language-not-supported': 'Le navigateur ne propose pas la reconnaissance vocale en arabe.'
+        };
+        stopAutoFollow(`<span class="text-rose-600 font-medium">${escapeHtml(messages[code] || 'Reconnaissance vocale interrompue (' + (code || 'erreur') + ').')}</span>`);
       };
-
       rec.onend = () => {
-        if (state.isLiveVoiceActive) {
-          try { rec.start(); } catch (_) {}
+        // Le navigateur coupe l'écoute après un silence : on relance sans perdre la position.
+        if (state.isLiveVoiceActive && FINDER.session) {
+          setTimeout(() => { try { rec.start(); } catch (_) {} }, 200);
         }
       };
 
       state.speechRec = rec;
-      rec.start();
+      try { rec.start(); } catch (error) { stopAutoFollow('<span class="text-rose-600">Impossible de démarrer l’écoute.</span>'); }
     }
 
     function runSimulationRecitation() {
@@ -2049,6 +2516,7 @@
       const dot = document.getElementById('micDot');
 
       if (!state.isRecording) {
+        if (state.isLiveVoiceActive || state.liveVoiceStarting) { state.liveVoiceStarting = false; stopAutoFollow(); }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           box.innerHTML = `<p class="text-amber-600 font-medium">Micro indisponible sur ce navigateur. Utilisez <strong>Simuler</strong>.</p>`;
           return;
@@ -2082,7 +2550,7 @@
       } else {
         clearTimeout(state.recordingTimeout);
         state.isRecording = false;
-        label.textContent = 'Corriger IA';
+        label.textContent = 'Corriger avec l’IA';
         dot.classList.remove('animate-ping');
         if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
           state.mediaRecorder.stop();
@@ -2152,7 +2620,7 @@
 
     function describeGeminiFailure(status, detail) {
       const text = String(detail || '');
-      if ((status === 400 && /api key not valid|api_key_invalid|invalid api key/i.test(text)) || status === 401) return 'Clé API invalide. Vérifiez-la dans « Clé Gemini ».';
+      if ((status === 400 && /api key not valid|api_key_invalid|invalid api key/i.test(text)) || status === 401) return 'Clé API invalide. Vérifiez-la dans Réglages › Clé Gemini.';
       if (status === 403) return 'Clé refusée par Google (supprimée, restreinte à un autre site, ou API non activée).';
       if (status === 429) return 'Quota Gemini atteint (limite par minute ou par jour). Patientez un moment puis réessayez.';
       if (status >= 500) return 'Les serveurs Gemini rencontrent un problème. Réessayez dans quelques instants.';
@@ -2640,6 +3108,129 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     // -----------------------------------------------------------------------
     // 13. INITIALIZATION
     // -----------------------------------------------------------------------
+    // -----------------------------------------------------------------------
+    // INTERFACE ÉPURÉE : réglages regroupés, lecteur compact, bouton « Réciter »
+    // -----------------------------------------------------------------------
+    function setPlayButtonState(playing, full) {
+      const btn = document.getElementById('playPauseBtn');
+      if (!btn) return;
+      btn.dataset.playing = playing ? 'true' : 'false';
+      const label = playing ? 'Mettre en pause' : (full ? 'Lire la sourate' : 'Lire le verset');
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    }
+
+    function syncMiniPlayer() {
+      const audioEl = document.getElementById('quranAudio');
+      const mp = document.getElementById('miniPlayer');
+      if (!audioEl || !mp) return;
+      mp.classList.toggle('hidden', !(state.playerEngaged && audioEl.getAttribute('src')));
+    }
+    function updateMiniProgress() {
+      const audioEl = document.getElementById('quranAudio');
+      const bar = document.getElementById('miniProgress');
+      if (!audioEl || !bar || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+      bar.style.width = `${Math.min(100, (audioEl.currentTime / audioEl.duration) * 100)}%`;
+    }
+    function closeMiniPlayer() {
+      const audioEl = document.getElementById('quranAudio');
+      if (audioEl) audioEl.pause();
+      state.playerEngaged = false;
+      syncMiniPlayer();
+    }
+    function clearAudioForFollow(audioEl) {
+      if (audioEl) { audioEl.pause(); audioEl.removeAttribute('src'); }
+      syncMiniPlayer();
+    }
+
+    // Bouton principal « Réciter » : idle | preparing | active
+    function setFollowButton(mode) {
+      const btn = document.getElementById('liveVoiceBtn');
+      if (!btn) return;
+      btn.dataset.state = mode;
+      const actions = document.getElementById('voicePanelActions');
+      if (actions) actions.classList.toggle('hidden', mode === 'active');
+      btn.setAttribute('aria-pressed', mode === 'active' ? 'true' : 'false');
+      btn.setAttribute('aria-label', mode === 'active' ? 'Arrêter le suivi automatique'
+        : mode === 'preparing' ? 'Préparation du suivi automatique'
+        : 'Démarrer le suivi automatique : récitez, l’appli trouve le verset');
+      const label = mode === 'active' ? 'Arrêter' : mode === 'preparing' ? 'Préparation…' : 'Réciter';
+      document.querySelectorAll('[data-follow-label]').forEach((el) => { el.textContent = label; });
+    }
+
+    // ---- Réglages (panneau regroupé) ----
+    let settingsOpener = null;
+    function openSettings() {
+      settingsOpener = document.activeElement;
+      document.getElementById('settingsSheet').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      setTimeout(() => document.getElementById('settingsClose').focus(), 30);
+    }
+    function closeSettings() {
+      const sheet = document.getElementById('settingsSheet');
+      if (sheet.classList.contains('hidden')) return;
+      sheet.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      if (settingsOpener && typeof settingsOpener.focus === 'function') settingsOpener.focus();
+      settingsOpener = null;
+    }
+    function openAiPanel() {
+      closeSettings();
+      switchTab('quran');
+      const panel = document.getElementById('voicePanel');
+      panel.dataset.dismissed = '';
+      document.getElementById('recitationFeedbackBox').innerHTML =
+        '<p class="text-slate-600 dark:text-slate-300">Correction par IA : placez-vous sur le verset à travailler, appuyez sur <strong>Corriger avec l’IA</strong>, récitez-le, puis appuyez de nouveau pour obtenir l’analyse.</p>';
+      panel.classList.remove('hidden');
+    }
+
+    (function initCleanUi() {
+      const sheet = document.getElementById('settingsSheet');
+      document.getElementById('settingsBackdrop').addEventListener('click', closeSettings);
+      document.addEventListener('keydown', (e) => {
+        if (sheet.classList.contains('hidden')) return;
+        if (e.key === 'Escape') { closeSettings(); return; }
+        if (e.key === 'Tab') {
+          const items = Array.from(sheet.querySelectorAll('button:not([disabled]), input:not(.sr-only), select, summary, a[href]')).filter((el) => el.offsetParent !== null);
+          if (!items.length) return;
+          const first = items[0], last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+
+      // Le panneau de récitation n'apparaît que lorsqu'il y a un message ; on peut le fermer.
+      const panel = document.getElementById('voicePanel');
+      const box = document.getElementById('recitationFeedbackBox');
+      new MutationObserver(() => {
+        if (panel.dataset.dismissed === 'true') return;
+        if (box.textContent.trim()) panel.classList.remove('hidden');
+      }).observe(box, { childList: true, subtree: true, characterData: true });
+      document.getElementById('voicePanelClose').addEventListener('click', () => { panel.classList.add('hidden'); panel.dataset.dismissed = 'true'; });
+      document.addEventListener('click', (e) => {
+        if (e.target.closest && e.target.closest('#liveVoiceBtn, #micRecordBtn')) panel.dataset.dismissed = '';
+      }, true);
+
+      // Bulle d'aide affichée une seule fois
+      try {
+        const hint = document.getElementById('micHint');
+        if (!localStorage.getItem('noorhifz_mic_hint_seen')) {
+          setTimeout(() => {
+            if (localStorage.getItem('noorhifz_mic_hint_seen')) return;
+            hint.classList.remove('hidden');
+            setTimeout(() => hint.classList.add('hidden'), 9000);
+          }, 1800);
+          document.getElementById('liveVoiceBtn').addEventListener('click', () => {
+            hint.classList.add('hidden');
+            localStorage.setItem('noorhifz_mic_hint_seen', '1');
+          });
+        }
+      } catch (_) { /* stockage indisponible : pas de bulle */ }
+
+      setFollowButton('idle');
+      syncMiniPlayer();
+    })();
+
     // -----------------------------------------------------------------------
     // INSTALLATION (PWA) & MODE HORS LIGNE
     // -----------------------------------------------------------------------

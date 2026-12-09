@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 1.3.0 — interface épurée (façon Tarteel)
+- **Écran de lecture** : il ne reste visible que l'essentiel : le choix de la sourate, le texte, et le gros bouton **Réciter**. Environ 10 commandes dans le premier écran (contre une trentaine avant).
+- **Téléphone** : barre de navigation en bas (Lire, Défi, Progrès, Réglages) avec le bouton Réciter au centre. **Ordinateur** : onglets en haut, colonne de lecture centrée, bouton Réciter flottant.
+- **Panneau Réglages** unique, regroupé par thème : Affichage (mode, contenus, tafsir, défilement), Audio (récitateur, boucle, enchaînement), Mémorisation (masquage, versets connus, sourate mémorisée), Correction par IA (clé Gemini, correction, mode démo), Application (thème, installation, administration).
+- **Lecteur audio compact** : n'apparaît que pendant l'écoute (précédent, lecture/pause, suivant, fermer).
+- **Panneau de récitation** : n'apparaît que quand le suivi parle, se ferme d'un geste, et masque le bouton IA pendant le suivi.
+- **Versets** : deux boutons icônes (écouter, marquer révisé) au lieu de deux boutons à texte.
+- **En-tête** : logo, réglages, compte. L'installation, l'administration, la clé et le thème sont dans Réglages.
+- **Progrès** : la création d'un pack personnalisé est repliée.
+- Notifications en haut de l'écran ; accessibilité : noms accessibles sur toutes les icônes, focus visible, états portés par `aria-current` / `aria-pressed`, prise en compte des marges de sécurité des téléphones (encoche) et de « réduire les animations ».
+
 ## 1.1.0 — préparation à la publication
 
 ### Corrections bloquantes

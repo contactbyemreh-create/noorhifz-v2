@@ -1,7 +1,0 @@
-# Copier ce fichier vers .dev.vars pour le développement local.
-APP_ORIGIN="http://localhost:8787"
-SESSION_DAYS="30"
-MAX_PDF_BYTES="20971520"
-GOOGLE_CLIENT_ID=""
-# Ajouter GOOGLE_CLIENT_SECRET seulement si Google OAuth local est configuré.
-# Ne jamais committer .dev.vars.
