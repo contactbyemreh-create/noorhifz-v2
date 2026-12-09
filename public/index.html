@@ -633,6 +633,10 @@
                 <option value="first-word">Seulement le 1er mot</option>
               </select>
             </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-medium">Son quand je me trompe</span>
+              <button type="button" id="errorSoundToggleBtn" onclick="toggleErrorSound()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">Son : ON</button>
+            </div>
             <button type="button" onclick="revealAllMasked()" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100/80 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200/80 transition">Tout révéler</button>
             <details id="memorizedVersesDetails" class="rounded-xl border border-noor-200 dark:border-noor-900/70 bg-noor-50/60 dark:bg-noor-950/20">
               <summary class="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-noor-800 dark:text-noor-200 flex items-center justify-between gap-2">
@@ -940,6 +944,7 @@
       TAFSIR_SRC: 'noorhifz_tafsir_src_v2',
       HIFZ_MASK: 'noorhifz_hifz_mask_v2',
       AUTO_SCROLL: 'noorhifz_auto_scroll_v2',
+      ERROR_SOUND: 'noorhifz_error_sound_v1',
       MEMORIZED: 'noorhifz_memorized_surahs_v2',
       REVIEWED_VERSES: 'noorhifz_reviewed_verses_v2',
       MEMORIZED_VERSES: 'noorhifz_memorized_verses_v1',
@@ -966,6 +971,7 @@
       tafsirSource: localStorage.getItem(STORAGE_KEYS.TAFSIR_SRC) || 'ar-tafsir-ibn-kathir',
       hifzMaskMode: localStorage.getItem(STORAGE_KEYS.HIFZ_MASK) || 'none',
       autoScroll: localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL) !== 'false',
+      errorSound: localStorage.getItem(STORAGE_KEYS.ERROR_SOUND) !== 'false',
       showArabic: true,
       showPhonetics: false,
       showFrench: true,
@@ -1020,6 +1026,7 @@
       localStorage.setItem(STORAGE_KEYS.TAFSIR_SRC, state.tafsirSource);
       localStorage.setItem(STORAGE_KEYS.HIFZ_MASK, state.hifzMaskMode);
       localStorage.setItem(STORAGE_KEYS.AUTO_SCROLL, String(state.autoScroll));
+      localStorage.setItem(STORAGE_KEYS.ERROR_SOUND, String(state.errorSound));
       localStorage.setItem(STORAGE_KEYS.MEMORIZED, JSON.stringify(state.memorizedSurahs));
       localStorage.setItem(STORAGE_KEYS.REVIEWED_VERSES, JSON.stringify(state.reviewedVerses));
       localStorage.setItem(STORAGE_KEYS.MEMORIZED_VERSES, JSON.stringify(state.memorizedVerses));
@@ -1055,6 +1062,52 @@
       saveState();
       syncAutoScrollButtonUI();
       showToast(state.autoScroll ? 'Auto-scroll centré activé.' : 'Auto-scroll désactivé.', 'info');
+    }
+
+    // ---- Son d'erreur (façon Tarteel) : petit « buzz » grave généré par le navigateur, sans fichier audio ----
+    let errorAudioCtx = null;
+    function primeErrorSound() {
+      // à appeler depuis un geste de l'utilisateur (clic sur « Réciter ») : les navigateurs l'exigent
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!errorAudioCtx) errorAudioCtx = new Ctx();
+        if (errorAudioCtx.state === 'suspended') errorAudioCtx.resume();
+      } catch (_) { /* son facultatif */ }
+    }
+    function playErrorSound() {
+      if (!state.errorSound) return;
+      try { if (navigator.vibrate) navigator.vibrate(120); } catch (_) {}
+      try {
+        primeErrorSound();
+        const ctx = errorAudioCtx;
+        if (!ctx) return;
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(240, t0);
+        osc.frequency.exponentialRampToValueAtTime(150, t0 + 0.22);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t0); osc.stop(t0 + 0.28);
+      } catch (_) { /* son facultatif */ }
+    }
+    function toggleErrorSound() {
+      state.errorSound = !state.errorSound;
+      saveState();
+      syncErrorSoundButtonUI();
+      if (state.errorSound) playErrorSound();
+    }
+    function syncErrorSoundButtonUI() {
+      const btn = document.getElementById('errorSoundToggleBtn');
+      if (!btn) return;
+      btn.textContent = state.errorSound ? 'Son : ON' : 'Son : OFF';
+      btn.className = state.errorSound
+        ? 'px-3 py-1.5 rounded-xl text-xs font-bold border border-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 transition'
+        : 'px-3 py-1.5 rounded-xl text-xs font-bold border border-stone-200 dark:border-slate-700 bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 transition';
     }
 
     function syncAutoScrollButtonUI() {
@@ -2270,21 +2323,95 @@
 
     // ---- Session de suivi ----
     function finderNewSession() {
-      return { pos: null, status: new Map(), lost: 0, lastTokensKey: '', navBusy: false, pendingNav: null, lastVerseGid: -1, matchedWords: 0 };
+      // expected : index (dans tout le Coran) du PROCHAIN mot attendu, une fois la position trouvée.
+      // seen : nombre de mots reconnus déjà jugés dans l'écoute en cours (remis à 0 si le navigateur relance l'écoute).
+      return { pos: null, status: new Map(), lost: 0, lastTokensKey: '', navBusy: false, pendingNav: null, lastVerseGid: -1, matchedWords: 0, expected: null, seen: 0, errAt: -1, wrongRun: 0, skipBasmala: 0, errors: 0 };
     }
 
     function finderTokensFromEvent(event) {
       const parts = [];
       for (let i = 0; i < event.results.length; i++) parts.push(event.results[i][0].transcript);
       const full = parts.join(' ');
-      return { full, tokens: full.split(/\s+/).map(skeletonOf).filter(Boolean) };
+      const last = event.results.length ? event.results[event.results.length - 1] : null;
+      return { full, tokens: full.split(/\s+/).map(skeletonOf).filter(Boolean), isFinal: !!(last && last.isFinal) };
     }
 
-    function finderProcess(tokens) {
+    // ---- Suivi strict, mot après mot (comportement façon Tarteel) ----
+    // On connaît le prochain mot attendu. Chaque mot reconnu est jugé dans l'ordre :
+    //  - le bon mot             → vert, on avance ;
+    //  - un mot sauté           → le mot sauté devient rouge + son, on avance ;
+    //  - un autre mot           → le mot attendu devient rouge + son (une seule fois par position), on attend la correction ;
+    //  - trop de mots incohérents d'affilée → on cherche où l'utilisateur est reparti (reprise ailleurs dans le Coran).
+    // Un mot jugé « faux » une fois reste rouge (journal honnête) même si l'utilisateur le répète ensuite correctement.
+    // Seuls les mots STABLES peuvent être déclarés faux (le dernier mot d'un résultat provisoire peut encore changer) ;
+    // un mot correct, lui, est validé tout de suite.
+    function finderStrictStep(tokens, isFinal) {
+      const S = FINDER.session;
+      const total = FINDER.skel.length;
+      let changed = false, newError = false, lostSync = false;
+      if (tokens.length < S.seen) S.seen = 0;               // l'écoute a redémarré : nouvelle liste de mots
+      for (let i = S.seen; i < tokens.length; i++) {
+        if (S.expected >= total) break;                     // fin du Coran
+        const tok = tokens[i];
+        const unstable = (i === tokens.length - 1) && !isFinal;
+        const exp = FINDER.skel[S.expected];
+
+        // Basmala entre deux sourates : on l'ignore (elle n'est pas dans le texte du verset 1)
+        if (S.skipBasmala > 0) { S.skipBasmala--; S.seen = i + 1; continue; }
+        const gid = FINDER.verseOf[S.expected];
+        const vInfo = FINDER.verses[gid];
+        if (vInfo && vInfo.a === 1 && vInfo.s !== 1 && vInfo.s !== 9 && FINDER.wordOf[S.expected] === 0
+            && tokenSim(tok, BASMALA_SKEL[0]) >= 0.7 && tokenSim(tok, exp) === 0) {
+          S.skipBasmala = 3; S.seen = i + 1; continue;
+        }
+
+        if (tokenSim(tok, exp) > 0) {                       // bon mot
+          if (!S.status.has(S.expected)) S.status.set(S.expected, 'correct');
+          S.expected++; S.errAt = -1; S.wrongRun = 0; S.seen = i + 1; changed = true;
+          continue;
+        }
+        if (S.expected + 1 < total && tokenSim(tok, FINDER.skel[S.expected + 1]) > 0) {   // un mot sauté
+          S.status.set(S.expected, 'error'); S.errors++; newError = true;
+          S.status.set(S.expected + 1, S.status.get(S.expected + 1) || 'correct');
+          S.expected += 2; S.errAt = -1; S.wrongRun = 0; S.seen = i + 1; changed = true;
+          continue;
+        }
+        if (S.expected > 0 && tokenSim(tok, FINDER.skel[S.expected - 1]) > 0) {           // répétition / hésitation
+          S.seen = i + 1; continue;
+        }
+        if (unstable) break;                                // mot peut-être incomplet : on attend la suite
+        // mot incorrect
+        S.seen = i + 1; S.wrongRun++; changed = true;
+        if (S.errAt !== S.expected) {
+          S.errAt = S.expected;
+          S.status.set(S.expected, 'error'); S.errors++; newError = true;
+        }
+        if (S.wrongRun >= 3) { lostSync = true; break; }    // trop de mots hors texte : repartir de zéro côté recherche
+      }
+      return { changed, newError, lostSync };
+    }
+
+    function finderProcess(tokens, isFinal) {
       const S = FINDER.session;
       if (!S) return;
       let t = tokens;
       if (S.pos === null && startsWithBasmala(t)) t = t.slice(4);   // on ignore la basmala d'ouverture
+
+      // Position déjà trouvée : suivi strict mot après mot (instantané, sans recherche).
+      if (S.expected !== null) {
+        const r = finderStrictStep(t, isFinal);
+        if (r.newError) playErrorSound();
+        if (r.changed) {
+          S.pos = S.expected;
+          S.matchedWords = [...S.status.values()].filter(v => v === 'correct').length;
+          const shown = Math.max(0, Math.min(FINDER.skel.length - 1, (r.newError && S.errAt >= 0 ? S.errAt : S.expected - 1)));
+          finderGoto(shown);
+        }
+        if (!r.lostSync) return;
+        // perdu : on retombe sur la recherche par alignement ci-dessous (reprise ailleurs, saut de passage…)
+        S.expected = null; S.lost = 3; S.lastTokensKey = '';
+      }
+
       if (t.length < 2) return;
       const key = t.slice(-8).join(' ');
       if (key === S.lastTokensKey) return;
@@ -2317,6 +2444,8 @@
         else if (!S.status.has(p)) S.status.set(p, 'error'); // mot sauté ou mal reconnu, entre deux mots reconnus
       }
       S.pos = match.end;
+      // La position est (re)trouvée : à partir de là, chaque nouveau mot est jugé strictement.
+      S.expected = match.end; S.seen = tokens.length; S.errAt = -1; S.wrongRun = 0; S.skipBasmala = 0;
       S.matchedWords = [...S.status.values()].filter(v => v === 'correct').length;
       finderGoto(Math.max(match.start, Math.min(match.end - 1, FINDER.skel.length - 1)));
     }
@@ -2382,6 +2511,8 @@
           if (st === 'correct') el.classList.add(...CLS_OK);
           else if (st === 'error') el.classList.add(...CLS_ERR);
           else if (S.pos !== null && v.start + k === S.pos) el.classList.add(...NEXT);
+          // Mode masqué : un mot récité (juste ou faux) se dévoile, comme dans Tarteel
+          if ((st === 'correct' || st === 'error') && el.classList.contains('hifz-hidden-word')) el.classList.add('hifz-revealed-word');
         });
       });
     }
@@ -2393,7 +2524,7 @@
       const meta = SURAHS_META[v.s - 1] || SURAHS_META[0];
       box.innerHTML = `
         <div class="font-bold text-emerald-700 dark:text-emerald-300">● ${escapeHtml(meta[1])} (${v.s}) — verset ${v.a}</div>
-        <p class="text-[11px] text-slate-500 dark:text-slate-400">${S.matchedWords} mot${S.matchedWords > 1 ? 's' : ''} reconnu${S.matchedWords > 1 ? 's' : ''} : vert = reconnu, rouge = sauté ou mal reconnu, souligné = prochain mot. Indicatif, ce n’est pas une validation du Tajwid.${FINDER.partial ? ' <strong>Mode limité :</strong> seules les sourates déjà ouvertes sont reconnues.' : ''}</p>`;
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">${S.matchedWords} mot${S.matchedWords > 1 ? 's' : ''} reconnu${S.matchedWords > 1 ? 's' : ''} : vert = juste, rouge = erreur (un son retentit), souligné = prochain mot.${S.errors ? ` <strong>${S.errors} erreur${S.errors > 1 ? 's' : ''}</strong> sur cette session.` : ''} Indicatif, ce n’est pas une validation du Tajwid.${FINDER.partial ? ' <strong>Mode limité :</strong> seules les sourates déjà ouvertes sont reconnues.' : ''}</p>`;
     }
 
     function stopAutoFollow(message) {
@@ -2426,6 +2557,7 @@
       }
 
       switchTab('quran');
+      primeErrorSound();   // le navigateur n'autorise le son qu'après un clic : on prépare ici
       state.liveVoiceStarting = true;
       setFollowButton('preparing');
       try {
@@ -2453,6 +2585,7 @@
       let latest = null;
       rec.onstart = () => {
         state.isLiveVoiceActive = true;
+        if (FINDER.session) FINDER.session.seen = 0;   // nouvelle écoute : le navigateur repart d'une liste de mots vide
         setFollowButton('active');
         if (!FINDER.session.status.size) {
           box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Je vous écoute — récitez n’importe quel passage du Coran, je trouve l’endroit tout seul.</p>${FINDER.partial ? '<p class="text-xs text-amber-600 mt-1">Mode limité : seules les sourates déjà ouvertes sont reconnues.</p>' : ''}`;
@@ -2463,8 +2596,8 @@
         if (timer) return;
         timer = setTimeout(() => {   // on regroupe les mises à jour rapides
           timer = null;
-          try { finderProcess(latest.tokens); } catch (error) { console.warn('Suivi auto :', error); }
-        }, 120);
+          try { finderProcess(latest.tokens, latest.isFinal); } catch (error) { console.warn('Suivi auto :', error); }
+        }, 60);
       };
       rec.onerror = (event) => {
         const code = event && event.error;
@@ -3289,6 +3422,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
       document.getElementById('hifzMaskSelect').value = state.hifzMaskMode;
       syncViewModeButtons();
       syncAutoScrollButtonUI();
+      syncErrorSoundButtonUI();
       setupAudioListeners();
       switchTab('quran');
       updateSurahBanner();
