@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 1.4.0 — suivi strict mot par mot (façon Tarteel)
+- **Prochain mot attendu** : une fois le passage repéré, chaque mot reconnu est jugé dans l'ordre. Bon mot = vert ; mot sauté ou faux = le mot attendu passe en **rouge** et un **son d'erreur** retentit (une seule fois par position, avec vibration sur téléphone).
+- **Mode masqué** : un mot récité (juste ou faux) se dévoile automatiquement.
+- **Réglage « Son quand je me trompe »** (Réglages › Mémorisation), activé par défaut.
+- Reprise automatique : après 3 mots hors texte d'affilée, la recherche globale reprend la main (saut de passage, autre sourate).
+- Basmala entre deux sourates ignorée pendant le suivi. Délai de traitement réduit de 120 à 60 ms.
+- **Nouveau logo** : icônes de l'appli (192/512, maskable, iPhone) et logo de l'en-tête. `sw.js` passe en `noorhifz-v2` pour rafraîchir les icônes en cache.
+- La correction par IA (clé Gemini de l'utilisateur) est inchangée : elle reste volontairement manuelle et gratuite.
+
 ## 1.3.0 — interface épurée (façon Tarteel)
 - **Écran de lecture** : il ne reste visible que l'essentiel : le choix de la sourate, le texte, et le gros bouton **Réciter**. Environ 10 commandes dans le premier écran (contre une trentaine avant).
 - **Téléphone** : barre de navigation en bas (Lire, Défi, Progrès, Réglages) avec le bouton Réciter au centre. **Ordinateur** : onglets en haut, colonne de lecture centrée, bouton Réciter flottant.
