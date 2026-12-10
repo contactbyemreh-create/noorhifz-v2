@@ -1,6 +1,6 @@
 // Service worker NoorHifz : installation + lecture hors ligne du texte déjà consulté.
 // Ne met JAMAIS en cache : l'API du site (/api/), l'audio des récitateurs, ni les appels à Google Gemini.
-const VERSION = 'noorhifz-v2';
+const VERSION = 'noorhifz-v3';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];

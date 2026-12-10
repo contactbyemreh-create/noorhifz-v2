@@ -632,6 +632,22 @@
               <span class="text-sm font-medium">Son quand je me trompe</span>
               <button type="button" id="errorSoundToggleBtn" onclick="toggleErrorSound()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">Son : ON</button>
             </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="engineSelect" class="text-sm font-medium">Reconnaissance</label>
+              <select id="engineSelect" onchange="setEngine(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="fast">Rapide (navigateur)</option>
+                <option value="precise">Précise (modèle Coran)</option>
+              </select>
+            </div>
+            <p class="-mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">« Précise » télécharge une fois un modèle d’environ 70 Mo, entraîné sur la récitation du Coran, puis tourne sur votre appareil : votre voix n’est pas envoyée. Elle réagit un peu moins vite que « Rapide ».</p>
+            <div class="flex items-center justify-between gap-3">
+              <label for="toleranceSelect" class="text-sm font-medium">Tolérance aux erreurs</label>
+              <select id="toleranceSelect" onchange="setTolerance(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="soft">Souple (conseillé)</option>
+                <option value="normal">Normale</option>
+                <option value="strict">Stricte</option>
+              </select>
+            </div>
             <button type="button" onclick="revealAllMasked()" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100/80 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200/80 transition">Tout révéler</button>
             <details id="memorizedVersesDetails" class="rounded-xl border border-noor-200 dark:border-noor-900/70 bg-noor-50/60 dark:bg-noor-950/20">
               <summary class="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-noor-800 dark:text-noor-200 flex items-center justify-between gap-2">
@@ -940,6 +956,8 @@
       HIFZ_MASK: 'noorhifz_hifz_mask_v2',
       AUTO_SCROLL: 'noorhifz_auto_scroll_v2',
       ERROR_SOUND: 'noorhifz_error_sound_v1',
+      TOLERANCE: 'noorhifz_tolerance_v1',
+      ENGINE: 'noorhifz_engine_v1',
       MEMORIZED: 'noorhifz_memorized_surahs_v2',
       REVIEWED_VERSES: 'noorhifz_reviewed_verses_v2',
       MEMORIZED_VERSES: 'noorhifz_memorized_verses_v1',
@@ -967,6 +985,8 @@
       hifzMaskMode: localStorage.getItem(STORAGE_KEYS.HIFZ_MASK) || 'none',
       autoScroll: localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL) !== 'false',
       errorSound: localStorage.getItem(STORAGE_KEYS.ERROR_SOUND) !== 'false',
+      engine: localStorage.getItem(STORAGE_KEYS.ENGINE) === 'precise' ? 'precise' : 'fast',
+      tolerance: ['soft', 'normal', 'strict'].includes(localStorage.getItem(STORAGE_KEYS.TOLERANCE)) ? localStorage.getItem(STORAGE_KEYS.TOLERANCE) : 'soft',
       showArabic: true,
       showPhonetics: false,
       showFrench: true,
@@ -1022,6 +1042,8 @@
       localStorage.setItem(STORAGE_KEYS.HIFZ_MASK, state.hifzMaskMode);
       localStorage.setItem(STORAGE_KEYS.AUTO_SCROLL, String(state.autoScroll));
       localStorage.setItem(STORAGE_KEYS.ERROR_SOUND, String(state.errorSound));
+      localStorage.setItem(STORAGE_KEYS.TOLERANCE, state.tolerance);
+      localStorage.setItem(STORAGE_KEYS.ENGINE, state.engine);
       localStorage.setItem(STORAGE_KEYS.MEMORIZED, JSON.stringify(state.memorizedSurahs));
       localStorage.setItem(STORAGE_KEYS.REVIEWED_VERSES, JSON.stringify(state.reviewedVerses));
       localStorage.setItem(STORAGE_KEYS.MEMORIZED_VERSES, JSON.stringify(state.memorizedVerses));
@@ -1095,6 +1117,24 @@
       saveState();
       syncErrorSoundButtonUI();
       if (state.errorSound) playErrorSound();
+    }
+    function setEngine(value) {
+      if (value === 'precise' && !preciseSupported()) {
+        showToast('Le mode précis n’est pas pris en charge par ce navigateur.', 'info');
+        value = 'fast';
+        const sel = document.getElementById('engineSelect'); if (sel) sel.value = 'fast';
+      }
+      if (!['fast', 'precise'].includes(value)) value = 'fast';
+      state.engine = value;
+      PRECISE.disabled = false;
+      saveState();
+      showToast(value === 'precise' ? 'Mode précis : le modèle se télécharge au prochain « Réciter » (une seule fois).' : 'Mode rapide (reconnaissance du navigateur).', 'info');
+    }
+    function setTolerance(value) {
+      if (!['soft', 'normal', 'strict'].includes(value)) value = 'soft';
+      state.tolerance = value;
+      saveState();
+      showToast(value === 'soft' ? 'Tolérance souple : récitez à votre rythme.' : value === 'normal' ? 'Tolérance normale.' : 'Tolérance stricte : la moindre différence est signalée.', 'info');
     }
     function syncErrorSoundButtonUI() {
       const btn = document.getElementById('errorSoundToggleBtn');
@@ -2084,12 +2124,31 @@
       }
       return prev[n];
     }
+    // Sons proches que la reconnaissance vocale confond souvent (ث/س/ص, ذ/ز/ظ, ط/ت, ح/ه) : comparés comme une seule lettre.
+    const PHON_CACHE = new Map();
+    function phon(s) {
+      let r = PHON_CACHE.get(s);
+      if (r === undefined) {
+        r = s.replace(/[ثص]/g, 'س').replace(/[ذظ]/g, 'ز').replace(/ط/g, 'ت').replace(/ح/g, 'ه').replace(/(.)\1+/g, '$1');
+        PHON_CACHE.set(s, r);
+      }
+      return r;
+    }
     function tokenSim(a, b) {
       if (a === b) return 1;
+      a = phon(a); b = phon(b);
+      if (a === b) return 0.95;
       const la = a.length, lb = b.length;
       if (la < 3 || lb < 3 || Math.abs(la - lb) > 2) return 0;
       const s = 1 - levenshtein(a, b) / Math.max(la, lb);
       return s >= 0.6 ? s : 0;
+    }
+    // Ressemblance « large » (0 à 1) : sert à accepter un mot probablement mal transcrit par le navigateur.
+    function looseSim(a, b) {
+      a = phon(a); b = phon(b);
+      if (a === b) return 1;
+      const mx = Math.max(a.length, b.length);
+      return mx ? 1 - levenshtein(a, b) / mx : 0;
     }
 
     function finderReset() {
@@ -2106,8 +2165,9 @@
         words.forEach((w, i) => {
           const idx = FINDER.skel.length;
           FINDER.skel.push(w.sk); FINDER.verseOf.push(gid); FINDER.wordOf.push(i);
-          const list = FINDER.postings.get(w.sk);
-          if (list) list.push(idx); else FINDER.postings.set(w.sk, [idx]);
+          const pk = phon(w.sk);
+          const list = FINDER.postings.get(pk);
+          if (list) list.push(idx); else FINDER.postings.set(pk, [idx]);
         });
         FINDER.verses.push({ s: v.s, a: v.a, start, count: words.length });
       }
@@ -2236,6 +2296,13 @@
 
     // ---- Recherche : alignement approximatif d'une suite de mots reconnus sur le texte coranique ----
     const GAP_COST = 0.35;
+    let CUR_ALTS = null;   // variantes de reconnaissance du bout de phrase en cours d'analyse (une liste par mot)
+    function tailSim(tail, i, word) {
+      let best = tokenSim(tail[i], word);
+      const alts = CUR_ALTS && CUR_ALTS[i];
+      if (alts) for (let k = 0; k < alts.length; k++) { const s = tokenSim(alts[k], word); if (s > best) best = s; }
+      return best;
+    }
     function alignTail(tail, qStart, qEnd) {
       // alignement semi-global : toute la suite reconnue est alignée, le texte coranique est libre aux deux bouts
       const n = tail.length, m = qEnd - qStart;
@@ -2245,7 +2312,7 @@
       for (let i = 1; i <= n; i++) {
         dp[i][0] = dp[i - 1][0] - GAP_COST; bt[i][0] = 1;
         for (let j = 1; j <= m; j++) {
-          const sim = tokenSim(tail[i - 1], FINDER.skel[qStart + j - 1]);
+          const sim = tailSim(tail, i - 1, FINDER.skel[qStart + j - 1]);
           let best = dp[i - 1][j - 1] + (sim > 0 ? sim : -0.5); let how = 0;
           const up = dp[i - 1][j] - GAP_COST; if (up > best) { best = up; how = 1; }
           const left = dp[i][j - 1] - GAP_COST; if (left > best) { best = left; how = 2; }
@@ -2259,7 +2326,7 @@
       let i = n, j = bj;
       while (i > 0 && j > 0) {
         const how = bt[i][j];
-        if (how === 0) { const sim = tokenSim(tail[i - 1], FINDER.skel[qStart + j - 1]); if (sim > 0) aligned.set(qStart + j - 1, sim); i--; j--; }
+        if (how === 0) { const sim = tailSim(tail, i - 1, FINDER.skel[qStart + j - 1]); if (sim > 0) aligned.set(qStart + j - 1, sim); i--; j--; }
         else if (how === 1) i--; else j--;
       }
       if (!aligned.size) return null;
@@ -2272,11 +2339,18 @@
       const votes = new Map();
       const n = tail.length;
       for (let i = 0; i < n; i++) {
-        const list = FINDER.postings.get(tail[i]);
-        if (!list || list.length > 900) continue;
-        for (const p of list) {
-          if (p < lo || p >= hi) continue;
-          votes.set(p - i, (votes.get(p - i) || 0) + 1);
+        const keys = [phon(tail[i])];
+        const alts = CUR_ALTS && CUR_ALTS[i];
+        if (alts) for (const a of alts) { const k = phon(a); if (!keys.includes(k)) keys.push(k); }
+        const seenPos = new Set();
+        for (const key of keys) {
+          const list = FINDER.postings.get(key);
+          if (!list || list.length > 900) continue;
+          for (const p of list) {
+            if (p < lo || p >= hi || seenPos.has(p)) continue;
+            seenPos.add(p);
+            votes.set(p - i, (votes.get(p - i) || 0) + 1);
+          }
         }
       }
       // un point de départ est d'autant plus crédible que plusieurs mots exacts y convergent (± 1 mot)
@@ -2317,130 +2391,293 @@
     }
 
     // ---- Session de suivi ----
+    // Tolérance : la reconnaissance vocale du navigateur est générique (pas entraînée sur le Coran) et se trompe souvent.
+    //  hold  : durée pendant laquelle un mot douteux reste « en attente » avant d'être déclaré faux (on laisse le temps de se corriger)
+    //  loose : un mot mal transcrit mais proche du bon (sandwiché entre deux mots justes) est accepté à partir de cette ressemblance
+    //  skipShort : les petits mots (في، من، لا…), souvent avalés par la reconnaissance, ne sont jamais comptés « sautés »
+    const TOLERANCE = {
+      soft:   { hold: 1600, loose: 0.34, skipShort: true },
+      normal: { hold: 1000, loose: 0.5,  skipShort: true },
+      strict: { hold: 500,  loose: 2,    skipShort: false },
+    };
+    function tol() { return TOLERANCE[state.tolerance] || TOLERANCE.soft; }
+
     function finderNewSession() {
-      // expected : index (dans tout le Coran) du PROCHAIN mot attendu, une fois la position trouvée.
-      // seen : nombre de mots reconnus déjà jugés dans l'écoute en cours (remis à 0 si le navigateur relance l'écoute).
-      return { pos: null, status: new Map(), lost: 0, lastTokensKey: '', navBusy: false, pendingNav: null, lastVerseGid: -1, matchedWords: 0, expected: null, seen: 0, errAt: -1, wrongRun: 0, skipBasmala: 0, errors: 0 };
+      return {
+        pos: null, status: new Map(), lost: 0, lastTokensKey: '', navBusy: false, pendingNav: null, lastVerseGid: -1, matchedWords: 0,
+        tracking: false,      // true quand la position est connue : alignement continu mot à mot
+        committed: 0,         // index (dans tout le Coran) du premier mot pas encore « validé »
+        tokOff: 0,            // mots reconnus déjà validés dans l'écoute en cours
+        sessionCommitted: 0,  // mots validés depuis le dernier (re)démarrage du micro
+        pendKey: '', pendSince: 0, timer: null, lastFlat: [], lastFinal: false, errors: 0,
+        stableFinal: false,   // mode précis : une transcription « finale » (après pause) est fiable jusqu'au dernier mot
+        minHold: 0,           // mode précis : délai minimal avant de déclarer un dernier mot faux
+      };
     }
 
+    function tokenizeTranscript(text) { return String(text || '').split(/\s+/).map(skeletonOf).filter(Boolean); }
+
+    // Chaque mot reconnu garde ses variantes (le navigateur propose plusieurs transcriptions) :
+    // un mot est accepté si l'une des variantes ressemble au mot attendu.
     function finderTokensFromEvent(event) {
-      const parts = [];
-      for (let i = 0; i < event.results.length; i++) parts.push(event.results[i][0].transcript);
-      const full = parts.join(' ');
-      const last = event.results.length ? event.results[event.results.length - 1] : null;
-      return { full, tokens: full.split(/\s+/).map(skeletonOf).filter(Boolean), isFinal: !!(last && last.isFinal) };
-    }
-
-    // ---- Suivi strict, mot après mot (comportement façon Tarteel) ----
-    // On connaît le prochain mot attendu. Chaque mot reconnu est jugé dans l'ordre :
-    //  - le bon mot             → vert, on avance ;
-    //  - un mot sauté           → le mot sauté devient rouge + son, on avance ;
-    //  - un autre mot           → le mot attendu devient rouge + son (une seule fois par position), on attend la correction ;
-    //  - trop de mots incohérents d'affilée → on cherche où l'utilisateur est reparti (reprise ailleurs dans le Coran).
-    // Un mot jugé « faux » une fois reste rouge (journal honnête) même si l'utilisateur le répète ensuite correctement.
-    // Seuls les mots STABLES peuvent être déclarés faux (le dernier mot d'un résultat provisoire peut encore changer) ;
-    // un mot correct, lui, est validé tout de suite.
-    function finderStrictStep(tokens, isFinal) {
-      const S = FINDER.session;
-      const total = FINDER.skel.length;
-      let changed = false, newError = false, lostSync = false;
-      if (tokens.length < S.seen) S.seen = 0;               // l'écoute a redémarré : nouvelle liste de mots
-      for (let i = S.seen; i < tokens.length; i++) {
-        if (S.expected >= total) break;                     // fin du Coran
-        const tok = tokens[i];
-        const unstable = (i === tokens.length - 1) && !isFinal;
-        const exp = FINDER.skel[S.expected];
-
-        // Basmala entre deux sourates : on l'ignore (elle n'est pas dans le texte du verset 1)
-        if (S.skipBasmala > 0) { S.skipBasmala--; S.seen = i + 1; continue; }
-        const gid = FINDER.verseOf[S.expected];
-        const vInfo = FINDER.verses[gid];
-        if (vInfo && vInfo.a === 1 && vInfo.s !== 1 && vInfo.s !== 9 && FINDER.wordOf[S.expected] === 0
-            && tokenSim(tok, BASMALA_SKEL[0]) >= 0.7 && tokenSim(tok, exp) === 0) {
-          S.skipBasmala = 3; S.seen = i + 1; continue;
+      const flat = [];
+      let isFinal = false;
+      for (let r = 0; r < event.results.length; r++) {
+        const res = event.results[r];
+        const main = tokenizeTranscript(res[0].transcript);
+        const variants = [];
+        for (let a = 1; a < res.length; a++) {
+          const alt = tokenizeTranscript(res[a].transcript);
+          if (alt.length === main.length) variants.push(alt);   // seulement si les mots se correspondent un à un
         }
-
-        if (tokenSim(tok, exp) > 0) {                       // bon mot
-          if (!S.status.has(S.expected)) S.status.set(S.expected, 'correct');
-          S.expected++; S.errAt = -1; S.wrongRun = 0; S.seen = i + 1; changed = true;
-          continue;
-        }
-        if (S.expected + 1 < total && tokenSim(tok, FINDER.skel[S.expected + 1]) > 0) {   // un mot sauté
-          S.status.set(S.expected, 'error'); S.errors++; newError = true;
-          S.status.set(S.expected + 1, S.status.get(S.expected + 1) || 'correct');
-          S.expected += 2; S.errAt = -1; S.wrongRun = 0; S.seen = i + 1; changed = true;
-          continue;
-        }
-        if (S.expected > 0 && tokenSim(tok, FINDER.skel[S.expected - 1]) > 0) {           // répétition / hésitation
-          S.seen = i + 1; continue;
-        }
-        if (unstable) break;                                // mot peut-être incomplet : on attend la suite
-        // mot incorrect
-        S.seen = i + 1; S.wrongRun++; changed = true;
-        if (S.errAt !== S.expected) {
-          S.errAt = S.expected;
-          S.status.set(S.expected, 'error'); S.errors++; newError = true;
-        }
-        if (S.wrongRun >= 3) { lostSync = true; break; }    // trop de mots hors texte : repartir de zéro côté recherche
+        main.forEach((m, i) => flat.push({ m, alts: variants.map(v => v[i]).filter(x => x && x !== m) }));
+        isFinal = !!res.isFinal;
       }
-      return { changed, newError, lostSync };
+      return { flat, isFinal };
     }
 
-    function finderProcess(tokens, isFinal) {
+    // ---- Alignement mot à mot entre ce qui est entendu et le texte attendu ----
+    // Recalculé à chaque mise à jour : si le navigateur corrige un mot déjà reconnu, le résultat s'ajuste tout seul.
+    // Opérations : M = bon mot, S = autre mot à la place, I = mot en trop (ignoré), D = mot du texte non entendu.
+    // Un mot dit peut aussi correspondre à deux mots du texte (« ولا » = « و » + « لا ») ou l'inverse.
+    const DP_INS = 0.7, DP_DEL = 0.7, DP_SUB = 0.6;
+    function finderAlignDP(toks, c) {
+      const n = toks.length;
+      const W = FINDER.skel;
+      const m = Math.min(W.length - c, Math.max(8, n * 2 + 6));
+      if (!n || m <= 0) return [];
+      const simTok = (ti, word) => {
+        let b = tokenSim(toks[ti].m, word);
+        for (const a of toks[ti].alts) { const s = tokenSim(a, word); if (s > b) b = s; }
+        return b;
+      };
+      const sm = Array.from({ length: n }, (_, i) => Float32Array.from({ length: m }, (_, j) => simTok(i, W[c + j])));
+      const dp = Array.from({ length: n + 1 }, () => new Float32Array(m + 1));
+      const bt = Array.from({ length: n + 1 }, () => new Uint8Array(m + 1));   // 0 bon · 1 en trop · 2 sauté · 3 différent · 4 un mot dit = deux du texte · 5 deux mots dits = un du texte
+      for (let j = 1; j <= m; j++) { dp[0][j] = -DP_DEL * j; bt[0][j] = 2; }
+      for (let i = 1; i <= n; i++) {
+        dp[i][0] = -DP_INS * i; bt[i][0] = 1;
+        for (let j = 1; j <= m; j++) {
+          const s = sm[i - 1][j - 1];
+          let best = dp[i - 1][j - 1] + (s > 0 ? s : -DP_SUB), how = s > 0 ? 0 : 3;
+          const ins = dp[i - 1][j] - DP_INS; if (ins > best) { best = ins; how = 1; }
+          const del = dp[i][j - 1] - DP_DEL; if (del > best) { best = del; how = 2; }
+          if (j >= 2) {
+            const two = W[c + j - 2] + W[c + j - 1];
+            let ms = tokenSim(toks[i - 1].m, two);
+            for (const a of toks[i - 1].alts) { const x = tokenSim(a, two); if (x > ms) ms = x; }
+            if (ms >= 0.8) { const v = dp[i - 1][j - 2] + ms + 0.2; if (v > best) { best = v; how = 4; } }
+          }
+          if (i >= 2) {
+            const ms = tokenSim(toks[i - 2].m + toks[i - 1].m, W[c + j - 1]);
+            if (ms >= 0.8) { const v = dp[i - 2][j - 1] + ms + 0.2; if (v > best) { best = v; how = 5; } }
+          }
+          dp[i][j] = best; bt[i][j] = how;
+        }
+      }
+      let bj = 0, bv = -Infinity;
+      for (let j = 0; j <= m; j++) if (dp[n][j] > bv) { bv = dp[n][j]; bj = j; }   // fin du texte libre : on n'a pas forcément fini
+      const ops = [];
+      let i = n, j = bj;
+      while (i > 0 || j > 0) {
+        const how = bt[i][j];
+        if (how === 0) { ops.push({ t: 'M', ti: [i - 1], wi: [c + j - 1] }); i--; j--; }
+        else if (how === 3) { ops.push({ t: 'S', ti: [i - 1], wi: [c + j - 1] }); i--; j--; }
+        else if (how === 1) { ops.push({ t: 'I', ti: [i - 1], wi: [] }); i--; }
+        else if (how === 2) { ops.push({ t: 'D', ti: [], wi: [c + j - 1] }); j--; }
+        else if (how === 4) { ops.push({ t: 'M', ti: [i - 1], wi: [c + j - 2, c + j - 1] }); i--; j -= 2; }
+        else { ops.push({ t: 'M', ti: [i - 2, i - 1], wi: [c + j - 1] }); i -= 2; j--; }
+      }
+      return ops.reverse();
+    }
+
+    function looseBest(tok, word) {
+      let b = looseSim(tok.m, word);
+      for (const a of tok.alts) { const s = looseSim(a, word); if (s > b) b = s; }
+      return b;
+    }
+
+    // ---- Suivi à votre rythme (façon Tarteel, mais tolérant) ----
+    //  - Aucun délai imposé : vous pouvez réciter lentement, vous arrêter, reprendre. Le silence n'est jamais une erreur.
+    //  - Un bon mot passe en vert tout de suite.
+    //  - Un mot faux « en attente » n'est déclaré faux (rouge + son) qu'après un court délai, pour vous laisser vous corriger.
+    //  - Un mot ignoré mais suivi des bons mots suivants est une vraie omission : rouge + son.
+    //  - Un mot mal transcrit mais proche (entouré de bons mots) est accepté ; les petits mots avalés ne comptent pas.
+    //  - Les mots dits pendant que le micro redémarre ne sont pas comptés comme oubliés.
+    function finderTrack(flat, isFinal) {
+      const S = FINDER.session, T = tol(), now = Date.now();
+      const out = { changed: false, newError: false, lost: false, pendingIn: 0, show: -1 };
+      let toks = flat.slice(S.tokOff);
+      if (!toks.length) return out;
+      const total = FINDER.skel.length;
+      let c = S.committed;
+      if (c >= total) return out;
+
+      // basmala entre deux sourates : on l'ignore
+      const vi = FINDER.verses[FINDER.verseOf[c]];
+      if (vi && vi.a === 1 && vi.s !== 1 && vi.s !== 9 && FINDER.wordOf[c] === 0 && startsWithBasmala(toks.map(x => x.m))) {
+        S.tokOff += 4; S.sessionCommitted += 4;
+        toks = flat.slice(S.tokOff);
+        if (!toks.length) return out;
+      }
+
+      const ops = finderAlignDP(toks, c);
+      const hits = ops.filter(o => o.t === 'M');
+      const matchedTokens = hits.reduce((acc, o) => acc + o.ti.length, 0);
+      // perdu : presque rien ne correspond à ce qui est attendu → on cherche ailleurs dans le Coran
+      if (toks.length >= 5 && matchedTokens / toks.length < 0.35) { out.lost = true; return out; }
+      if (toks.length >= 6 && !hits.some(o => Math.max(...o.ti) >= toks.length - 4)) { out.lost = true; return out; }
+
+      const markError = (wi) => {
+        const st = S.status.get(wi);
+        if (st === 'correct' || st === 'error') return;     // jamais de « correct » rétrogradé
+        S.status.set(wi, 'error'); S.errors++; out.newError = true; out.changed = true;
+      };
+      const markOk = (wi) => { if (!S.status.has(wi)) { S.status.set(wi, 'correct'); out.changed = true; } };
+
+      let lastM = -1;
+      ops.forEach((o, k) => { if (o.t === 'M') { lastM = k; o.wi.forEach(markOk); } });
+
+      const firstTokenOp = ops.findIndex(o => o.t === 'M' || o.t === 'S');
+      let leadingD = 0;
+      ops.forEach((o, k) => {
+        if (o.t === 'D') {
+          if (k > lastM) return;
+          if (firstTokenOp < 0 || k < firstTokenOp) {                        // mots du début : peut-être dits pendant le redémarrage du micro
+            leadingD++;
+            if (S.sessionCommitted === 0 && leadingD <= 4) return;
+          }
+          const word = FINDER.skel[o.wi[0]];
+          if (T.skipShort && word.length <= 2) return;                       // petits mots souvent avalés par la reconnaissance
+          markError(o.wi[0]);
+        } else if (o.t === 'S') {
+          const word = FINDER.skel[o.wi[0]];
+          if (looseBest(toks[o.ti[0]], word) >= T.loose) { markOk(o.wi[0]); return; }   // probablement mal transcrit
+          if (k < lastM) markError(o.wi[0]);                                 // la suite est juste : ce mot était bien faux
+        }
+      });
+
+      // mot faux à la pointe de la récitation : on attend un peu avant de le déclarer
+      let fr = null;
+      for (let k = ops.length - 1; k >= 0; k--) {
+        if (ops[k].t === 'I') continue;
+        if (ops[k].t === 'S' && k > lastM) fr = ops[k];
+        break;
+      }
+      if (fr && !S.status.has(fr.wi[0])) {
+        const key = fr.wi[0] + ':' + toks[fr.ti[0]].m;
+        if (S.pendKey !== key) { S.pendKey = key; S.pendSince = now; }
+        const waited = now - S.pendSince;
+        const hold = Math.max(T.hold, S.minHold || 0);
+        if (waited >= hold || (isFinal && (state.tolerance !== 'soft' || S.stableFinal))) { markError(fr.wi[0]); out.show = fr.wi[0]; }
+        else out.pendingIn = hold - waited + 40;
+      } else { S.pendKey = ''; }
+
+      // prochain mot attendu = juste après le dernier mot réussi
+      let end = c - 1;
+      ops.forEach(o => { if (o.t === 'M' || (o.t === 'S' && S.status.get(o.wi[0]) === 'correct')) end = Math.max(end, ...o.wi); });
+      if (S.pos !== end + 1) out.changed = true;
+      S.pos = end + 1;
+      if (out.show < 0) out.show = Math.max(c, end);
+
+      // on « valide » les mots anciens (stables) pour garder un calcul léger
+      if (toks.length > 6) {
+        const limit = toks.length - 4;
+        let consumed = 0, commitTo = c;
+        for (const o of ops) {
+          const maxTi = o.ti.length ? Math.max(...o.ti) : -1;
+          if (maxTi >= limit) break;
+          if (o.ti.length) consumed = maxTi + 1;
+          if (o.wi.length) commitTo = Math.max(commitTo, Math.max(...o.wi) + 1);
+        }
+        if (consumed > 0) { S.committed = commitTo; S.tokOff += consumed; S.sessionCommitted += consumed; S.pendKey = ''; }
+      }
+      return out;
+    }
+
+    // ---- Où commence la récitation ? ----
+    function finderSurahRange(s) {
+      let lo = -1, hi = -1;
+      for (const v of FINDER.verses) if (v.s === s) { if (lo < 0) lo = v.start; hi = v.start + v.count; }
+      return lo < 0 ? null : { lo, hi };
+    }
+    function finderVerseStart(s, a) {
+      const v = FINDER.verses.find(x => x.s === s && x.a === a);
+      return v ? v.start : 0;
+    }
+
+    function finderLocate(S, tail) {
+      let match = null;
+      if (S.pos !== null) {
+        const local = finderSearch(tail, Math.max(0, S.pos - 25), Math.min(FINDER.skel.length, S.pos + 90));
+        if (local.length && local[0].score >= 0.55 && local[0].end >= S.pos - 6) match = local[0];
+      } else {
+        // première recherche : d'abord dans la sourate affichée (on récite presque toujours ce qu'on a sous les yeux)
+        const rng = finderSurahRange(state.currentSurah);
+        if (rng && tail.length >= 2) {
+          const cur = finderVerseStart(state.currentSurah, state.currentVerseIndex + 1);
+          const found = finderSearch(tail, rng.lo, rng.hi)
+            .map(r => ({ r, adj: r.score - Math.min(0.08, Math.abs(r.start - cur) / 3000) }))
+            .sort((a, b) => b.adj - a.adj);
+          if (found.length && found[0].r.score >= 0.5 && (found.length < 2 || found[0].adj - found[1].adj >= 0.02 || found[0].r.score >= 0.8)) match = found[0].r;
+        }
+      }
+      if (match) { S.lost = 0; return { match }; }
+      if (S.pos !== null) S.lost++;
+      if (S.pos === null || S.lost >= 3) {
+        const pick = finderPickGlobal(finderSearch(tail, 0, FINDER.skel.length), tail.length);
+        if (pick && pick.ambiguous) return { status: 'Plusieurs passages se ressemblent : continuez à réciter…' };
+        if (pick && (S.pos === null || pick.r.score >= 0.8)) { S.lost = 0; return { match: pick.r }; }
+      }
+      return {};
+    }
+
+    function finderProcess(flat, isFinal) {
       const S = FINDER.session;
       if (!S) return;
-      let t = tokens;
-      if (S.pos === null && startsWithBasmala(t)) t = t.slice(4);   // on ignore la basmala d'ouverture
+      S.lastFlat = flat; S.lastFinal = isFinal;
+      if (S.timer) { clearTimeout(S.timer); S.timer = null; }
 
-      // Position déjà trouvée : suivi strict mot après mot (instantané, sans recherche).
-      if (S.expected !== null) {
-        const r = finderStrictStep(t, isFinal);
+      // Position connue : suivi continu à votre rythme.
+      if (S.tracking) {
+        const r = finderTrack(flat, isFinal);
         if (r.newError) playErrorSound();
         if (r.changed) {
-          S.pos = S.expected;
           S.matchedWords = [...S.status.values()].filter(v => v === 'correct').length;
-          const shown = Math.max(0, Math.min(FINDER.skel.length - 1, (r.newError && S.errAt >= 0 ? S.errAt : S.expected - 1)));
-          finderGoto(shown);
+          finderGoto(Math.max(0, Math.min(FINDER.skel.length - 1, r.show)));
         }
-        if (!r.lostSync) return;
-        // perdu : on retombe sur la recherche par alignement ci-dessous (reprise ailleurs, saut de passage…)
-        S.expected = null; S.lost = 3; S.lastTokensKey = '';
+        if (r.pendingIn > 0) {
+          S.timer = setTimeout(() => {
+            S.timer = null;
+            try { if (FINDER.session === S) finderProcess(S.lastFlat, S.lastFinal); } catch (error) { console.warn('Suivi auto :', error); }
+          }, r.pendingIn);
+        }
+        if (!r.lost) return;
+        S.tracking = false; S.lost = 3; S.lastTokensKey = '';   // perdu : on retombe sur la recherche (reprise ailleurs, saut de passage…)
       }
 
-      if (t.length < 2) return;
+      let list = flat;
+      if (S.pos === null && startsWithBasmala(list.map(x => x.m))) list = list.slice(4);   // on ignore la basmala d'ouverture
+      if (list.length < 2) return;
+      const t = list.map(x => x.m);
       const key = t.slice(-8).join(' ');
       if (key === S.lastTokensKey) return;
       S.lastTokensKey = key;
       const tail = t.slice(-Math.min(7, t.length));
 
-      let match = null;
-      if (S.pos !== null) {
-        const local = finderSearch(tail, Math.max(0, S.pos - 25), Math.min(FINDER.skel.length, S.pos + 90));
-        if (local.length && local[0].score >= 0.55 && local[0].end >= S.pos - 6) match = local[0];
-      }
-      if (!match) {
-        if (S.pos !== null) S.lost++;
-        if (S.pos === null || S.lost >= 3) {
-          const pick = finderPickGlobal(finderSearch(tail, 0, FINDER.skel.length), tail.length);
-          if (pick && (!pick.ambiguous || S.pos === null)) {
-            if (pick.ambiguous) { finderShowStatus(`Plusieurs passages se ressemblent : continuez à réciter…`); return; }
-            if (S.pos === null || pick.r.score >= 0.8) { match = pick.r; S.lost = 0; }
-          } else if (pick && pick.ambiguous) {
-            finderShowStatus('Plusieurs passages se ressemblent : continuez à réciter…');
-            return;
-          }
-        }
-      } else { S.lost = 0; }
+      let found;
+      CUR_ALTS = list.slice(-tail.length).map(x => x.alts);
+      try { found = finderLocate(S, tail); } finally { CUR_ALTS = null; }
+      if (found.status) { finderShowStatus(found.status); return; }
+      const match = found.match;
       if (!match) return;
 
-      // mise à jour des statuts de mots : jamais de « correct » rétrogradé en « erreur »
-      for (let p = match.start; p < match.end; p++) {
-        if (match.aligned.has(p)) S.status.set(p, 'correct');
-        else if (!S.status.has(p)) S.status.set(p, 'error'); // mot sauté ou mal reconnu, entre deux mots reconnus
-      }
+      for (let p = match.start; p < match.end; p++) if (match.aligned.has(p) && !S.status.has(p)) S.status.set(p, 'correct');
       S.pos = match.end;
-      // La position est (re)trouvée : à partir de là, chaque nouveau mot est jugé strictement.
-      S.expected = match.end; S.seen = tokens.length; S.errAt = -1; S.wrongRun = 0; S.skipBasmala = 0;
+      // La position est (re)trouvée : à partir de là, chaque nouveau mot est suivi et jugé à votre rythme.
+      // On repart du début du passage trouvé et on ré-analyse les derniers mots entendus : un mot encore coupé au moment du verrouillage
+      // (ex. « بي » pour « بيده ») sera donc jugé au bon moment, une fois complet, au lieu d'être compté comme déjà traité.
+      S.tracking = true; S.committed = match.start; S.tokOff = Math.max(0, flat.length - tail.length); S.sessionCommitted = 1; S.pendKey = '';
       S.matchedWords = [...S.status.values()].filter(v => v === 'correct').length;
       finderGoto(Math.max(match.start, Math.min(match.end - 1, FINDER.skel.length - 1)));
     }
@@ -2522,13 +2759,220 @@
         <p class="text-[11px] text-slate-500 dark:text-slate-400">${S.matchedWords} mot${S.matchedWords > 1 ? 's' : ''} reconnu${S.matchedWords > 1 ? 's' : ''} : vert = juste, rouge = erreur (un son retentit), souligné = prochain mot.${S.errors ? ` <strong>${S.errors} erreur${S.errors > 1 ? 's' : ''}</strong> sur cette session.` : ''} Indicatif, ce n’est pas une validation du Tajwid.${FINDER.partial ? ' <strong>Mode limité :</strong> seules les sourates déjà ouvertes sont reconnues.' : ''}</p>`;
     }
 
+    // ---- Mode « Précis » : modèle Whisper ajusté sur le Coran (Tarteel), exécuté dans le navigateur ----
+    // Le micro est découpé en « fenêtres » (une par phrase récitée, séparées par les pauses). Pendant que vous récitez,
+    // la fenêtre en cours est retranscrite régulièrement ; à chaque pause, une dernière transcription la clôt.
+    // Le texte obtenu passe par le même suivi à votre rythme que le mode rapide.
+    const PRECISE = {
+      worker: null, loading: null, ready: false, device: '', forceWasm: false, disabled: false,
+      gen: 0, seq: 0, inflight: null,
+      ctx: null, stream: null, src: null, node: null, mute: null, ratio: 1,
+      win: null, tick: null, noise: 0.004,
+    };
+    const PRECISE_RATE = 16000;
+    const PRECISE_MAX_WORDS_PER_SEC = 7;   // au-delà : sortie répétitive/inventée du modèle, on l'ignore
+
+    function preciseSupported() {
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.Worker && (window.AudioContext || window.webkitAudioContext));
+    }
+
+    function preciseKillWorker() {
+      if (PRECISE.worker) { try { PRECISE.worker.terminate(); } catch (_) {} }
+      PRECISE.worker = null; PRECISE.ready = false; PRECISE.loading = null; PRECISE.inflight = null;
+    }
+
+    function preciseLoad(onStatus) {
+      if (PRECISE.ready) return Promise.resolve();
+      if (PRECISE.loading) return PRECISE.loading;
+      const promise = new Promise((resolve, reject) => {
+        let worker;
+        try { worker = new Worker('/asr-worker.js', { type: 'module' }); } catch (error) { reject(error); return; }
+        PRECISE.worker = worker;
+        worker.onmessage = (event) => {
+          const m = event.data || {};
+          if (m.type === 'progress') { if (onStatus) onStatus(`Téléchargement du modèle Coran… ${m.pct} % (une seule fois, environ 70 Mo)`); }
+          else if (m.type === 'ready') { PRECISE.ready = true; PRECISE.device = m.device || ''; worker.onmessage = preciseOnMessage; resolve(); }
+          else if (m.type === 'error') { reject(new Error(m.message || 'chargement impossible')); }
+        };
+        worker.onerror = (event) => reject(new Error((event && event.message) || 'le modèle n’a pas pu démarrer'));
+        if (onStatus) onStatus('Préparation du modèle Coran…');
+        worker.postMessage({ type: 'load', forceWasm: PRECISE.forceWasm });
+      });
+      PRECISE.loading = promise;
+      promise.catch(() => { if (PRECISE.loading === promise) preciseKillWorker(); });
+      return promise;
+    }
+
+    function preciseNewWindow() {
+      return { chunks: [], len: 0, sentLen: 0, voicedSamples: 0, voiceStarted: false, lastVoiceAt: 0 };
+    }
+
+    function preciseResample(x, ratio) {
+      const n = Math.floor(x.length / ratio);
+      const out = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const a = Math.floor(i * ratio), b = Math.min(x.length, Math.floor((i + 1) * ratio));
+        let s = 0;
+        for (let j = a; j < b; j++) s += x[j];
+        out[i] = s / Math.max(1, b - a);
+      }
+      return out;
+    }
+
+    function preciseConcat(chunks, len) {
+      const all = new Float32Array(len);
+      let o = 0;
+      for (const c of chunks) { all.set(c, o); o += c.length; }
+      return all;
+    }
+
+    function preciseOnAudio(raw) {
+      const W = PRECISE.win;
+      if (!W) return;
+      const x = PRECISE.ratio === 1 ? raw : preciseResample(raw, PRECISE.ratio);
+      let s = 0;
+      for (let i = 0; i < x.length; i++) s += x[i] * x[i];
+      const rms = Math.sqrt(s / Math.max(1, x.length));
+      const voiced = rms > Math.max(0.012, PRECISE.noise * 3.5);
+      if (!voiced) PRECISE.noise = PRECISE.noise * 0.98 + rms * 0.02;   // bruit de fond estimé en continu
+      const now = performance.now();
+      if (voiced) { W.lastVoiceAt = now; W.voicedSamples += x.length; W.voiceStarted = true; }
+      W.chunks.push(x); W.len += x.length;
+      if (!W.voiceStarted) {   // pas encore de voix : on ne garde qu'une courte marge avant la parole (0,6 s)
+        while (W.chunks.length > 1 && W.len - W.chunks[0].length >= 9600) { W.len -= W.chunks[0].length; W.chunks.shift(); }
+      }
+    }
+
+    function preciseRun(final) {
+      const W = PRECISE.win;
+      if (!W || !PRECISE.worker || !PRECISE.ready || PRECISE.inflight !== null) return;
+      const all = preciseConcat(W.chunks, W.len);
+      const MAX = 28 * PRECISE_RATE;   // Whisper traite 30 s au maximum
+      const audio = all.length > MAX ? all.slice(all.length - MAX) : all;
+      W.sentLen = W.len;
+      const id = ++PRECISE.seq;
+      PRECISE.inflight = id;
+      if (final) PRECISE.win = preciseNewWindow();   // ce qui arrive ensuite appartient à la phrase suivante
+      PRECISE.worker.postMessage({ type: 'run', id, gen: PRECISE.gen, final: !!final, secs: audio.length / PRECISE_RATE, audio }, [audio.buffer]);
+    }
+
+    function preciseTick() {
+      const W = PRECISE.win;
+      if (!W || !FINDER.session || !PRECISE.ready || PRECISE.inflight !== null) return;
+      if (!W.voiceStarted || W.voicedSamples < 3200) return;   // moins de 0,2 s de voix : rien à analyser
+      const silentFor = performance.now() - W.lastVoiceAt;
+      const secs = W.len / PRECISE_RATE;
+      const pause = silentFor >= 900 || (secs > 14 && silentFor >= 300) || secs >= 27;
+      if (pause) { preciseRun(true); return; }
+      if (W.len - W.sentLen >= 9600) preciseRun(false);   // au moins 0,6 s de nouveau son
+    }
+
+    function preciseOnMessage(event) {
+      const m = event.data || {};
+      if (m.type === 'result') {
+        if (m.id === PRECISE.inflight) PRECISE.inflight = null;
+        preciseHandleResult(m);
+      } else if (m.type === 'error' && m.where === 'run') {
+        if (m.id === PRECISE.inflight) PRECISE.inflight = null;
+        preciseHandleRunError(m);
+      }
+    }
+
+    function preciseHandleResult(m) {
+      const S = FINDER.session;
+      if (!S || m.gen !== PRECISE.gen) return;
+      const toks = tokenizeTranscript(m.text);
+      const secs = Math.max(1, Number(m.secs) || 1);
+      if (toks.length && toks.length / secs <= PRECISE_MAX_WORDS_PER_SEC) {
+        try { finderProcess(toks.map(t => ({ m: t, alts: [] })), !!m.final); } catch (error) { console.warn('Suivi précis :', error); }
+      }
+      if (m.final) {
+        // la phrase suivante repart d'une liste de mots vide : on remet à zéro les repères de la fenêtre
+        if (S.timer) { clearTimeout(S.timer); S.timer = null; }
+        S.pendKey = ''; S.lastFlat = []; S.tokOff = 0; S.sessionCommitted = 0;
+      }
+    }
+
+    function preciseHandleRunError(m) {
+      if (m.gen !== PRECISE.gen) return;
+      console.warn('Modèle Coran :', m.message);
+      if (PRECISE.device === 'webgpu' && !PRECISE.forceWasm) {
+        PRECISE.forceWasm = true;
+        preciseKillWorker();
+        showToast('Accélération graphique indisponible : passage au mode compatible…', 'info');
+        preciseLoad((msg) => finderShowStatus(msg)).catch(() => preciseFallbackFast());
+      } else {
+        preciseFallbackFast();
+      }
+    }
+
+    function preciseFallbackFast() {
+      PRECISE.disabled = true;
+      stopAutoFollow();
+      showToast('Mode précis indisponible sur cet appareil : retour au mode rapide.', 'info');
+      toggleLiveVoiceTracking();
+    }
+
+    async function preciseStartMic() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      let stream = null, ctx = null;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      } catch (_) { return 'denied'; }
+      try {
+        try { ctx = new Ctx({ sampleRate: PRECISE_RATE }); } catch (_) { ctx = new Ctx(); }
+        if (ctx.state === 'suspended') await ctx.resume();
+        const src = ctx.createMediaStreamSource(stream);
+        const mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);   // le micro n'est jamais rejoué
+        let node;
+        if (ctx.audioWorklet && window.AudioWorkletNode) {
+          await ctx.audioWorklet.addModule('/mic-worklet.js');
+          node = new AudioWorkletNode(ctx, 'mic-capture');
+          node.port.onmessage = (event) => preciseOnAudio(event.data);
+        } else {
+          node = ctx.createScriptProcessor(4096, 1, 1);
+          node.onaudioprocess = (event) => preciseOnAudio(new Float32Array(event.inputBuffer.getChannelData(0)));
+        }
+        src.connect(node); node.connect(mute);
+        Object.assign(PRECISE, { ctx, stream, src, node, mute, ratio: ctx.sampleRate / PRECISE_RATE, noise: 0.004 });
+        PRECISE.gen++;
+        PRECISE.win = preciseNewWindow();
+        PRECISE.tick = setInterval(preciseTick, 200);
+        const S = FINDER.session;
+        if (S) { S.stableFinal = true; S.minHold = 1600; }   // le dernier mot d'une transcription en cours peut être coupé : on lui laisse sa chance
+        state.isLiveVoiceActive = true;
+        setFollowButton('active');
+        const box = document.getElementById('recitationFeedbackBox');
+        if (box) box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Je vous écoute (mode précis) — récitez à votre rythme.</p><p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Les mots apparaissent un court instant après avoir été dits.${PRECISE.device === 'webgpu' ? '' : ' Mode compatible : un peu plus lent sur cet appareil.'}</p>`;
+        return 'ok';
+      } catch (error) {
+        console.warn('Micro (mode précis) :', error);
+        try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        try { if (ctx) ctx.close(); } catch (_) {}
+        return 'fail';
+      }
+    }
+
+    function preciseStop() {
+      if (PRECISE.tick) { clearInterval(PRECISE.tick); PRECISE.tick = null; }
+      PRECISE.gen++;
+      PRECISE.win = null;
+      try { if (PRECISE.node) { PRECISE.node.disconnect(); if (PRECISE.node.port) PRECISE.node.port.onmessage = null; } } catch (_) {}
+      try { if (PRECISE.src) PRECISE.src.disconnect(); } catch (_) {}
+      try { if (PRECISE.stream) PRECISE.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      try { if (PRECISE.ctx) PRECISE.ctx.close(); } catch (_) {}
+      PRECISE.ctx = PRECISE.stream = PRECISE.src = PRECISE.node = PRECISE.mute = null;
+    }
+
     function stopAutoFollow(message) {
       state.isLiveVoiceActive = false;
+      preciseStop();
       if (state.speechRec) {
         state.speechRec.onend = null;
         try { state.speechRec.stop(); } catch (_) {}
         state.speechRec = null;
       }
+      if (FINDER.session && FINDER.session.timer) clearTimeout(FINDER.session.timer);
       FINDER.session = null;
       setFollowButton('idle');
       if (message) finderShowStatus(message);
@@ -2546,7 +2990,8 @@
       if (state.isRecording) { showToast('Terminez d’abord l’enregistrement de la correction IA.', 'info'); return; }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
+      const wantPrecise = state.engine === 'precise' && !PRECISE.disabled && preciseSupported();
+      if (!wantPrecise && !SpeechRec) {
         box.innerHTML = `<p class="text-amber-600 font-medium">La reconnaissance vocale n’est pas disponible sur ce navigateur (Firefox, par exemple). Utilisez <strong>Chrome</strong>, <strong>Edge</strong> ou <strong>Safari</strong>. Vous pouvez aussi choisir un verset à la main puis utiliser <strong>Corriger avec l’IA</strong> (Réglages).</p>`;
         return;
       }
@@ -2564,23 +3009,35 @@
         return;
       }
       if (!state.liveVoiceStarting) return; // l'utilisateur a annulé pendant la préparation
+      let preciseReady = false;
+      if (wantPrecise) {
+        try { await preciseLoad((msg) => finderShowStatus(msg)); preciseReady = true; }
+        catch (error) { console.warn('Modèle Coran indisponible :', error); showToast('Modèle précis indisponible : retour au mode rapide.', 'info'); }
+        if (!state.liveVoiceStarting) return;
+      }
       state.liveVoiceStarting = false;
 
       const audioEl = document.getElementById('quranAudio');
       if (audioEl && !audioEl.paused) audioEl.pause();
 
       FINDER.session = finderNewSession();
+      if (preciseReady) {
+        const result = await preciseStartMic();
+        if (result === 'ok') return;
+        if (result === 'denied') { stopAutoFollow('<span class="text-rose-600 font-medium">Micro refusé : autorisez-le dans votre navigateur puis réessayez.</span>'); return; }
+      }
+      if (!SpeechRec) { stopAutoFollow('<span class="text-rose-600 font-medium">Le mode précis n’a pas pu démarrer et la reconnaissance du navigateur n’est pas disponible ici.</span>'); return; }
       const rec = new SpeechRec();
       rec.lang = 'ar-SA';
       rec.continuous = true;
       rec.interimResults = true;
-      rec.maxAlternatives = 1;
+      rec.maxAlternatives = 4;
 
       let timer = null;
       let latest = null;
       rec.onstart = () => {
         state.isLiveVoiceActive = true;
-        if (FINDER.session) FINDER.session.seen = 0;   // nouvelle écoute : le navigateur repart d'une liste de mots vide
+        if (FINDER.session) { FINDER.session.tokOff = 0; FINDER.session.sessionCommitted = 0; }   // nouvelle écoute : le navigateur repart d'une liste de mots vide
         setFollowButton('active');
         if (!FINDER.session.status.size) {
           box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Je vous écoute — récitez n’importe quel passage du Coran, je trouve l’endroit tout seul.</p>${FINDER.partial ? '<p class="text-xs text-amber-600 mt-1">Mode limité : seules les sourates déjà ouvertes sont reconnues.</p>' : ''}`;
@@ -2591,7 +3048,7 @@
         if (timer) return;
         timer = setTimeout(() => {   // on regroupe les mises à jour rapides
           timer = null;
-          try { finderProcess(latest.tokens, latest.isFinal); } catch (error) { console.warn('Suivi auto :', error); }
+          try { finderProcess(latest.flat, latest.isFinal); } catch (error) { console.warn('Suivi auto :', error); }
         }, 60);
       };
       rec.onerror = (event) => {
@@ -2609,7 +3066,7 @@
       rec.onend = () => {
         // Le navigateur coupe l'écoute après un silence : on relance sans perdre la position.
         if (state.isLiveVoiceActive && FINDER.session) {
-          setTimeout(() => { try { rec.start(); } catch (_) {} }, 200);
+          setTimeout(() => { try { rec.start(); } catch (_) {} }, 40);
         }
       };
 
@@ -3418,6 +3875,8 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
       syncViewModeButtons();
       syncAutoScrollButtonUI();
       syncErrorSoundButtonUI();
+      document.getElementById('toleranceSelect').value = state.tolerance;
+      document.getElementById('engineSelect').value = state.engine;
       setupAudioListeners();
       switchTab('quran');
       updateSurahBanner();

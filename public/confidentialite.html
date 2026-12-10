@@ -46,6 +46,8 @@ mark{background:#fde68a;color:#451a03;padding:0 .25rem;border-radius:.25rem}
 
 <h2>5 bis. Suivi automatique de la récitation (reconnaissance vocale du navigateur)</h2>
 <p>La fonction « Suivi auto » utilise la <strong>reconnaissance vocale intégrée à votre navigateur</strong>. Selon le navigateur (Chrome, Edge, Safari…), votre voix est envoyée au service de reconnaissance de son éditeur (par exemple Google, Microsoft ou Apple) pour être transformée en texte. NoorHifz ne reçoit, n’enregistre et ne conserve ni cet audio ni ce texte : la comparaison avec le texte du Coran se fait dans votre navigateur. Pour fonctionner, la fonction conserve dans votre navigateur (stockage local) une copie du texte du Coran téléchargée depuis api.alquran.cloud.</p>
+<h3>Mode « Précise » (facultatif)</h3>
+<p>Si vous choisissez la reconnaissance « Précise » dans les Réglages, un modèle de reconnaissance vocale (conversion de <em>tarteel-ai/whisper-base-ar-quran</em>, licence Apache-2.0) est téléchargé une seule fois depuis <strong>huggingface.co</strong>, ainsi que sa bibliothèque d’exécution depuis <strong>cdn.jsdelivr.net</strong> ; ces services voient l’adresse IP de votre appareil lors du téléchargement. Ensuite, votre voix est analysée <strong>uniquement sur votre appareil</strong> : elle n’est envoyée ni à NoorHifz ni à un tiers, et n’est pas enregistrée.</p>
 
 <h2>6. Prestataires et services tiers</h2>
 <ul>
