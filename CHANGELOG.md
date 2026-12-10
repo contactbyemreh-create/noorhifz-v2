@@ -1,5 +1,23 @@
 # Journal des modifications
 
+## 1.6.0 — mode « Précise » : modèle Whisper entraîné sur le Coran (Tarteel)
+- **Nouveau réglage « Reconnaissance »** (Réglages › Mémorisation) : *Rapide* (navigateur, par défaut) ou *Précise* (modèle Coran).
+- **Mode précis** : conversion ONNX quantifiée de `tarteel-ai/whisper-base-ar-quran` (Apache-2.0), exécutée **dans le navigateur** avec Transformers.js (WebGPU si disponible, sinon WASM). Téléchargement unique d'environ 70 Mo, puis mis en cache. L'audio n'est envoyé à personne : reste gratuit, sans serveur.
+- Le micro est découpé en phrases (pauses) ; la phrase en cours est retranscrite pendant que vous récitez, puis une dernière fois à la pause. Le texte passe par le même suivi à votre rythme (tolérance, rouge + son, sauts, reprise ailleurs).
+- **Repli automatique** vers le mode rapide si le modèle ne se charge pas ou échoue ; bascule WebGPU → WASM si l'accélération graphique plante.
+- **Correction d'un défaut du suivi** : un mot encore coupé au moment où l'appli trouve la position (ex. « بي » pour « بيده ») pouvait être compté comme déjà traité, puis signalé à tort comme oublié. Le suivi repart maintenant du début du passage trouvé.
+- Nouveaux fichiers : `public/asr-worker.js`, `public/mic-worklet.js`. `_headers` : autorise jsDelivr (bibliothèque) et Hugging Face (modèle). Page Confidentialité complétée. `sw.js` → `noorhifz-v3`.
+
+## 1.5.0 — récitation à votre rythme, reconnaissance plus fiable
+- **Aucune vitesse imposée** : vous pouvez réciter lentement, vous arrêter, reprendre. Le silence n'est jamais une erreur.
+- **Moteur de suivi refait** : à chaque mise à jour, ce qui est entendu est réaligné sur le texte attendu. Si le navigateur corrige un mot déjà reconnu, le résultat s'ajuste (avant, une correction décalait tout le suivi et provoquait de fausses erreurs).
+- **Délai avant de déclarer un mot faux** : un mot douteux reste « en attente » quelques instants (1,6 s en mode souple) pour vous laisser vous corriger ; seul le mot confirmé passe en rouge avec le son.
+- **Sons proches acceptés** : ث/س/ص, ذ/ز/ظ, ط/ت, ح/ه sont comparés comme une seule lettre ; un mot mal transcrit mais proche, entouré de bons mots, est accepté.
+- **Petits mots avalés** (في، من، لا…) : jamais comptés comme oubliés. **Mots dits pendant le redémarrage du micro** : jamais comptés comme oubliés. Redémarrage du micro 5 fois plus rapide (40 ms).
+- **Variantes de reconnaissance** : le navigateur propose jusqu'à 4 transcriptions par phrase ; un mot est accepté si l'une d'elles convient. Mots collés/séparés (« ولا » = « و » + « لا ») reconnus.
+- **Détection du verset de départ** : recherche d'abord dans la sourate affichée (2 mots suffisent), puis dans tout le Coran ; index insensible aux sons proches.
+- **Réglage « Tolérance aux erreurs »** (Réglages › Mémorisation) : Souple (par défaut), Normale, Stricte.
+
 ## 1.4.0 — suivi strict mot par mot (façon Tarteel)
 - **Prochain mot attendu** : une fois le passage repéré, chaque mot reconnu est jugé dans l'ordre. Bon mot = vert ; mot sauté ou faux = le mot attendu passe en **rouge** et un **son d'erreur** retentit (une seule fois par position, avec vibration sur téléphone).
 - **Mode masqué** : un mot récité (juste ou faux) se dévoile automatiquement.
