@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.8.2 — masquage façon Tarteel
+- **« Tout masqué (comme Tarteel) »** remplace le flou : chaque mot du texte disparaît (seul un pointillé discret marque sa place) et **s'écrit à l'écran, avec une courte animation, au fur et à mesure que vous le récitez** — en vert s'il est juste, en rouge s'il est faux. Le prochain mot attendu reste souligné.
+- Les modes « 1 mot sur 2 » et « 1er mot » utilisent le même rendu ; sur ordinateur, passer la souris sur un mot caché le révèle, sur téléphone il se dévoile en le récitant.
+- `sw.js` → `noorhifz-v8`.
+
 ## 1.8.1 — pages de Mushaf Madani
 - **Une page à la fois** : le texte est regroupé par numéro de page du Mushaf de Médine (donnée de l'API), dans un cadre doré avec le numéro de page en chiffres arabes en pied.
 - **Navigation** « Précédente / Suivante » qui passe automatiquement à la sourate voisine en bout de sourate ; le verset actif (écoute, récitation) fait tourner la page tout seul.
