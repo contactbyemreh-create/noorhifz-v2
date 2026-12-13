@@ -71,11 +71,16 @@
       direction: rtl;
       text-align: justify;
       text-align-last: center;
-      font-size: clamp(1.7rem, 6.4vw, 2.5rem);
-      line-height: 2.4;
+      font-size: clamp(1.4rem, 5.4vw, 2.15rem);
+      line-height: 2.75;
       word-spacing: 0.1em;
       font-weight: 400;
     }
+    .madani-sheet { border: 3px double #b8923a; border-radius: 0.5rem; padding: 0.9rem 0.7rem 0.6rem; background: rgba(255,255,255,0.35); }
+    .dark .madani-sheet { border-color: #8a6f2f; background: rgba(15,23,42,0.5); }
+    .madani-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.8rem; font-size: 0.8rem; font-weight: 700; color: #8a6a1f; }
+    .dark .madani-foot { color: #e6c978; }
+    .madani-foot button { padding: 0.35rem 0.8rem; border-radius: 9999px; border: 1px solid currentColor; font-weight: 700; }
     .ayah-end {
       display: inline-flex; align-items: center; justify-content: center;
       width: 1.9em; height: 1.9em; margin: 0 0.3em; border-radius: 9999px;
@@ -148,17 +153,13 @@
     }
 
     .mushaf-verse-active {
-      background: rgba(34, 197, 94, 0.18);
-      border-bottom: 2.5px solid #16a34a;
-      border-radius: 0.5rem;
-      padding: 0.1rem 0.3rem;
+      background: rgba(34, 197, 94, 0.2);
+      border-radius: 0.4rem;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
       transition: background 0.2s ease;
     }
 
-    .dark .mushaf-verse-active {
-      background: rgba(34, 197, 94, 0.24);
-      border-bottom-color: #4ade80;
-    }
+    .dark .mushaf-verse-active { background: rgba(74, 222, 128, 0.24); }
 
     .noor-pattern {
       background-image: radial-gradient(rgba(39, 133, 98, 0.08) 1px, transparent 1px);
@@ -1213,6 +1214,10 @@
      */
     function syncActiveVerseUI(index, shouldScroll = true) {
       state.currentVerseIndex = index;
+      if (state.viewMode === 'mushaf') {
+        const vs = state.versesCache[`${state.currentSurah}_${state.tafsirSource}`];
+        if (vs && vs[index] && vs[index].page > 0 && vs[index].page !== state.mushafPage) { state.mushafPage = vs[index].page; renderSurahVerses(vs); }
+      }
 
       // Update Verse-by-Verse cards
       document.querySelectorAll('[id^="verse-card-"]').forEach((card) => {
@@ -1553,6 +1558,7 @@
     async function selectSurah(surahNum, autoPlayFirst = false) {
       state.currentSurah = surahNum;
       state.currentVerseIndex = 0;
+      state.mushafPage = null;
       document.getElementById('surahSelect').value = String(surahNum);
       renderMemorizedVerseSelector();
       saveState();
@@ -1641,6 +1647,7 @@
           const vNum = ayah.numberInSurah || idx + 1;
           return {
             numberInSurah: vNum,
+            page: Number(ayah.page) || 0,
             ar: ayah.text,
             phon: (trEdition[idx] && trEdition[idx].text) || generatePhoneticFallback(ayah.text),
             fr: (frEdition[idx] && frEdition[idx].text) || '',
@@ -1757,6 +1764,17 @@
       });
     }
 
+    function goMushafPage(delta) {
+      const verses = state.versesCache[`${state.currentSurah}_${state.tafsirSource}`] || [];
+      const pages = [...new Set(verses.map((v) => v.page))].filter(Boolean);
+      const at = pages.indexOf(state.mushafPage), to = at + delta;
+      if (at < 0 || to < 0 || to >= pages.length) {
+        const next = state.currentSurah + delta; if (next < 1 || next > 114) return;
+        state.mushafWantLast = delta < 0; selectSurah(next); window.scrollTo({ top: 0, behavior: 'smooth' }); return;
+      }
+      state.mushafPage = pages[to]; state.currentVerseIndex = verses.findIndex((v) => v.page === pages[to]);
+      renderSurahVerses(verses); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     const toArDigits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     function renderSurahVerses(verses) {
       const container = document.getElementById('surahContentContainer');
@@ -1770,7 +1788,16 @@
       container.classList.toggle('mushaf-clean', state.viewMode === 'mushaf');
       // MUSHAF VIEW
       if (state.viewMode === 'mushaf') {
-        const mushafBody = verses.map((v, idx) => {
+        const hasPages = verses.every((v) => v.page > 0);
+        const pageList = hasPages ? [...new Set(verses.map((v) => v.page))] : [];
+        let pageNo = 0;
+        if (hasPages) {
+          pageNo = state.mushafWantLast ? pageList[pageList.length - 1] : (pageList.includes(state.mushafPage) ? state.mushafPage : (verses[state.currentVerseIndex] || verses[0]).page);
+          state.mushafWantLast = false; state.mushafPage = pageNo;
+        }
+        const pageIdx = verses.map((_, i) => i).filter((i) => !hasPages || verses[i].page === pageNo);
+        const mushafBody = pageIdx.map((idx) => {
+          const v = verses[idx];
           const isCurrent = idx === state.currentVerseIndex;
           const maskedVerseClass = state.hifzMaskMode === 'verses' ? 'hifz-masked-block' : '';
           const activeMushafClass = isCurrent ? 'mushaf-verse-active' : '';
@@ -1781,7 +1808,7 @@
 
         const secondaryNotes = (state.showPhonetics || state.showFrench || state.showTafsir)
           ? `<div class="mt-6 pt-5 border-t border-stone-200/80 dark:border-slate-800 space-y-3 text-left">
-              ${verses.map(v => `
+              ${pageIdx.map(i => verses[i]).map(v => `
                 <div class="p-3 rounded-2xl bg-stone-50/90 dark:bg-slate-800/60 border border-stone-200/60 dark:border-slate-700/60 space-y-1">
                   <div class="text-xs font-bold text-noor-700 dark:text-noor-400">Verset ${v.numberInSurah}</div>
                   ${state.showPhonetics ? `<p class="text-xs text-slate-500 dark:text-slate-400 italic">${escapeHtml(v.phon)}</p>` : ''}
@@ -1794,7 +1821,7 @@
 
         container.innerHTML = `
           <div class="max-w-3xl mx-auto px-1 sm:px-4 py-2">
-            ${state.showArabic ? `<div class="mushaf-page text-2xl sm:text-3xl text-slate-900 dark:text-slate-100">${mushafBody}</div>` : '<p class="text-center text-sm text-slate-500">Activez la couche Arabe pour voir la page Mushaf.</p>'}
+            ${state.showArabic ? `<div class="madani-sheet"><div class="mushaf-page text-slate-900 dark:text-slate-100">${mushafBody}</div>${hasPages ? `<div class="madani-foot"><button type="button" onclick="goMushafPage(-1)" aria-label="Page précédente">‹ Précédente</button><span>${toArDigits(pageNo)}</span><button type="button" onclick="goMushafPage(1)" aria-label="Page suivante">Suivante ›</button></div>` : ''}</div>` : '<p class="text-center text-sm text-slate-500">Activez la couche Arabe pour voir la page Mushaf.</p>'}
             ${secondaryNotes}
           </div>
         `;
