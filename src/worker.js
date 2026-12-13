@@ -123,7 +123,7 @@ function isSameOrigin(request, env) {
   const origin = request.headers.get('Origin');
   const unsafe = !['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase());
   if (!origin) return !unsafe || request.headers.get('Sec-Fetch-Site') === 'same-origin';
-  return origin === url.origin || (!!env.APP_ORIGIN && origin === env.APP_ORIGIN);
+  return origin === url.origin || (!!appOrigin(env) && origin === appOrigin(env));
 }
 async function requireAdmin(request, env) {
   const user = await currentUser(request, env);
@@ -185,16 +185,16 @@ async function routeApi(request, env) {
     return json({
       ok: true,
       service: 'NoorHifz API',
-      configured: { origin: !!env.APP_ORIGIN && !env.APP_ORIGIN.includes('REMPLACER'), google: !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET && !env.GOOGLE_CLIENT_ID.includes('REMPLACER') },
+      configured: { origin: !!appOrigin(env) && !appOrigin(env).includes('REMPLACER'), google: !!env.GOOGLE_CLIENT_ID && !!env.GOOGLE_CLIENT_SECRET && !env.GOOGLE_CLIENT_ID.includes('REMPLACER') },
     });
   }
 
   if (path === '/api/auth/google/start' && method === 'GET') {
-    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.APP_ORIGIN || env.GOOGLE_CLIENT_ID.includes('REMPLACER')) return fail('Connexion Google non configurée sur le serveur.', 503);
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !appOrigin(env) || env.GOOGLE_CLIENT_ID.includes('REMPLACER')) return fail('Connexion Google non configurée sur le serveur.', 503);
     const state = randomToken(24);
     const verifier = randomToken(32);
     const challenge = b64(await crypto.subtle.digest('SHA-256', encoder.encode(verifier)));
-    const redirectUri = `${env.APP_ORIGIN}/api/auth/google/callback`;
+    const redirectUri = `${appOrigin(env)}/api/auth/google/callback`;
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     authUrl.search = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri, response_type: 'code', scope: 'openid email profile', state, code_challenge: challenge, code_challenge_method: 'S256', prompt: 'select_account' }).toString();
     return redirectWithCookies(authUrl.toString(), [
@@ -212,7 +212,7 @@ async function routeApi(request, env) {
       `${OAUTH_VERIFIER_COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/api/auth/google; Max-Age=0`,
     ];
     if (!state || !savedState || !timingSafeEqual(state, savedState) || !code || !verifier) return textWithCookies('Connexion Google invalide. Réessayez.', 400, clearOauth);
-    const redirectUri = `${env.APP_ORIGIN}/api/auth/google/callback`;
+    const redirectUri = `${appOrigin(env)}/api/auth/google/callback`;
     const tokenResponse = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirectUri, grant_type: 'authorization_code', code_verifier: verifier }) });
     const tokenData = await tokenResponse.json().catch(() => ({}));
     if (!tokenResponse.ok || !tokenData.id_token) return textWithCookies('Google n’a pas validé la connexion. Réessayez.', 401, clearOauth);
@@ -422,6 +422,9 @@ async function routeApi(request, env) {
   }
   return fail('Route API inconnue.', 404);
 }
+
+// APP_ORIGIN sans slash final (évite « // » dans l'URL Google et un contrôle d'origine qui échoue)
+function appOrigin(env) { return String((env && env.APP_ORIGIN) || '').trim().replace(/\/+$/, ''); }
 
 export default {
   async fetch(request, env) {
