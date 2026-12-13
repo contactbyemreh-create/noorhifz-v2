@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## 1.8.1 — pages de Mushaf Madani
+- **Une page à la fois** : le texte est regroupé par numéro de page du Mushaf de Médine (donnée de l'API), dans un cadre doré avec le numéro de page en chiffres arabes en pied.
+- **Navigation** « Précédente / Suivante » qui passe automatiquement à la sourate voisine en bout de sourate ; le verset actif (écoute, récitation) fait tourner la page tout seul.
+- **Correctif d'affichage** : le surlignage ne chevauche plus les lignes voisines (interligne agrandi, plus de bordure ni de gras), taille du texte adaptée au téléphone.
+- `sw.js` → `noorhifz-v7`.
+
+## 1.8.0 — affichage des versets façon Tarteel
+- **Page Mushaf par défaut** (nouveaux utilisateurs) : texte continu, sans cartes ni cadre, sur fond « papier » (sombre en mode nuit).
+- **Police coranique** Amiri Quran, plus grande et adaptée au téléphone, lignes justifiées.
+- **Marqueurs de fin de verset** en médaillon doré avec chiffres arabes ; le verset actif est surligné sans passer en gras (le texte ne bouge plus).
+- `sw.js` → `noorhifz-v6`.
+
 ## 1.7.0 — objectifs, examen, révision (dossier Tarteel)
 - **Objectifs** (Progrès) : mémoriser / réviser / réciter, sourate et verset de départ, versets par session, planning quotidien, hebdomadaire ou jours choisis, avancement automatique, états vert / jaune / rouge (manquée), sessions restantes.
 - **Examen** : questions 1–99, durée 1–60 min ou illimitée, 3 longueurs, début du passage affiché, mot ou suite révélés comptés comme erreurs, score, versets ratés ajoutés aux passages fragiles. Nouveau fichier `public/modules.js`.
