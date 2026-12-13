@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## 1.7.0 — objectifs, examen, révision (dossier Tarteel)
+- **Objectifs** (Progrès) : mémoriser / réviser / réciter, sourate et verset de départ, versets par session, planning quotidien, hebdomadaire ou jours choisis, avancement automatique, états vert / jaune / rouge (manquée), sessions restantes.
+- **Examen** : questions 1–99, durée 1–60 min ou illimitée, 3 longueurs, début du passage affiché, mot ou suite révélés comptés comme erreurs, score, versets ratés ajoutés aux passages fragiles. Nouveau fichier `public/modules.js`.
+- **Révision prioritaire** : les 3 versets les plus fragiles proposés en un clic.
+- `sw.js` → `noorhifz-v5`.
+
+## 1.6.1 — correctifs + historique des erreurs (inspiré du dossier Tarteel)
+- **Correctif serveur** : `APP_ORIGIN` avec un slash final (comme dans l'ancien `wrangler.toml`) faisait échouer le contrôle d'origine (CSRF) et produisait une adresse de retour Google en `//api/...`. Le Worker retire maintenant tout slash final, et `wrangler.toml` est corrigé.
+- **Historique des erreurs** : chaque mot confirmé faux pendant le suivi est compté par verset (stockage local, sur l'appareil).
+- **Onglet Progrès › Passages fragiles** : les versets les plus difficiles, avec l'échelle de fréquence Tarteel (Fréquente / Modérée / Occasionnelle / Rare) ; un clic ouvre le verset ; bouton « Effacer ».
+- `sw.js` → `noorhifz-v4`.
+- Pas encore couvert (voir dossier Tarteel) : objectifs avec planning, examen par récitation chronométré, traductions affichables, répétition espacée.
+
 ## 1.6.0 — mode « Précise » : modèle Whisper entraîné sur le Coran (Tarteel)
 - **Nouveau réglage « Reconnaissance »** (Réglages › Mémorisation) : *Rapide* (navigateur, par défaut) ou *Précise* (modèle Coran).
 - **Mode précis** : conversion ONNX quantifiée de `tarteel-ai/whisper-base-ar-quran` (Apache-2.0), exécutée **dans le navigateur** avec Transformers.js (WebGPU si disponible, sinon WASM). Téléchargement unique d'environ 70 Mo, puis mis en cache. L'audio n'est envoyé à personne : reste gratuit, sans serveur.
