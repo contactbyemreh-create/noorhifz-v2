@@ -22,7 +22,7 @@
   <!-- Google Fonts: Inter + Amiri for Uthmani/Quranic Arabic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -67,13 +67,25 @@
     }
 
     .mushaf-page {
-      font-family: 'Amiri', Georgia, serif;
+      font-family: 'Amiri Quran', 'Amiri', Georgia, serif;
       direction: rtl;
       text-align: justify;
       text-align-last: center;
-      line-height: 2.5;
-      word-spacing: 0.14em;
+      font-size: clamp(1.7rem, 6.4vw, 2.5rem);
+      line-height: 2.4;
+      word-spacing: 0.1em;
+      font-weight: 400;
     }
+    .ayah-end {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 1.9em; height: 1.9em; margin: 0 0.3em; border-radius: 9999px;
+      border: 1.5px solid #b8923a; color: #8a6a1f; font-size: 0.5em;
+      font-family: 'Amiri Quran', 'Amiri', serif; line-height: 1; vertical-align: middle;
+      user-select: none;
+    }
+    .dark .ayah-end { border-color: #d4b05a; color: #e6c978; }
+    .mushaf-clean { background-image: none !important; background-color: #fdf9f0 !important; }
+    .dark .mushaf-clean { background-color: #0f172a !important; }
 
     .ayah-badge {
       display: inline-flex;
@@ -993,7 +1005,7 @@
       currentSurah: Math.min(114, Math.max(1, Math.trunc(Number(localStorage.getItem(STORAGE_KEYS.SURAH))) || 1)),
       currentVerseIndex: 0,
       reciter: localStorage.getItem(STORAGE_KEYS.RECITER) || 'alafasy',
-      viewMode: localStorage.getItem(STORAGE_KEYS.VIEW_MODE) || 'verse',
+      viewMode: localStorage.getItem(STORAGE_KEYS.VIEW_MODE) || 'mushaf',
       tafsirSource: localStorage.getItem(STORAGE_KEYS.TAFSIR_SRC) || 'ar-tafsir-ibn-kathir',
       hifzMaskMode: localStorage.getItem(STORAGE_KEYS.HIFZ_MASK) || 'none',
       autoScroll: localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL) !== 'false',
@@ -1221,7 +1233,7 @@
         if (state.viewMode === 'verse') {
           targetEl.classList.add('verse-card-active');
         } else {
-          targetEl.classList.add('mushaf-verse-active', 'text-noor-700', 'dark:text-noor-300', 'font-bold');
+          targetEl.classList.add('mushaf-verse-active');
         }
 
         if (shouldScroll && state.autoScroll) {
@@ -1745,6 +1757,7 @@
       });
     }
 
+    const toArDigits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     function renderSurahVerses(verses) {
       const container = document.getElementById('surahContentContainer');
       if (!verses || verses.length === 0) {
@@ -1754,15 +1767,16 @@
 
       const tafsirLabel = state.tafsirSource === 'ar-tafsir-al-tabari' ? 'Tafsir At-Tabari' : 'Tafsir Ibn Kathir';
 
+      container.classList.toggle('mushaf-clean', state.viewMode === 'mushaf');
       // MUSHAF VIEW
       if (state.viewMode === 'mushaf') {
         const mushafBody = verses.map((v, idx) => {
           const isCurrent = idx === state.currentVerseIndex;
           const maskedVerseClass = state.hifzMaskMode === 'verses' ? 'hifz-masked-block' : '';
-          const activeMushafClass = isCurrent ? 'mushaf-verse-active text-noor-700 dark:text-noor-300 font-bold' : '';
+          const activeMushafClass = isCurrent ? 'mushaf-verse-active' : '';
           return state.showArabic
-            ? `<span id="mushaf-verse-${idx}" class="${maskedVerseClass} ${activeMushafClass} cursor-pointer" onclick="handleVerseClick(${idx}, this)">${formatArabicWithHifzMask(v.ar)}</span><span class="ayah-badge bg-noor-100 dark:bg-noor-900/70 text-noor-800 dark:text-noor-200 border border-noor-300/60">${v.numberInSurah}</span>`
-            : `<span class="ayah-badge bg-noor-100 text-noor-800">${v.numberInSurah}</span>`;
+            ? `<span id="mushaf-verse-${idx}" class="${maskedVerseClass} ${activeMushafClass} cursor-pointer" onclick="handleVerseClick(${idx}, this)">${formatArabicWithHifzMask(v.ar)}</span><span class="ayah-end" aria-label="Verset ${v.numberInSurah}">${toArDigits(v.numberInSurah)}</span>`
+            : `<span class="ayah-end">${toArDigits(v.numberInSurah)}</span>`;
         }).join(' ');
 
         const secondaryNotes = (state.showPhonetics || state.showFrench || state.showTafsir)
@@ -1779,7 +1793,7 @@
           : '';
 
         container.innerHTML = `
-          <div class="max-w-4xl mx-auto rounded-3xl bg-amber-50/40 dark:bg-slate-900/90 border border-amber-200/70 dark:border-slate-800 p-5 sm:p-8 shadow-inner">
+          <div class="max-w-3xl mx-auto px-1 sm:px-4 py-2">
             ${state.showArabic ? `<div class="mushaf-page text-2xl sm:text-3xl text-slate-900 dark:text-slate-100">${mushafBody}</div>` : '<p class="text-center text-sm text-slate-500">Activez la couche Arabe pour voir la page Mushaf.</p>'}
             ${secondaryNotes}
           </div>
