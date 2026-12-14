@@ -202,6 +202,26 @@
     @media (prefers-reduced-motion: reduce) { .mic-fab[data-state="active"] { animation: none; } }
     button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #38a47b; outline-offset: 2px; }
   </style>
+<style id="nh-refonte">
+header, nav[aria-label="Navigation principale"].fixed{background:#0b231c!important;border-color:#24493c!important;color:#f3ead3!important}
+header span,header button,.bnav-item,[data-follow-label]{color:#f3ead3!important}
+header button{background:transparent!important}
+.bnav-item[aria-current="page"],.bnav-item[aria-current="page"] span{color:#e2c275!important}
+#surahContentContainer.mushaf-clean{background:#0d2b22!important;background-image:none!important;padding:.5rem!important}
+.mushaf-clean .madani-sheet{background:transparent!important;border-color:#a98b45!important;min-height:calc(100dvh - 280px);display:flex;flex-direction:column;justify-content:space-between}
+.mushaf-clean .mushaf-page{color:#f6eed9!important;font-size:clamp(1.75rem,7.4vw,2.5rem);line-height:2.35}
+.mushaf-clean .ayah-end,.mushaf-clean .madani-foot{color:#e2c275!important;border-color:#a98b45}
+.mushaf-clean .mushaf-verse-active{background:rgba(226,194,117,.18)!important}
+.mushaf-clean .text-emerald-600{color:#72e3a0!important}
+.mushaf-clean .text-rose-600{color:#ff9292!important}
+.nh-basmala{display:block;text-align:center;text-align-last:center;margin:.1em 0 .35em;padding-bottom:.15em;border-bottom:1px solid rgba(169,139,69,.5);color:#e2c275}
+.quran-text .nh-basmala{color:inherit}
+#nhActions{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+#nhActions button{min-height:48px;border-radius:12px;background:#14493a;color:#fff;font-weight:700;font-size:.9rem}
+body.nh-focus{--hdr:0px!important;padding-top:env(safe-area-inset-top)}
+body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh-focus #tab-quran>.rounded-3xl>:first-child{display:none!important}
+@media(max-width:640px){main{padding-left:0!important;padding-right:0!important}#readToolbar,#nhActions{padding-left:.5rem;padding-right:.5rem}#tab-quran>.rounded-3xl{border-radius:0!important;border-width:0!important}.mushaf-clean>div{padding:0!important}}
+</style>
 </head>
 <body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-noor-200 selection:text-noor-950">
 
@@ -4014,5 +4034,31 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     });
   </script>
 <script src="/modules.js" defer></script>
+<script>
+(() => {
+  const box = document.getElementById('surahContentContainer');
+  const bar = document.createElement('div');
+  bar.id = 'nhActions';
+  bar.innerHTML = '<button type="button">Écouter / Pause</button><button type="button" aria-pressed="false">Plein écran</button><button type="button">Réglages</button>';
+  const [play, full, settings] = bar.children;
+  play.onclick = () => togglePlayCurrentVerse();
+  full.onclick = () => { const on = document.body.classList.toggle('nh-focus'); full.textContent = on ? 'Quitter' : 'Plein écran'; full.setAttribute('aria-pressed', on); };
+  settings.onclick = () => openSettings();
+  document.getElementById('readToolbar').after(bar);
+  // La basmala passe sur sa propre ligne ; les mots gardent leur index pour la correction.
+  const plain = (w) => normalizeArabic(w.textContent).replace(/\u0640/g, '').trim();
+  const split = () => box.querySelectorAll('[id^="mushaf-verse-"], [id^="verse-card-"] .quran-text').forEach((verse) => {
+    if (verse.querySelector('.nh-basmala')) return;
+    const words = [...verse.querySelectorAll(':scope > .voice-word')].slice(0, 4);
+    if (words.length < 4 || words.map(plain).join(' ') !== 'بسم الله الرحمن الرحيم') return;
+    const line = document.createElement('span');
+    line.className = 'nh-basmala';
+    words[0].before(line);
+    while (line.nextSibling) { const n = line.nextSibling; line.append(n); if (n === words[3]) break; }
+  });
+  new MutationObserver(split).observe(box, { childList: true, subtree: true });
+  split();
+})();
+</script>
 </body>
 </html>
