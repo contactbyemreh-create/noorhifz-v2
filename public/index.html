@@ -224,6 +224,12 @@ body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh
 </style>
 <link rel="stylesheet" href="https://cdn.mushafjs.com/v1.0.2/mushaf.min.css">
 <style>
+#nhPage.nh-wait{position:absolute;left:0;right:0;visibility:hidden}
+#nhMushaf .nh-ok,#nhMushaf .nh-ok *{color:#72e3a0!important}
+#nhMushaf .nh-bad,#nhMushaf .nh-bad *{color:#ff8585!important}
+#nhMushaf .nh-next{border-bottom:3px solid #f2c14e}
+#nhMushaf .nh-hide,#nhMushaf .nh-hide *{color:transparent!important;text-shadow:none!important}
+#nhMushaf .nh-hide{border-bottom:2px dotted #6f8f80}
 #nhPage{background:#0d2b22;padding:.5rem 0;direction:rtl}
 #nhMushaf,#nhMushaf *{color:#f6eed9!important}
 #nhPageNav{display:flex;justify-content:space-between;padding:.5rem;direction:ltr}
@@ -4079,7 +4085,39 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   page.innerHTML = '<div id="nhMushaf"></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
   box.before(page);
   let ready, last = '', failed = false;
+  // Recopie sur la page imprimée les couleurs et le masquage calculés par le suivi.
+  const letters = (el) => normalizeArabic(el.textContent).replace(/\u0640/g, '').trim();
+  const spansOf = (ayah) => {
+    const spans = [...box.querySelectorAll(`#mushaf-verse-${ayah - 1} .voice-word`)];
+    let map = null;
+    try { map = finderDisplayMap(state.currentSurah, ayah); } catch (_) {}
+    if (map) return map.map((i) => spans.find((el) => Number(el.dataset.wordIndex) === i));
+    const words = spans.filter(letters);
+    if (ayah === 1 && ![1, 9].includes(state.currentSurah) && words.slice(0, 4).map(letters).join(' ') === 'بسم الله الرحمن الرحيم') words.splice(0, 4);
+    return words;
+  };
+  const paint = () => mushaf.batchHighlights(() => {
+    mushaf.clearHighlightsWithPrefix('w:');
+    box.querySelectorAll('[id^="mushaf-verse-"]').forEach((verse) => {
+      const ayah = Number(verse.id.split('-')[2]) + 1;
+      spansOf(ayah).forEach((el, k) => {
+        if (!el) return;
+        const c = el.classList;
+        const cls = c.contains('text-rose-600') ? 'nh-bad' : c.contains('text-emerald-600') ? 'nh-ok'
+          : c.contains('hifz-hidden-word') && !c.contains('hifz-revealed-word') ? 'nh-hide'
+          : c.contains('decoration-amber-500') ? 'nh-next' : '';
+        if (cls) mushaf.highlightWord(state.currentSurah, ayah, k + 1, { style: 'custom', customClass: cls, key: `w:${ayah}:${k}` });
+      });
+    });
+  });
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued || page.hidden) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; paint(); });
+  }).observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   const mark = () => {
+    paint();
     mushaf.clearHighlight('nh');
     mushaf.highlightAyah(state.currentSurah, state.currentVerseIndex + 1, { style: 'background', color: 'rgba(226,194,117,.25)', key: 'nh' });
   };
@@ -4088,6 +4126,8 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     onPageChange: () => setTimeout(mark),
     onWordClick: async (word) => {
       if (word.surah !== state.currentSurah) await selectSurah(word.surah);
+      const hidden = spansOf(word.ayah)[word.word - 1];
+      if (hidden && hidden.classList.contains('hifz-hidden-word')) hidden.classList.toggle('hifz-revealed-word');
       prepareAudioForVerse(word.ayah - 1, false, false);
     }
   });
@@ -4095,21 +4135,30 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   next.onclick = () => mushaf.nextPage();
   prev.onclick = () => mushaf.previousPage();
   // Page imprimée en lecture ; texte classique pour la récitation, le masquage et les traductions.
-  const wanted = () => !failed && state.viewMode === 'mushaf' && state.showArabic && state.hifzMaskMode === 'none'
-    && !state.showFrench && !state.showPhonetics && !state.showTafsir && voice.classList.contains('hidden');
+  const wanted = () => !failed && state.viewMode === 'mushaf' && state.showArabic
+    && !state.showFrench && !state.showPhonetics && !state.showTafsir;
   const update = async () => {
     const on = wanted();
-    page.hidden = !on;
-    box.style.display = on ? 'none' : '';
-    if (!on) return;
+    if (!on) { page.hidden = true; box.style.display = ''; return; }
+    // On garde le texte classique à l'écran tant que la page imprimée n'est pas dessinée.
+    page.hidden = false;
+    if (!page.dataset.ok) page.classList.add('nh-wait');
     const key = state.currentSurah + ':' + (state.currentVerseIndex + 1);
     try {
       await (ready ||= mushaf.init());
       if (key !== last) { last = key; await mushaf.goToAyah(state.currentSurah, state.currentVerseIndex + 1); }
       mark();
+      const drawn = document.getElementById('nhMushaf');
+      for (let i = 0; i < 20 && !(drawn.offsetHeight > 150 && drawn.textContent.trim()); i += 1) await new Promise((r) => setTimeout(r, 250));
+      if (!(drawn.offsetHeight > 150 && drawn.textContent.trim())) throw new Error('page vide');
+      if (!wanted()) return;
+      page.dataset.ok = '1';
+      page.classList.remove('nh-wait');
+      box.style.display = 'none';
     } catch (error) {
       console.warn('mushaf.js indisponible', error);
       failed = true; page.hidden = true; box.style.display = '';
+      showToast('Page imprimée indisponible (' + error.message + ') : affichage texte.', 'warn');
     }
   };
   const sync = syncActiveVerseUI;
