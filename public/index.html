@@ -230,6 +230,11 @@ body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh
 #nhMushaf .nh-next{border-bottom:3px solid #f2c14e}
 #nhMushaf .nh-hide,#nhMushaf .nh-hide *{color:transparent!important;text-shadow:none!important}
 #nhMushaf .nh-hide{border-bottom:2px dotted #6f8f80}
+#nhScroll{overflow-x:auto;direction:rtl}
+#nhMushaf>*{margin-left:0!important;margin-right:0!important;max-width:100%!important}
+#nhZoom{display:flex;gap:.5rem;padding:.5rem;direction:ltr}
+#nhZoom button{flex:1;min-height:52px;border-radius:12px;background:#14493a;color:#fff!important;font-size:1.2rem;font-weight:800}
+#nhZoom button:disabled{opacity:.4}
 #nhPage{background:#0d2b22;padding:.5rem 0;direction:rtl}
 #nhMushaf,#nhMushaf *{color:#f6eed9!important}
 #nhPageNav{display:flex;justify-content:space-between;padding:.5rem;direction:ltr}
@@ -4082,7 +4087,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   const page = document.createElement('div');
   page.id = 'nhPage';
   page.hidden = true;
-  page.innerHTML = '<div id="nhMushaf"></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
+  page.innerHTML = '<div id="nhZoom"><button type="button">A− Plus petit</button><button type="button">A+ Plus grand</button></div><div id="nhScroll"><div id="nhMushaf"></div></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
   box.before(page);
   let ready, last = '', failed = false;
   // Recopie sur la page imprimée les couleurs et le masquage calculés par le suivi.
@@ -4131,7 +4136,24 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
       prepareAudioForVerse(word.ayah - 1, false, false);
     }
   });
-  const [next, prev] = page.querySelectorAll('button');
+  const [next, prev] = page.querySelectorAll('#nhPageNav button');
+  const [smaller, bigger] = page.querySelectorAll('#nhZoom button');
+  let zoom = 100;
+  try { zoom = Number(localStorage.getItem('nh-zoom')) || 100; } catch (_) {}
+  const setZoom = (value) => {
+    zoom = Math.min(220, Math.max(100, value));
+    page.querySelector('#nhMushaf').style.width = zoom + '%';
+    smaller.disabled = zoom === 100;
+    bigger.disabled = zoom === 220;
+    try { localStorage.setItem('nh-zoom', zoom); } catch (_) {}
+    window.dispatchEvent(new Event('resize'));
+  };
+  smaller.onclick = () => setZoom(zoom - 30);
+  bigger.onclick = () => setZoom(zoom + 30);
+  // Page agrandie : le glissement sert à se déplacer, pas à changer de page.
+  ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerup'].forEach((type) =>
+    page.querySelector('#nhScroll').addEventListener(type, (e) => { if (zoom > 100) e.stopPropagation(); }, true));
+  setZoom(zoom);
   next.onclick = () => mushaf.nextPage();
   prev.onclick = () => mushaf.previousPage();
   // Page imprimée en lecture ; texte classique pour la récitation, le masquage et les traductions.
