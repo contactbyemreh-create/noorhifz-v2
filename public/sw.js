@@ -1,6 +1,6 @@
 // Service worker NoorHifz : installation + lecture hors ligne du texte déjà consulté.
 // Ne met JAMAIS en cache : l'API du site (/api/), l'audio des récitateurs, ni les appels à Google Gemini.
-const VERSION = 'noorhifz-v8';
+const VERSION = 'noorhifz-v9';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
     if (url.pathname.startsWith('/api/') || url.pathname === '/sw.js') return;
     if (request.mode === 'navigate') {
       // Les pages légales sont servies par le réseau ; seule la page principale est gardée pour le hors ligne.
-      if (url.pathname === '/' || url.pathname === '/index.html', '/modules.js') { event.respondWith(networkFirstNavigation(request)); }
+      if (url.pathname === '/' || url.pathname === '/index.html') { event.respondWith(networkFirstNavigation(request)); }
       return;
     }
     event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));

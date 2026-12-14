@@ -1929,7 +1929,7 @@
     }
 
     function syncAudioControlsMode() {
-      const full = isFullSurahReciter();
+      const full = isFullSurahReciter() && !getTimings();
       const repeatLabel = document.getElementById('repeatAudioLabel');
       const nextLabel = document.getElementById('autoNextAudioLabel');
       const playButton = document.getElementById('playPauseBtn');
@@ -1948,7 +1948,7 @@
       prepareAudioForVerse(state.currentVerseIndex, wasPlaying, false);
       const reciter = RECITERS[reciterKey];
       if (reciter.mode === 'surah') {
-        showToast('Al-Luhaidan : fichiers audio par sourate entière. Le saut et la répétition par verset ne sont pas disponibles.', 'info');
+        showToast(`Récitateur : ${reciter.name}`, 'info');
       } else {
         showToast(`Récitateur : ${reciter.name}`, 'info');
       }
@@ -1962,6 +1962,33 @@
       // contrairement aux autres récitants ici chargés verset par verset.
       if (r.mode === 'surah') return `${r.baseUrl}${sPad}.mp3`;
       return `https://everyayah.com/data/${r.everyAyahFolder}/${sPad}${aPad}.mp3`;
+    }
+
+    // Minutages Al-Luhaidan par verset (données ouvertes CC0, même enregistrement mp3quran).
+    const TIMINGS_BASE = 'https://cdn.jsdelivr.net/gh/its3li/quran-word-timings@v1.0.0/data/muhammad-al-luhaidan/quran-com/';
+    const timingCache = {};
+    function getTimings() { return isFullSurahReciter() ? timingCache[state.currentSurah] || null : null; }
+    async function loadTimings(surah) {
+      if (timingCache[surah]) return timingCache[surah];
+      try {
+        const res = await fetch(`${TIMINGS_BASE}${String(surah).padStart(3, '0')}.json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const list = (await res.json()).verse_timings;
+        if (!Array.isArray(list) || !list.length) throw new Error('minutage vide');
+        timingCache[surah] = list;
+        return list;
+      } catch (error) {
+        console.warn('Minutage indisponible :', error);
+        return null;
+      }
+    }
+    function seekToVerse(audioEl, index) {
+      const t = getTimings();
+      if (!t || !t[index]) return;
+      const apply = () => { audioEl.currentTime = index ? t[index].timestamp_from / 1000 : 0; };
+      audioEl.onloadedmetadata = null;
+      if (audioEl.readyState >= 1) apply();
+      else audioEl.onloadedmetadata = () => { audioEl.onloadedmetadata = null; apply(); };
     }
 
     async function playAudioSafely(audioEl) {
@@ -1982,12 +2009,6 @@
       const maxAyah = meta[4];
       let safeIdx = Math.max(0, Math.min(index, maxAyah - 1));
       const fullSurahMode = isFullSurahReciter();
-      // Al-Luhaidan n'a pas de minutage par ayah : on reste au début de la sourate
-      // pour ne jamais afficher un faux alignement entre le lecteur et le texte.
-      if (fullSurahMode && safeIdx !== 0) {
-        safeIdx = 0;
-        showToast('Cette récitation est disponible par sourate entière : lecture depuis le début.', 'info');
-      }
       const ayahNum = safeIdx + 1;
       if (safeIdx !== state.currentVerseIndex) {
         state.voiceSpokenText = '';
@@ -2008,12 +2029,23 @@
         audioEl.load();
       }
 
+      if (fullSurahMode) {
+        const surah = state.currentSurah;
+        if (getTimings()) seekToVerse(audioEl, safeIdx);
+        else loadTimings(surah).then((list) => {
+          if (surah !== state.currentSurah || !isFullSurahReciter()) return;
+          syncAudioControlsMode();
+          if (list) seekToVerse(audioEl, state.currentVerseIndex);
+          else showToast('Synchronisation indisponible : suivi estimé.', 'warn');
+        });
+      }
+
       syncAudioControlsMode();
       document.getElementById('audioVerseTitle').textContent = fullSurahMode
-        ? `Sourate ${state.currentSurah} • ${reciterObj.name} — sourate complète`
+        ? `Sourate ${state.currentSurah} • ${reciterObj.name}`
         : `Sourate ${state.currentSurah} • Verset ${ayahNum} / ${maxAyah} (${reciterObj.name})`;
       document.getElementById('audioStatusHint').textContent = fullSurahMode
-        ? 'Lecture de la sourate entière : défilement estimé selon la progression audio et la longueur des versets (pas de timecodes exacts).'
+        ? 'Texte synchronisé verset par verset avec la récitation.'
         : `Piste ${String(state.currentSurah).padStart(3, '0')}${String(ayahNum).padStart(3, '0')}.mp3 — encadré vert synchronisé`;
 
       if (autoPlay) playAudioSafely(audioEl);
@@ -2031,14 +2063,11 @@
     }
 
     function selectAndPlayVerse(idx) {
-      if (isFullSurahReciter() && idx !== 0) {
-        showToast('Al-Luhaidan est disponible en sourate complète : la lecture repart du début.', 'info');
-      }
       prepareAudioForVerse(idx, true, true);
     }
 
     function playPrevVerse() {
-      if (isFullSurahReciter()) {
+      if (isFullSurahReciter() && !getTimings()) {
         if (state.currentSurah > 1) selectSurah(state.currentSurah - 1, true);
         else showToast('Vous êtes déjà sur la première sourate.', 'info');
         return;
@@ -2051,7 +2080,7 @@
     }
 
     function playNextVerse() {
-      if (isFullSurahReciter()) {
+      if (isFullSurahReciter() && !getTimings()) {
         if (state.currentSurah < 114) selectSurah(state.currentSurah + 1, true);
         else showToast('Vous êtes à la fin du Coran.', 'info');
         return;
@@ -2080,7 +2109,23 @@
         setPlayButtonState(false, isFullSurahReciter());
       });
       audioEl.addEventListener('timeupdate', () => {
-        if (!isFullSurahReciter() || !state.autoScroll || !Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
+        if (!isFullSurahReciter()) return;
+        const t = getTimings();
+        if (t) {
+          const ms = audioEl.currentTime * 1000;
+          const current = t[state.currentVerseIndex];
+          if (!audioEl.paused && current && document.getElementById('repeatVerseToggle').checked
+              && ms >= current.timestamp_to && ms < current.timestamp_to + 1000) {
+            seekToVerse(audioEl, state.currentVerseIndex);
+            return;
+          }
+          if (audioEl.seeking || audioEl.paused) return;
+          let index = 0;
+          for (let i = 0; i < t.length && t[i].timestamp_from <= ms; i += 1) index = i;
+          if (index !== state.currentVerseIndex) syncActiveVerseUI(index, true);
+          return;
+        }
+        if (!Number.isFinite(audioEl.duration) || audioEl.duration <= 0) return;
         const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
         const verses = state.versesCache[cacheKey];
         if (!Array.isArray(verses) || !verses.length) return;
@@ -2107,7 +2152,8 @@
         const repeatLoop = document.getElementById('repeatVerseToggle').checked;
         const autoNext = document.getElementById('autoNextVerseToggle').checked;
         if (repeatLoop) {
-          audioEl.currentTime = 0;
+          if (getTimings()) seekToVerse(audioEl, state.currentVerseIndex);
+          else audioEl.currentTime = 0;
           if (!isFullSurahReciter()) syncActiveVerseUI(state.currentVerseIndex, true);
           playAudioSafely(audioEl);
         } else if (autoNext) {
