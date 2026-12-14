@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "NoorHifz — Studio Coran, Tafsir & Hifz",
+  "short_name": "NoorHifz",
+  "description": "Lire, écouter, mémoriser et réviser le Coran, avec tafsir et correction de récitation par IA.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fafaf9",
+  "theme_color": "#1e5542",
+  "categories": ["education", "books", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

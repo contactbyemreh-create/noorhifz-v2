@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 1.8.3 — Al-Luhaidan synchronisé
+- Saut, verset précédent/suivant et répétition par verset grâce aux minutages CC0 `its3li/quran-word-timings@v1.0.0` (jsDelivr) ; suivi estimé en secours.
+- Surlignage actif même sans défilement automatique.
+- `sw.js` : les pages légales n’écrasent plus la page d’accueil hors ligne ; cache `noorhifz-v9`.
+
 ## 1.8.2 — masquage façon Tarteel
 - **« Tout masqué (comme Tarteel) »** remplace le flou : chaque mot du texte disparaît (seul un pointillé discret marque sa place) et **s'écrit à l'écran, avec une courte animation, au fur et à mesure que vous le récitez** — en vert s'il est juste, en rouge s'il est faux. Le prochain mot attendu reste souligné.
 - Les modes « 1 mot sur 2 » et « 1er mot » utilisent le même rendu ; sur ordinateur, passer la souris sur un mot caché le révèle, sur téléphone il se dévoile en le récitant.
