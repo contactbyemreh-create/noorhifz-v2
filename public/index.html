@@ -222,6 +222,13 @@ body.nh-focus{--hdr:0px!important;padding-top:env(safe-area-inset-top)}
 body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh-focus #tab-quran>.rounded-3xl>:first-child{display:none!important}
 @media(max-width:640px){main{padding-left:0!important;padding-right:0!important}#readToolbar,#nhActions{padding-left:.5rem;padding-right:.5rem}#tab-quran>.rounded-3xl{border-radius:0!important;border-width:0!important}.mushaf-clean>div{padding:0!important}}
 </style>
+<link rel="stylesheet" href="https://cdn.mushafjs.com/v1.0.2/mushaf.min.css">
+<style>
+#nhPage{background:#0d2b22;padding:.5rem 0;direction:rtl}
+#nhMushaf,#nhMushaf *{color:#f6eed9!important}
+#nhPageNav{display:flex;justify-content:space-between;padding:.5rem;direction:ltr}
+#nhPageNav button{min-height:44px;padding:0 1.1rem;border:1px solid #a98b45;border-radius:99px;color:#e2c275}
+</style>
 </head>
 <body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-noor-200 selection:text-noor-950">
 
@@ -4058,6 +4065,58 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   });
   new MutationObserver(split).observe(box, { childList: true, subtree: true });
   split();
+})();
+</script>
+<script src="https://cdn.mushafjs.com/v1.0.2/mushaf.min.js"></script>
+<script>
+(() => {
+  if (!window.Mushaf) return;
+  const box = document.getElementById('surahContentContainer');
+  const voice = document.getElementById('voicePanel');
+  const page = document.createElement('div');
+  page.id = 'nhPage';
+  page.hidden = true;
+  page.innerHTML = '<div id="nhMushaf"></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
+  box.before(page);
+  let ready, last = '', failed = false;
+  const mark = () => {
+    mushaf.clearHighlight('nh');
+    mushaf.highlightAyah(state.currentSurah, state.currentVerseIndex + 1, { style: 'background', color: 'rgba(226,194,117,.25)', key: 'nh' });
+  };
+  const mushaf = new Mushaf.Mushaf({
+    container: '#nhMushaf',
+    onPageChange: () => setTimeout(mark),
+    onWordClick: async (word) => {
+      if (word.surah !== state.currentSurah) await selectSurah(word.surah);
+      prepareAudioForVerse(word.ayah - 1, false, false);
+    }
+  });
+  const [next, prev] = page.querySelectorAll('button');
+  next.onclick = () => mushaf.nextPage();
+  prev.onclick = () => mushaf.previousPage();
+  // Page imprimée en lecture ; texte classique pour la récitation, le masquage et les traductions.
+  const wanted = () => !failed && state.viewMode === 'mushaf' && state.showArabic && state.hifzMaskMode === 'none'
+    && !state.showFrench && !state.showPhonetics && !state.showTafsir && voice.classList.contains('hidden');
+  const update = async () => {
+    const on = wanted();
+    page.hidden = !on;
+    box.style.display = on ? 'none' : '';
+    if (!on) return;
+    const key = state.currentSurah + ':' + (state.currentVerseIndex + 1);
+    try {
+      await (ready ||= mushaf.init());
+      if (key !== last) { last = key; await mushaf.goToAyah(state.currentSurah, state.currentVerseIndex + 1); }
+      mark();
+    } catch (error) {
+      console.warn('mushaf.js indisponible', error);
+      failed = true; page.hidden = true; box.style.display = '';
+    }
+  };
+  const sync = syncActiveVerseUI;
+  syncActiveVerseUI = (...args) => { sync(...args); update(); };
+  new MutationObserver(update).observe(box, { childList: true });
+  new MutationObserver(update).observe(voice, { attributes: true, attributeFilter: ['class'] });
+  update();
 })();
 </script>
 </body>
