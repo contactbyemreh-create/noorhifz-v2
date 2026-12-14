@@ -4123,7 +4123,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   };
   const mushaf = new Mushaf.Mushaf({
     container: '#nhMushaf',
-    onPageChange: () => setTimeout(mark),
+    onPageChange: () => { if (!running) last = ''; setTimeout(mark); },
     onWordClick: async (word) => {
       if (word.surah !== state.currentSurah) await selectSurah(word.surah);
       const hidden = spansOf(word.ayah)[word.word - 1];
@@ -4137,7 +4137,14 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   // Page imprimée en lecture ; texte classique pour la récitation, le masquage et les traductions.
   const wanted = () => !failed && state.viewMode === 'mushaf' && state.showArabic
     && !state.showFrench && !state.showPhonetics && !state.showTafsir;
+  // Un seul changement de page à la fois : le dernier verset trouvé gagne toujours.
+  let running = false, again = false;
   const update = async () => {
+    if (running) { again = true; return; }
+    running = true;
+    try { do { again = false; await show(); } while (again); } finally { running = false; }
+  };
+  const show = async () => {
     const on = wanted();
     if (!on) { page.hidden = true; box.style.display = ''; return; }
     // On garde le texte classique à l'écran tant que la page imprimée n'est pas dessinée.
