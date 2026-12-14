@@ -1,11 +1,11 @@
 // Service worker NoorHifz : installation + lecture hors ligne du texte déjà consulté.
 // Ne met JAMAIS en cache : l'API du site (/api/), l'audio des récitateurs, ni les appels à Google Gemini.
-const VERSION = 'noorhifz-v9';
+const VERSION = 'noorhifz-v11';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 // Ressources externes utilisées par la page et sans risque à garder : texte du Coran, traductions, tafsir, polices, Tailwind.
-const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'api.alquran.cloud'];
+const RUNTIME_HOSTS = ['cdn.mushafjs.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.tailwindcss.com', 'cdn.jsdelivr.net', 'api.alquran.cloud'];
 const MAX_RUNTIME_ENTRIES = 700;
 
 self.addEventListener('install', (event) => {
