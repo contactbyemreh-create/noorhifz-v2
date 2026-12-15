@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 2.1.0
+- Objectif quotidien et activité des 7 derniers jours (données réelles).
+- Synchronisation : historique des erreurs, activité et objectif (serveur : champs verseErrors, activity, dailyGoal ; pas de migration D1).
+
 ## 2.0.0
 - Palette émeraude / ivoire / or.
 - Cinq espaces : Lecture, Mémoriser, Révisions, Défis, Mon espace (accueil avec reprise de lecture).
