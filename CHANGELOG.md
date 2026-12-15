@@ -1,3 +1,8 @@
+## v23 — Correctif affichage lecture (mobile)
+- Le panneau « Corriger avec l'IA » passe en fenêtre flottante en bas (il ne se superpose plus à la barre du haut).
+- Barre du haut réellement fixe (le conteneur `overflow-hidden` cassait le `sticky`), boutons compacts, titre de sourate lisible, A− masqué en mode Livre.
+- Micro plus petit, espace sous la page, boutons de navigation de page plus larges.
+
 # Journal des modifications
 
 ## 2.1.0
