@@ -230,6 +230,8 @@ body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh
 #nhMushaf .nh-next{border-bottom:3px solid #f2c14e}
 #nhMushaf .nh-hide,#nhMushaf .nh-hide *{color:transparent!important;text-shadow:none!important}
 #nhMushaf .nh-hide{border-bottom:2px dotted #6f8f80}
+html{scroll-behavior:auto}
+#nhMushaf{touch-action:pan-y;overscroll-behavior-x:contain}
 #nhScroll{overflow-x:auto;direction:rtl}
 #nhMushaf>*{margin-left:0!important;margin-right:0!important;max-width:100%!important}
 #nhZoom{display:flex;gap:.5rem;padding:.5rem;direction:ltr}
@@ -635,7 +637,7 @@ body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh
               <div class="flex flex-wrap gap-2">
                 <label class="cursor-pointer"><input type="checkbox" id="toggleArabic" checked onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Arabe</span></label>
                 <label class="cursor-pointer"><input type="checkbox" id="togglePhonetics" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Phonétique</span></label>
-                <label class="cursor-pointer"><input type="checkbox" id="toggleFrench" checked onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Traduction</span></label>
+                <label class="cursor-pointer"><input type="checkbox" id="toggleFrench" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Traduction</span></label>
                 <label class="cursor-pointer"><input type="checkbox" id="toggleTafsir" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Tafsir</span></label>
               </div>
             </div>
@@ -1052,10 +1054,11 @@ body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh
       errorSound: localStorage.getItem(STORAGE_KEYS.ERROR_SOUND) !== 'false',
       engine: localStorage.getItem(STORAGE_KEYS.ENGINE) === 'precise' ? 'precise' : 'fast',
       tolerance: ['soft', 'normal', 'strict'].includes(localStorage.getItem(STORAGE_KEYS.TOLERANCE)) ? localStorage.getItem(STORAGE_KEYS.TOLERANCE) : 'soft',
-      showArabic: true,
-      showPhonetics: false,
-      showFrench: true,
-      showTafsir: false,
+      // Par défaut : arabe seul. Les choix de l'utilisateur sont conservés d'une visite à l'autre.
+      ...(() => {
+        const d = readStoredJson('noorhifz_display_v2', {}) || {};
+        return { showArabic: d.showArabic !== false, showPhonetics: d.showPhonetics === true, showFrench: d.showFrench === true, showTafsir: d.showTafsir === true };
+      })(),
       versesCache: {},
       memorizedSurahs: readStoredJson(STORAGE_KEYS.MEMORIZED, []),
       reviewedVerses: readStoredJson(STORAGE_KEYS.REVIEWED_VERSES, []),
@@ -1749,6 +1752,10 @@ body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh
       state.showPhonetics = document.getElementById('togglePhonetics').checked;
       state.showFrench = document.getElementById('toggleFrench').checked;
       state.showTafsir = document.getElementById('toggleTafsir').checked;
+      try {
+        const { showArabic, showPhonetics, showFrench, showTafsir } = state;
+        localStorage.setItem('noorhifz_display_v2', JSON.stringify({ showArabic, showPhonetics, showFrench, showTafsir }));
+      } catch (_) {}
       const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
       if (state.versesCache[cacheKey]) {
         renderSurahVerses(state.versesCache[cacheKey]);
@@ -4082,6 +4089,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
 <script>
 (() => {
   if (!window.Mushaf) return;
+  ['Arabic', 'Phonetics', 'French', 'Tafsir'].forEach((name) => { document.getElementById('toggle' + name).checked = state['show' + name]; });
   const box = document.getElementById('surahContentContainer');
   const voice = document.getElementById('voicePanel');
   const page = document.createElement('div');
@@ -4154,8 +4162,9 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerup'].forEach((type) =>
     page.querySelector('#nhScroll').addEventListener(type, (e) => { if (zoom > 100) e.stopPropagation(); }, true));
   setZoom(zoom);
-  next.onclick = () => mushaf.nextPage();
-  prev.onclick = () => mushaf.previousPage();
+  const top = () => window.scrollTo({ top: Math.max(0, page.offsetTop - 70), behavior: 'smooth' });
+  next.onclick = () => { mushaf.nextPage(); top(); };
+  prev.onclick = () => { mushaf.previousPage(); top(); };
   // Page imprimée en lecture ; texte classique pour la récitation, le masquage et les traductions.
   const wanted = () => !failed && state.viewMode === 'mushaf' && state.showArabic
     && !state.showFrench && !state.showPhonetics && !state.showTafsir;
