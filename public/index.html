@@ -4375,7 +4375,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
       <select id="nhMemoSurah" onchange="selectSurah(Number(this.value)).then(nhRenderMemo)" style="width:100%;min-height:48px;border-radius:12px;padding:0 .75rem;margin:.25rem 0 .5rem;color:#1c2b24">${SURAHS_META.map((x) => `<option value="${x[0]}" ${x[0] === s ? 'selected' : ''}>${x[0]}. ${x[1]} — ${x[2]}</option>`).join('')}</select>
       <div class="nh-bar"><i style="width:${Math.round(done / total * 100)}%"></i></div><p class="nh-muted">${done} / ${total} versets connus</p>
       <p class="nh-muted" style="margin-top:.75rem">Niveau de masquage</p><div class="nh-row">${modes.map(([v, l]) => `<button type="button" class="nh-btn ${state.hifzMaskMode === v ? '' : 'alt'}" onclick="setHifzMaskMode('${v}');nhRenderMemo()">${l}</button>`).join('')}</div>
-      <div class="nh-row"><button type="button" class="nh-btn" onclick="nhGo(${s}).then(()=>toggleLiveVoiceTracking())">Réciter avec le micro</button><button type="button" class="nh-btn alt" onclick="nhGo(${s})">Ouvrir la sourate</button></div></div>`;
+      <label class="nh-muted" style="display:flex;gap:.5rem;align-items:center;min-height:44px;margin-top:.75rem"><input type="checkbox" ${localStorage.getItem('nh_strict') !== '0' ? 'checked' : ''} onchange="localStorage.setItem('nh_strict', this.checked ? '1' : '0')"> Ne passer au verset suivant que lorsqu’il est juste</label><div class="nh-row"><button type="button" class="nh-btn" onclick="nhGo(${s}).then(()=>toggleLiveVoiceTracking())">Réciter avec le micro</button><button type="button" class="nh-btn alt" onclick="nhGo(${s})">Ouvrir la sourate</button></div></div>`;
   };
   window.nhRenderMemo = renderMemo;
   const renderReview = () => {
@@ -4409,6 +4409,47 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     base(t);
     if (t === 'memo') renderMemo(); else if (t === 'review') renderReview(); else if (t === 'dashboard') renderHome();
     document.body.classList.toggle('nh-focus', t === 'quran' && window.innerWidth <= 640);
+  };
+})();
+</script>
+<script>
+// Mode strict : on ne passe au verset suivant qu'une fois le verset en cours récité sans erreur.
+(() => {
+  const strictOn = () => localStorage.getItem('nh_strict') !== '0';
+  const origTrack = finderTrack;
+  finderTrack = function (flat, isFinal) {
+    const S = FINDER.session;
+    if (!S || !strictOn()) return origTrack(flat, isFinal);
+    S.tries = S.tries || {};
+    const b = S.block;
+    if (b) {
+      // Nouvelle tentative = de nouveaux mots entendus après l'erreur affichée.
+      if (flat.length > b.flatLen && Date.now() - b.at > 700) {
+        for (let w = b.vs; w <= b.ve; w += 1) S.status.delete(w);
+        S.committed = b.vs; S.tokOff = b.flatLen; S.sessionCommitted = 1; S.pendKey = ''; S.pos = b.vs;
+        S.block = null;
+      } else return { changed: false, newError: false, lost: false, pendingIn: 0, show: b.wi };
+    }
+    const r = origTrack(flat, isFinal);
+    let bad = -1;
+    for (const [wi, v] of S.status) if (v === 'error' && wi >= (S.gateFloor || 0) && (bad < 0 || wi < bad)) bad = wi;
+    if (bad < 0 || r.lost) return r;
+    const gid = FINDER.verseOf[bad];
+    let vs = bad, ve = bad;
+    while (vs > 0 && FINDER.verseOf[vs - 1] === gid) vs -= 1;
+    while (FINDER.verseOf[ve + 1] === gid) ve += 1;
+    for (const wi of [...S.status.keys()]) if (wi > ve) S.status.delete(wi);   // la suite n'est pas validée
+    S.tries[gid] = (S.tries[gid] || 0) + 1;
+    S.block = { wi: bad, vs, ve, gid, flatLen: flat.length, at: Date.now() };
+    S.pos = bad;
+    const v = FINDER.verses[gid];
+    finderShowStatus(`Verset ${v.a} à reprendre : récitez-le à nouveau depuis le début.` + (S.tries[gid] >= 3 ? ' <button type="button" onclick="nhSkipVerse()" style="text-decoration:underline;font-weight:700">Passer ce verset</button>' : ''));
+    return { ...r, changed: true, show: bad };
+  };
+  window.nhSkipVerse = () => {
+    const S = FINDER.session;
+    if (!S || !S.block) return;
+    S.gateFloor = S.block.ve + 1; S.committed = S.block.ve + 1; S.pos = S.committed; S.tokOff = S.block.flatLen; S.block = null;
   };
 })();
 </script>
