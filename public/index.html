@@ -237,6 +237,15 @@ html{scroll-behavior:auto}
 #nhZoom{display:flex;gap:.5rem;padding:.5rem;direction:ltr}
 #nhZoom button{flex:1;min-height:52px;border-radius:12px;background:#14493a;color:#fff!important;font-size:1.2rem;font-weight:800}
 #nhZoom button:disabled{opacity:.4}
+#nhTop{display:none}
+body.nh-focus #nhTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:.4rem;padding:calc(env(safe-area-inset-top) + .4rem) .5rem .4rem;background:#14231d;border-bottom:1px solid #24493c;direction:ltr}
+#nhTop button{min-width:46px;min-height:46px;border-radius:12px;background:#1d3a2f;color:#f3ead3!important;font-weight:800}
+#nhTop .nh-title{flex:1;min-width:0;line-height:1.2}
+#nhTop .nh-title b{display:block;color:#f3ead3;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nhTop .nh-title small{color:#9fc0b0;font-size:.8rem}
+body.nh-focus #readToolbar,body.nh-focus #nhActions,body.nh-focus #nhZoom{display:none!important}
+body.nh-focus #nhMushaf{margin:0 auto}
+body.nh-focus #nhPageNav{padding:.25rem .75rem calc(76px + env(safe-area-inset-bottom))}
 #nhPage{background:#0d2b22;padding:.5rem 0;direction:rtl}
 #nhMushaf,#nhMushaf *{color:#f6eed9!important}
 #nhPageNav{display:flex;justify-content:space-between;padding:.5rem;direction:ltr}
@@ -4095,7 +4104,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   const page = document.createElement('div');
   page.id = 'nhPage';
   page.hidden = true;
-  page.innerHTML = '<div id="nhZoom"><button type="button">A− Plus petit</button><button type="button">A+ Plus grand</button></div><div id="nhScroll"><div id="nhMushaf"></div></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
+  page.innerHTML = '<div id="nhTop"><button type="button" aria-label="Choisir une sourate">☰</button><div class="nh-title"><b></b><small></small></div><button type="button" aria-label="Plus petit">A−</button><button type="button" aria-label="Plus grand">A+</button><button type="button" aria-label="Réglages">⚙</button></div><div id="nhZoom"><button type="button">A− Plus petit</button><button type="button">A+ Plus grand</button></div><div id="nhScroll"><div id="nhMushaf"></div></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
   box.before(page);
   let ready, last = '', failed = false;
   // Recopie sur la page imprimée les couleurs et le masquage calculés par le suivi.
@@ -4136,7 +4145,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   };
   const mushaf = new Mushaf.Mushaf({
     container: '#nhMushaf',
-    onPageChange: () => { if (!running) last = ''; setTimeout(mark); },
+    onPageChange: (p) => { if (!running) last = ''; setTimeout(() => { mark(); header(p); fit(); }); },
     onWordClick: async (word) => {
       if (word.surah !== state.currentSurah) await selectSurah(word.surah);
       const hidden = spansOf(word.ayah)[word.word - 1];
@@ -4147,17 +4156,40 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   const [next, prev] = page.querySelectorAll('#nhPageNav button');
   const [smaller, bigger] = page.querySelectorAll('#nhZoom button');
   let zoom = 100;
+  const [menuBtn, topSmaller, topBigger, topSettings] = page.querySelectorAll('#nhTop button');
+  const titleEl = page.querySelector('.nh-title b'), subEl = page.querySelector('.nh-title small');
+  const JUZ = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+  const pageOf = (p) => (typeof p === 'number' ? p : p && (p.page ?? p.pageNumber ?? p.number)) ?? (typeof mushaf.getCurrentPage === 'function' ? mushaf.getCurrentPage() : mushaf.currentPage);
+  const header = (p) => {
+    const meta = SURAHS_META[state.currentSurah - 1];
+    titleEl.textContent = meta ? `${meta[1]} · ${meta[2]}` : '';
+    const n = Number(pageOf(p));
+    subEl.textContent = n ? `Page ${n} | Juz ${JUZ.filter((j) => j <= n).length}` : '';
+  };
+  // La page doit tenir en entier à l'écran (comme Tarteel) quand le zoom est à 100 %.
+  const fit = () => {
+    const el = page.querySelector('#nhMushaf');
+    if (page.hidden || zoom !== 100 || !document.body.classList.contains('nh-focus')) { el.style.maxWidth = ''; return; }
+    const ratio = el.offsetHeight / el.offsetWidth;
+    if (!ratio || !isFinite(ratio)) return;
+    const used = page.querySelector('#nhTop').offsetHeight + page.querySelector('#nhPageNav').offsetHeight;
+    el.style.maxWidth = Math.floor(Math.min(window.innerWidth, (window.innerHeight - used - 8) / ratio)) + 'px';
+  };
+  window.addEventListener('resize', () => requestAnimationFrame(fit));
+  menuBtn.onclick = () => { document.body.classList.remove('nh-focus'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  topSettings.onclick = () => openSettings();
+  if (window.innerWidth <= 640) document.body.classList.add('nh-focus');
   try { zoom = Number(localStorage.getItem('nh-zoom')) || 100; } catch (_) {}
   const setZoom = (value) => {
     zoom = Math.min(220, Math.max(100, value));
     page.querySelector('#nhMushaf').style.width = zoom + '%';
-    smaller.disabled = zoom === 100;
-    bigger.disabled = zoom === 220;
+    smaller.disabled = topSmaller.disabled = zoom === 100;
+    bigger.disabled = topBigger.disabled = zoom === 220;
     try { localStorage.setItem('nh-zoom', zoom); } catch (_) {}
     window.dispatchEvent(new Event('resize'));
   };
-  smaller.onclick = () => setZoom(zoom - 30);
-  bigger.onclick = () => setZoom(zoom + 30);
+  smaller.onclick = topSmaller.onclick = () => setZoom(zoom - 30);
+  bigger.onclick = topBigger.onclick = () => setZoom(zoom + 30);
   // Page agrandie : le glissement sert à se déplacer, pas à changer de page.
   ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerup'].forEach((type) =>
     page.querySelector('#nhScroll').addEventListener(type, (e) => { if (zoom > 100) e.stopPropagation(); }, true));
@@ -4191,6 +4223,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
       if (!(drawn.offsetHeight > 150 && drawn.textContent.trim())) throw new Error('page vide');
       if (!wanted()) return;
       page.dataset.ok = '1';
+      header(); fit();
       page.classList.remove('nh-wait');
       box.style.display = 'none';
     } catch (error) {
