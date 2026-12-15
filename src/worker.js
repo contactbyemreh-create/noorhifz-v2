@@ -164,6 +164,24 @@ async function clearAttempts(env, request, bucket, extra) {
 }
 
 const VERSE_KEY = /^\d{1,3}:\d{1,3}$/;
+function cleanVerseErrors(value) {
+  const out = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const [key, n] of Object.entries(value).slice(0, 6236)) {
+    const count = Math.min(999, Math.trunc(Number(n)) || 0);
+    if (VERSE_KEY.test(key) && count > 0) out[key] = count;
+  }
+  return out;
+}
+function cleanActivity(value) {
+  const out = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+  for (const day of Object.keys(value).sort().slice(-60)) {
+    const row = value[day] || {};
+    if (/^\d{4}-\d{2}-\d{2}$/.test(day)) out[day] = { m: Math.min(6236, Math.max(0, Math.trunc(Number(row.m)) || 0)), r: Math.min(6236, Math.max(0, Math.trunc(Number(row.r)) || 0)) };
+  }
+  return out;
+}
 function cleanVerseList(value, max) {
   if (!Array.isArray(value)) return [];
   const out = new Set();
@@ -337,6 +355,9 @@ async function routeApi(request, env) {
       reviewedVerses: cleanVerseList(progress.reviewedVerses, 6236),
       bestQuizScore: Math.max(0, Math.min(100, Number(progress.bestQuizScore) || 0)),
       currentSurah: Math.max(1, Math.min(114, Number(progress.currentSurah) || 1)),
+      verseErrors: cleanVerseErrors(progress.verseErrors),
+      activity: cleanActivity(progress.activity),
+      dailyGoal: Math.max(1, Math.min(200, Math.trunc(Number(progress.dailyGoal)) || 10)),
       // Horodatage (ms) de la dernière modification des listes : sert à propager décochages et suppressions.
       updatedAt: Math.max(0, Math.min(Date.now() + 86_400_000, Math.trunc(Number(progress.updatedAt)) || 0)),
     };
