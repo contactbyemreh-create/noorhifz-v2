@@ -1,5 +1,49 @@
 # Journal des modifications
 
+## 2.0.0
+- Palette émeraude / ivoire / or.
+- Cinq espaces : Lecture, Mémoriser, Révisions, Défis, Mon espace (accueil avec reprise de lecture).
+- Barre du haut masquée uniquement dans Lecture sur téléphone.
+
+## 1.16.0 — synchronisation
+- Un verset ou une sourate décochés ne reviennent plus d’un autre appareil (version la plus récente gagnante).
+- `worker.js` : champ `updatedAt` accepté (aucune migration D1).
+
+## 1.15.0
+- Thème noir (fond #121212, texte blanc) ; bouton Aa : Livre ⇄ Texte.
+
+## 1.14.1
+- A+ : le texte passe en gros caractères avec retour à la ligne (même thème) au lieu d’agrandir la page figée.
+
+## 1.14.0 — lecture plein écran (style Tarteel)
+- Sur téléphone : barre sourate/page/juz, page entière à l’écran, boutons A−/A+.
+
+## 1.13.0
+- Réglages d’affichage enregistrés ; par défaut arabe seul sur page Mushaf (le français n’est plus activé à chaque ouverture).
+- Page suivante/précédente : retour en haut de page en douceur.
+
+## 1.12.0
+- Zoom de la page imprimée (100 à 220 %), mémorisé sur l’appareil.
+
+## 1.11.1
+- La détection automatique du verset tourne de nouveau la page imprimée au bon endroit.
+
+## 1.11.0
+- La page imprimée reste affichée avec le micro (mots verts/rouges) et en masquage.
+
+## 1.10.1
+- Le texte classique reste affiché tant que la page imprimée n’est pas dessinée ; message en cas d’échec.
+
+## 1.10.0 — page imprimée (mushaf.js 1.0.2)
+- Mushaf de Médine via mushaf.js en lecture simple ; texte classique pour récitation, masquage, traductions et en secours.
+- CSP et cache : `cdn.mushafjs.com`.
+
+## 1.9.0 — écran de lecture
+- Mushaf sur fond vert foncé, texte agrandi, pleine largeur sur téléphone.
+- Basmala sur sa propre ligne.
+- Boutons Écouter / Plein écran / Réglages.
+- `sw.js` → `noorhifz-v10`.
+
 ## 1.8.3 — Al-Luhaidan synchronisé
 - Saut, verset précédent/suivant et répétition par verset grâce aux minutages CC0 `its3li/quran-word-timings@v1.0.0` (jsDelivr) ; suivi estimé en secours.
 - Surlignage actif même sans défilement automatique.
