@@ -203,21 +203,21 @@
     button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid #38a47b; outline-offset: 2px; }
   </style>
 <style id="nh-refonte">
-header, nav[aria-label="Navigation principale"].fixed{background:#0b231c!important;border-color:#24493c!important;color:#f3ead3!important}
-header span,header button,.bnav-item,[data-follow-label]{color:#f3ead3!important}
+header, nav[aria-label="Navigation principale"].fixed{background:#0a0a0a!important;border-color:#2a2a2a!important;color:#ffffff!important}
+header span,header button,.bnav-item,[data-follow-label]{color:#ffffff!important}
 header button{background:transparent!important}
-.bnav-item[aria-current="page"],.bnav-item[aria-current="page"] span{color:#e2c275!important}
-#surahContentContainer.mushaf-clean{background:#0d2b22!important;background-image:none!important;padding:.5rem!important}
-.mushaf-clean .madani-sheet{background:transparent!important;border-color:#a98b45!important;min-height:calc(100dvh - 280px);display:flex;flex-direction:column;justify-content:space-between}
-.mushaf-clean .mushaf-page{color:#f6eed9!important;font-size:clamp(1.75rem,7.4vw,2.5rem);line-height:2.35}
-.mushaf-clean .ayah-end,.mushaf-clean .madani-foot{color:#e2c275!important;border-color:#a98b45}
-.mushaf-clean .mushaf-verse-active{background:rgba(226,194,117,.18)!important}
+.bnav-item[aria-current="page"],.bnav-item[aria-current="page"] span{color:#4ade80!important}
+#surahContentContainer.mushaf-clean{background:#121212!important;background-image:none!important;padding:.5rem!important}
+.mushaf-clean .madani-sheet{background:transparent!important;border-color:#2e2e2e!important;min-height:calc(100dvh - 280px);display:flex;flex-direction:column;justify-content:space-between}
+.mushaf-clean .mushaf-page{color:#ffffff!important;font-size:clamp(1.75rem,7.4vw,2.5rem);line-height:2.35}
+.mushaf-clean .ayah-end,.mushaf-clean .madani-foot{color:#f0f0f0!important;border-color:#2e2e2e}
+.mushaf-clean .mushaf-verse-active{background:rgba(74,222,128,.16)!important}
 .mushaf-clean .text-emerald-600{color:#72e3a0!important}
 .mushaf-clean .text-rose-600{color:#ff9292!important}
-.nh-basmala{display:block;text-align:center;text-align-last:center;margin:.1em 0 .35em;padding-bottom:.15em;border-bottom:1px solid rgba(169,139,69,.5);color:#e2c275}
+.nh-basmala{display:block;text-align:center;text-align-last:center;margin:.1em 0 .35em;padding-bottom:.15em;border-bottom:1px solid rgba(255,255,255,.18);color:#f0f0f0}
 .quran-text .nh-basmala{color:inherit}
 #nhActions{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
-#nhActions button{min-height:48px;border-radius:12px;background:#14493a;color:#fff;font-weight:700;font-size:.9rem}
+#nhActions button{min-height:48px;border-radius:12px;background:#262626;color:#fff;font-weight:700;font-size:.9rem}
 body.nh-focus{--hdr:0px!important;padding-top:env(safe-area-inset-top)}
 body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh-focus #tab-quran>.rounded-3xl>:first-child{display:none!important}
 @media(max-width:640px){main{padding-left:0!important;padding-right:0!important}#readToolbar,#nhActions{padding-left:.5rem;padding-right:.5rem}#tab-quran>.rounded-3xl{border-radius:0!important;border-width:0!important}.mushaf-clean>div{padding:0!important}}
@@ -229,20 +229,20 @@ body.nh-focus header,body.nh-focus #surahContentContainer.mushaf-clean~*,body.nh
 #nhMushaf .nh-bad,#nhMushaf .nh-bad *{color:#ff8585!important}
 #nhMushaf .nh-next{border-bottom:3px solid #f2c14e}
 #nhMushaf .nh-hide,#nhMushaf .nh-hide *{color:transparent!important;text-shadow:none!important}
-#nhMushaf .nh-hide{border-bottom:2px dotted #6f8f80}
+#nhMushaf .nh-hide{border-bottom:2px dotted #777777}
 html{scroll-behavior:auto}
 #nhMushaf{touch-action:pan-y;overscroll-behavior-x:contain}
 #nhScroll{overflow-x:auto;direction:rtl}
 #nhMushaf>*{margin-left:0!important;margin-right:0!important;max-width:100%!important}
 #nhZoom{display:flex;gap:.5rem;padding:.5rem;direction:ltr}
-#nhZoom button{flex:1;min-height:52px;border-radius:12px;background:#14493a;color:#fff!important;font-size:1.2rem;font-weight:800}
+#nhZoom button{flex:1;min-height:52px;border-radius:12px;background:#262626;color:#fff!important;font-size:1.2rem;font-weight:800}
 #nhZoom button:disabled{opacity:.4}
 #nhTop{display:none}
-body.nh-focus #nhTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:.4rem;padding:calc(env(safe-area-inset-top) + .4rem) .5rem .4rem;background:#14231d;border-bottom:1px solid #24493c;direction:ltr}
-#nhTop button{min-width:46px;min-height:46px;border-radius:12px;background:#1d3a2f;color:#f3ead3!important;font-weight:800}
+body.nh-focus #nhTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:.4rem;padding:calc(env(safe-area-inset-top) + .4rem) .5rem .4rem;background:#141414;border-bottom:1px solid #2a2a2a;direction:ltr}
+#nhTop button{min-width:42px;min-height:46px;border-radius:12px;background:#262626;color:#ffffff!important;font-weight:800}
 #nhTop .nh-title{flex:1;min-width:0;line-height:1.2}
-#nhTop .nh-title b{display:block;color:#f3ead3;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nhTop .nh-title small{color:#9fc0b0;font-size:.8rem}
+#nhTop .nh-title b{display:block;color:#ffffff;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nhTop .nh-title small{color:#9a9a9a;font-size:.8rem}
 body.nh-focus #readToolbar,body.nh-focus #nhActions,body.nh-focus #nhZoom{display:none!important}
 body.nh-focus #nhMushaf{margin:0 auto}
 body.nh-focus #nhPageNav{padding:.25rem .75rem calc(76px + env(safe-area-inset-bottom))}
@@ -250,10 +250,10 @@ body.nh-focus #nhPageNav{padding:.25rem .75rem calc(76px + env(safe-area-inset-b
 #nhPage.nh-large #nhScroll,#nhPage.nh-large #nhPageNav,#nhPage.nh-large #nhZoom{display:none!important}
 #nhPage.nh-large{padding:0}
 body.nh-focus main{padding-top:0!important;margin-top:0!important}
-#nhPage{background:#0d2b22;padding:.5rem 0;direction:rtl}
-#nhMushaf,#nhMushaf *{color:#f6eed9!important}
+#nhPage{background:#121212;padding:.5rem 0;direction:rtl}
+#nhMushaf,#nhMushaf *{color:#ffffff!important}
 #nhPageNav{display:flex;justify-content:space-between;padding:.5rem;direction:ltr}
-#nhPageNav button{min-height:44px;padding:0 1.1rem;border:1px solid #a98b45;border-radius:99px;color:#e2c275}
+#nhPageNav button{min-height:44px;padding:0 1.1rem;border:1px solid #2e2e2e;border-radius:99px;color:#f0f0f0}
 </style>
 </head>
 <body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-noor-200 selection:text-noor-950">
@@ -4108,7 +4108,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   const page = document.createElement('div');
   page.id = 'nhPage';
   page.hidden = true;
-  page.innerHTML = '<div id="nhTop"><button type="button" aria-label="Choisir une sourate">☰</button><div class="nh-title"><b></b><small></small></div><button type="button" aria-label="Plus petit">A−</button><button type="button" aria-label="Plus grand">A+</button><button type="button" aria-label="Réglages">⚙</button></div><div id="nhZoom"><button type="button">A− Plus petit</button><button type="button">A+ Plus grand</button></div><div id="nhScroll"><div id="nhMushaf"></div></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
+  page.innerHTML = '<div id="nhTop"><button type="button" aria-label="Choisir une sourate">☰</button><div class="nh-title"><b></b><small></small></div><button type="button" aria-label="Basculer Livre ou Texte">Aa</button><button type="button" aria-label="Plus petit">A−</button><button type="button" aria-label="Plus grand">A+</button><button type="button" aria-label="Réglages">⚙</button></div><div id="nhZoom"><button type="button">A− Plus petit</button><button type="button">A+ Plus grand</button></div><div id="nhScroll"><div id="nhMushaf"></div></div><div id="nhPageNav"><button type="button">Page suivante</button><button type="button">Page précédente</button></div>';
   box.before(page);
   let ready, last = '', failed = false;
   // Recopie sur la page imprimée les couleurs et le masquage calculés par le suivi.
@@ -4145,7 +4145,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   const mark = () => {
     paint();
     mushaf.clearHighlight('nh');
-    mushaf.highlightAyah(state.currentSurah, state.currentVerseIndex + 1, { style: 'background', color: 'rgba(226,194,117,.25)', key: 'nh' });
+    mushaf.highlightAyah(state.currentSurah, state.currentVerseIndex + 1, { style: 'background', color: 'rgba(74,222,128,.2)', key: 'nh' });
   };
   const mushaf = new Mushaf.Mushaf({
     container: '#nhMushaf',
@@ -4160,7 +4160,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   const [next, prev] = page.querySelectorAll('#nhPageNav button');
   const [smaller, bigger] = page.querySelectorAll('#nhZoom button');
   let zoom = 100;
-  const [menuBtn, topSmaller, topBigger, topSettings] = page.querySelectorAll('#nhTop button');
+  const [menuBtn, modeBtn, topSmaller, topBigger, topSettings] = page.querySelectorAll('#nhTop button');
   const titleEl = page.querySelector('.nh-title b'), subEl = page.querySelector('.nh-title small');
   const JUZ = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
   const pageOf = (p) => (typeof p === 'number' ? p : p && (p.page ?? p.pageNumber ?? p.number)) ?? (typeof mushaf.getCurrentPage === 'function' ? mushaf.getCurrentPage() : mushaf.currentPage);
@@ -4180,6 +4180,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     el.style.maxWidth = Math.floor(Math.min(window.innerWidth, (window.innerHeight - used - 8) / ratio)) + 'px';
   };
   window.addEventListener('resize', () => requestAnimationFrame(fit));
+  modeBtn.onclick = () => setZoom(zoom === 100 ? 160 : 100);
   menuBtn.onclick = () => { document.body.classList.remove('nh-focus'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   topSettings.onclick = () => openSettings();
   if (window.innerWidth <= 640) document.body.classList.add('nh-focus');
