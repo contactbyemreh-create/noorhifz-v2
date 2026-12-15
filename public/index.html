@@ -246,6 +246,10 @@ body.nh-focus #nhTop{display:flex;position:sticky;top:0;z-index:30;align-items:c
 body.nh-focus #readToolbar,body.nh-focus #nhActions,body.nh-focus #nhZoom{display:none!important}
 body.nh-focus #nhMushaf{margin:0 auto}
 body.nh-focus #nhPageNav{padding:.25rem .75rem calc(76px + env(safe-area-inset-bottom))}
+.mushaf-clean .mushaf-page{font-size:calc(clamp(1.75rem,7.4vw,2.5rem) * var(--nh-scale,1))!important;text-align:justify;text-align-last:center;line-height:2.2}
+#nhPage.nh-large #nhScroll,#nhPage.nh-large #nhPageNav,#nhPage.nh-large #nhZoom{display:none!important}
+#nhPage.nh-large{padding:0}
+body.nh-focus main{padding-top:0!important;margin-top:0!important}
 #nhPage{background:#0d2b22;padding:.5rem 0;direction:rtl}
 #nhMushaf,#nhMushaf *{color:#f6eed9!important}
 #nhPageNav{display:flex;justify-content:space-between;padding:.5rem;direction:ltr}
@@ -4187,6 +4191,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     bigger.disabled = topBigger.disabled = zoom === 220;
     try { localStorage.setItem('nh-zoom', zoom); } catch (_) {}
     window.dispatchEvent(new Event('resize'));
+    setTimeout(() => update(), 0);
   };
   smaller.onclick = topSmaller.onclick = () => setZoom(zoom - 30);
   bigger.onclick = topBigger.onclick = () => setZoom(zoom + 30);
@@ -4209,7 +4214,17 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   };
   const show = async () => {
     const on = wanted();
-    if (!on) { page.hidden = true; box.style.display = ''; return; }
+    if (!on) { page.hidden = true; page.classList.remove('nh-large'); box.style.display = ''; return; }
+    // Texte agrandi : même thème, mais les mots passent à la ligne (pas de page figée ni de défilement latéral).
+    if (zoom > 100) {
+      page.hidden = false;
+      page.classList.add('nh-large');
+      box.style.display = '';
+      document.documentElement.style.setProperty('--nh-scale', (zoom / 100).toFixed(2));
+      return;
+    }
+    page.classList.remove('nh-large');
+    document.documentElement.style.setProperty('--nh-scale', '1');
     // On garde le texte classique à l'écran tant que la page imprimée n'est pas dessinée.
     page.hidden = false;
     if (!page.dataset.ok) page.classList.add('nh-wait');
