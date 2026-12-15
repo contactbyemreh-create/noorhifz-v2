@@ -337,6 +337,8 @@ async function routeApi(request, env) {
       reviewedVerses: cleanVerseList(progress.reviewedVerses, 6236),
       bestQuizScore: Math.max(0, Math.min(100, Number(progress.bestQuizScore) || 0)),
       currentSurah: Math.max(1, Math.min(114, Number(progress.currentSurah) || 1)),
+      // Horodatage (ms) de la dernière modification des listes : sert à propager décochages et suppressions.
+      updatedAt: Math.max(0, Math.min(Date.now() + 86_400_000, Math.trunc(Number(progress.updatedAt)) || 0)),
     };
     await env.DB.prepare(`INSERT INTO user_progress (user_id,progress_json,updated_at) VALUES (?,?,datetime('now')) ON CONFLICT(user_id) DO UPDATE SET progress_json=excluded.progress_json,updated_at=datetime('now')`).bind(user.id, JSON.stringify(allowed)).run();
     return json({ ok: true, progress: allowed });
