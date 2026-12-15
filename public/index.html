@@ -269,36 +269,19 @@ nav[aria-label="Navigation principale"].fixed{display:grid!important;grid-templa
 .mic-fab{left:auto!important;right:14px!important;transform:none!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
 .tab-panel.nh-pad{padding:.75rem}
 </style>
-<style id="nh-fix-lecture">
-/* ===== Mode lecture plein écran : correctifs d'affichage ===== */
-/* La barre du haut restait coincée : le conteneur arrondi (overflow-hidden) cassait le position:sticky */
-body.nh-focus{padding-top:0!important}
-body.nh-focus #tab-quran>.rounded-3xl{overflow:visible!important;background:transparent!important;box-shadow:none!important}
-body.nh-focus #nhTop{position:sticky;top:0;z-index:35;gap:.3rem;padding:calc(env(safe-area-inset-top,0px) + .35rem) .5rem .35rem;box-shadow:0 2px 10px rgba(0,0,0,.35)}
-/* Boutons compacts : le titre de la sourate ne se fait plus écraser */
-#nhTop button{flex:0 0 auto;min-width:40px;height:40px;min-height:40px;padding:0 .55rem;font-size:.8rem;line-height:1;display:inline-flex;align-items:center;justify-content:center}
-#nhTop button:first-child{width:40px;padding:0}
-#nhTop button[hidden]{display:none}
-#nhTop button:disabled{opacity:.35}
-#nhTop .nh-title b{font-size:1rem}
-#nhTop .nh-title small{display:block;overflow:hidden;text-overflow:ellipsis}
-/* Panneau « Corriger avec l'IA » : fenêtre flottante en bas, au-dessus du micro, plus jamais sous la barre du haut */
-body.nh-focus #voicePanel{position:fixed!important;top:auto!important;left:.6rem;right:.6rem;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:45;max-width:40rem;margin:0 auto}
+<style id="nh-fix-panneau">
+/* Barre du haut vraiment fixe (le conteneur overflow-hidden cassait le sticky) */
+body.nh-focus #tab-quran>.rounded-3xl{overflow:visible!important}
+/* Panneau « Corriger avec l'IA » : fenêtre flottante en bas, plus sous la barre du haut */
+body.nh-focus #voicePanel{position:fixed!important;top:auto!important;left:.6rem;right:.6rem;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:45;max-width:40rem;margin:0 auto}
 body.nh-focus #voicePanel>div{background:rgba(11,35,28,.97)!important;border:1px solid #a98b45!important;color:#f6eed9;box-shadow:0 10px 32px rgba(0,0,0,.6)}
 body.nh-focus #recitationFeedbackBox{max-height:min(32vh,14rem);font-size:.85rem;line-height:1.5}
 body.nh-focus #recitationFeedbackBox [class*="text-slate-"],body.nh-focus #recitationFeedbackBox [class*="text-stone-"]{color:#d9e4dd!important}
 body.nh-focus #recitationFeedbackBox [class*="text-emerald-"]{color:#72e3a0!important}
 body.nh-focus #recitationFeedbackBox [class*="text-rose-"],body.nh-focus #recitationFeedbackBox [class*="text-red-"]{color:#ff9292!important}
 body.nh-focus #recitationFeedbackBox [class*="text-amber-"]{color:#f2c14e!important}
-body.nh-focus #voicePanelClose{width:32px;height:32px;color:#e2c275!important}
+body.nh-focus #voicePanelClose{color:#e2c275!important}
 body.nh-focus #voicePanelActions{border-color:#24493c!important}
-/* Bouton micro un peu plus petit pour moins masquer le texte */
-@media(max-width:767px){.mic-fab{width:56px!important;height:56px!important;bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;opacity:.95}}
-/* Page imprimée : bords nets, espace respirant sous la page */
-#nhPage{min-height:calc(100dvh - 120px)}
-#nhMushaf{border-radius:10px}
-body.nh-focus #nhPageNav{padding:.5rem .75rem calc(84px + env(safe-area-inset-bottom,0px))}
-#nhPageNav button{flex:1;margin:0 .25rem;background:rgba(226,194,117,.08)}
 </style>
 </head>
 <body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-noor-200 selection:text-noor-950">
@@ -4211,9 +4194,9 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   const pageOf = (p) => (typeof p === 'number' ? p : p && (p.page ?? p.pageNumber ?? p.number)) ?? (typeof mushaf.getCurrentPage === 'function' ? mushaf.getCurrentPage() : mushaf.currentPage);
   const header = (p) => {
     const meta = SURAHS_META[state.currentSurah - 1];
-    titleEl.textContent = meta ? meta[1] : '';
+    titleEl.textContent = meta ? `${meta[1]} · ${meta[2]}` : '';
     const n = Number(pageOf(p));
-    subEl.textContent = n ? `Page ${n} · Juz ${JUZ.filter((j) => j <= n).length}` : '';
+    subEl.textContent = n ? `Page ${n} | Juz ${JUZ.filter((j) => j <= n).length}` : '';
   };
   // La page doit tenir en entier à l'écran (comme Tarteel) quand le zoom est à 100 %.
   const fit = () => {
@@ -4235,7 +4218,6 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     page.querySelector('#nhMushaf').style.width = zoom + '%';
     modeBtn.textContent = zoom === 100 ? 'Texte' : 'Livre';
     smaller.disabled = topSmaller.disabled = zoom === 100;
-    topSmaller.hidden = zoom === 100;
     bigger.disabled = topBigger.disabled = zoom === 220;
     try { localStorage.setItem('nh-zoom', zoom); } catch (_) {}
     window.dispatchEvent(new Event('resize'));
