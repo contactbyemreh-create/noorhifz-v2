@@ -239,10 +239,10 @@ html{scroll-behavior:auto}
 #nhZoom button:disabled{opacity:.4}
 #nhTop{display:none}
 body.nh-focus #nhTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:.4rem;padding:calc(env(safe-area-inset-top) + .4rem) .5rem .4rem;background:#0f2a21;border-bottom:1px solid #24493c;direction:ltr}
-#nhTop button{min-width:42px;min-height:46px;border-radius:12px;background:#14493a;color:#f6eed9!important;font-weight:800}
+#nhTop button{min-width:44px;font-size:.85rem;padding:0 .2rem;min-height:46px;border-radius:12px;background:#14493a;color:#f6eed9!important;font-weight:800}
 #nhTop .nh-title{flex:1;min-width:0;line-height:1.2}
-#nhTop .nh-title b{display:block;color:#f6eed9;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#nhTop .nh-title small{color:#9fc0b0;font-size:.8rem}
+#nhTop .nh-title b{display:block;color:#f6eed9;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nhTop .nh-title small{white-space:nowrap;color:#9fc0b0;font-size:.8rem}
 body.nh-focus #readToolbar,body.nh-focus #nhActions,body.nh-focus #nhZoom{display:none!important}
 body.nh-focus #nhMushaf{margin:0 auto}
 body.nh-focus #nhPageNav{padding:.25rem .75rem calc(76px + env(safe-area-inset-bottom))}
@@ -4198,10 +4198,11 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   menuBtn.onclick = () => { document.body.classList.remove('nh-focus'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   topSettings.onclick = () => openSettings();
   if (window.innerWidth <= 640) document.body.classList.add('nh-focus');
-  try { zoom = Number(localStorage.getItem('nh-zoom')) || 100; } catch (_) {}
+  // Toujours démarrer sur le Mushaf de Médine (« Livre ») ; le mode Texte est un choix de la séance.
   const setZoom = (value) => {
     zoom = Math.min(220, Math.max(100, value));
     page.querySelector('#nhMushaf').style.width = zoom + '%';
+    modeBtn.textContent = zoom === 100 ? 'Texte' : 'Livre';
     smaller.disabled = topSmaller.disabled = zoom === 100;
     bigger.disabled = topBigger.disabled = zoom === 220;
     try { localStorage.setItem('nh-zoom', zoom); } catch (_) {}
@@ -4349,8 +4350,12 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     ['challenge', 'Défis', '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/>'],
     ['dashboard', 'Mon espace', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'],
   ];
-  const nav = document.querySelector('nav[aria-label="Navigation principale"]');
+  const navs = [...document.querySelectorAll('nav[aria-label="Navigation principale"]')];
+  const nav = navs.find((n) => n.classList.contains('fixed'));
+  const deskNav = navs.find((n) => n !== nav);
+  if (deskNav) deskNav.innerHTML = items.map(([t, l]) => `<button type="button" data-tab="${t}" onclick="switchTab('${t}')" class="nav-tab px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">${l}</button>`).join('');
   nav.innerHTML = items.map(([t, l, d]) => `<button type="button" data-tab="${t}" onclick="switchTab('${t}')" class="bnav-item" style="min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">${ic(d)}<span style="font-size:.72rem;font-weight:700">${l}</span></button>`).join('');
+  document.querySelectorAll('[data-tab="quran"]').forEach((b) => b.setAttribute('aria-current', 'page'));
   ['memo', 'review'].forEach((t) => {
     const sec = document.createElement('section');
     sec.id = 'tab-' + t; sec.className = 'tab-panel hidden space-y-4';
