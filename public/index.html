@@ -4274,16 +4274,32 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
 (() => {
   const TS = 'nh_progress_ts', SIG = 'nh_lists_sig';
   const ts = () => Number(localStorage.getItem(TS)) || 0;
-  const sig = () => JSON.stringify([[...state.memorizedSurahs].sort(), [...state.memorizedVerses].sort(), [...state.reviewedVerses].sort()]);
+  const sig = () => JSON.stringify([[...state.memorizedSurahs].sort(), [...state.memorizedVerses].sort(), [...state.reviewedVerses].sort(), state.verseErrors || {}]);
+  const today = () => new Date().toLocaleDateString('sv-SE');
+  const readJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+  window.nhActivity = () => readJ('nh_activity', {});
+  window.nhGoal = () => Number(localStorage.getItem('nh_goal')) || 10;
+  window.nhSetGoal = (n) => { localStorage.setItem('nh_goal', String(n)); localStorage.setItem(TS, String(Date.now())); if (state.user) scheduleProgressSync(); };
+  // Historique réel : chaque verset ajouté (mémorisé ou révisé) est compté pour le jour même.
+  let lastCounts = null;
+  const logActivity = () => {
+    const now = [state.memorizedVerses.length, state.reviewedVerses.length];
+    if (lastCounts) {
+      const dm = now[0] - lastCounts[0], dr = now[1] - lastCounts[1];
+      if (dm > 0 || dr > 0) { const a = nhActivity(), d = a[today()] || { m: 0, r: 0 }; d.m += Math.max(0, dm); d.r += Math.max(0, dr); a[today()] = d; localStorage.setItem('nh_activity', JSON.stringify(a)); }
+    }
+    lastCounts = now;
+  };
   const baseSave = saveState;
   saveState = (...args) => {
     baseSave(...args);
-    if (isApplyingRemoteProgress) return;
+    if (isApplyingRemoteProgress) { lastCounts = [state.memorizedVerses.length, state.reviewedVerses.length]; return; }
+    logActivity();
     if (localStorage.getItem(SIG) === null) { localStorage.setItem(SIG, sig()); return; }
     if (localStorage.getItem(SIG) !== sig()) { localStorage.setItem(SIG, sig()); localStorage.setItem(TS, String(Date.now())); }
   };
   const basePayload = progressPayload;
-  progressPayload = () => ({ ...basePayload(), updatedAt: ts() });
+  progressPayload = () => ({ ...basePayload(), verseErrors: state.verseErrors || {}, activity: nhActivity(), dailyGoal: nhGoal(), updatedAt: ts() });
   syncProgressFromServer = async () => {
     if (!state.user) return;
     const { progress: remote } = await apiRequest('/progress');
@@ -4295,6 +4311,8 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
         state.memorizedSurahs = [...(remote.memorizedSurahs || [])];
         state.memorizedVerses = [...(remote.memorizedVerses || [])];
         state.reviewedVerses = [...(remote.reviewedVerses || [])];
+        state.verseErrors = { ...(remote.verseErrors || {}) };
+        if (remote.dailyGoal) localStorage.setItem('nh_goal', String(remote.dailyGoal));
         localStorage.setItem(TS, String(rts));
       } else if (rts === 0 || lts === rts) {
         // Anciennes données sans horodatage : on réunit une dernière fois, puis on date.
@@ -4302,8 +4320,12 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
         state.reviewedVerses = [...new Set([...(state.reviewedVerses || []), ...(remote.reviewedVerses || [])])];
         state.memorizedVerses = [...new Set([...(state.memorizedVerses || []), ...(remote.memorizedVerses || [])])];
         expandMemorizedSurahsToVerses();
+        Object.entries(remote.verseErrors || {}).forEach(([k, n]) => { state.verseErrors[k] = Math.max(Number(state.verseErrors[k]) || 0, Number(n) || 0); });
         if (!lts) localStorage.setItem(TS, String(Date.now()));
       }
+      const act = nhActivity();
+      Object.entries(remote.activity || {}).forEach(([day, v]) => { const l = act[day] || { m: 0, r: 0 }; act[day] = { m: Math.max(l.m, v.m || 0), r: Math.max(l.r, v.r || 0) }; });
+      localStorage.setItem('nh_activity', JSON.stringify(act));
       state.bestQuizScore = Math.max(Number(remote.bestQuizScore) || 0, state.bestQuizScore || 0);
       baseSave();
       localStorage.setItem(SIG, sig());
@@ -4359,6 +4381,14 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     $('tab-review').innerHTML = `<div class="nh-card"><h2>Passages fragiles</h2><p class="nh-muted">Les versets où vous avez le plus d’erreurs en récitant.</p><div class="nh-list">${fragile.length ? fragile.map(([k, n]) => { const [a, b] = k.split(':').map(Number); return row(`${meta(a)[1]} · verset ${b}`, `${n} erreur${n > 1 ? 's' : ''}`, `nhGo(${a},${b},'verses')`); }).join('') : '<p class="nh-muted">Aucune erreur enregistrée : récitez avec le micro pour alimenter cette liste.</p>'}</div></div>
       <div class="nh-card"><h2>Sourates à réviser</h2><p class="nh-muted">Sourates mémorisées dont tous les versets ne sont pas encore marqués comme révisés.</p><div class="nh-list">${due.length ? due.map((n) => row(`${meta(n)[1]} · ${meta(n)[2]}`, `${count(state.reviewedVerses, n)} / ${bySurah[n]} révisés`, `nhGo(${n},0,'verses')`)).join('') : '<p class="nh-muted">Rien à réviser pour le moment.</p>'}</div></div>`;
   };
+  const activityHtml = () => {
+    const act = nhActivity(), goal = nhGoal(), days = [];
+    for (let i = 6; i >= 0; i -= 1) { const d = new Date(); d.setDate(d.getDate() - i); const k = d.toLocaleDateString('sv-SE'); days.push([k, (act[k]?.m || 0) + (act[k]?.r || 0)]); }
+    const t = days[6][1], max = Math.max(goal, ...days.map((x) => x[1]));
+    return `<p style="margin-top:.75rem"><b>Objectif du jour</b> : ${t} / ${goal} versets</p><div class="nh-bar"><i style="width:${Math.min(100, t / goal * 100)}%"></i></div>
+      <div style="display:flex;gap:4px;align-items:flex-end;height:48px" aria-label="Activité des 7 derniers jours">${days.map(([k, n]) => `<div title="${k} : ${n}" style="flex:1;background:#0f5a43;opacity:${n ? 1 : .2};border-radius:4px;height:${Math.max(6, n / max * 100)}%"></div>`).join('')}</div>
+      <label class="nh-muted" for="nhGoalSel">Objectif quotidien</label> <select id="nhGoalSel" onchange="nhSetGoal(Number(this.value));switchTab('dashboard')" style="min-height:40px;border-radius:10px;color:#1c2b24">${[5, 10, 20, 50, 100].map((n) => `<option ${n === goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  };
   const renderHome = () => {
     let hero = $('nhHero');
     if (!hero) { hero = document.createElement('div'); hero.id = 'nhHero'; hero.className = 'nh-card'; $('tab-dashboard').prepend(hero); }
@@ -4367,7 +4397,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     hero.innerHTML = `<h2>Assalamu alaykum${state.user ? '' : ''}</h2>` + (fresh
       ? `<p>Pour commencer :</p><div class="nh-row"><button type="button" class="nh-btn" onclick="switchTab('quran')">1. Lire</button><button type="button" class="nh-btn alt" onclick="switchTab('memo')">2. Mémoriser</button><button type="button" class="nh-btn alt" onclick="switchTab('review')">3. Réviser</button></div>`
       : `<div class="nh-bar"><i style="width:${Math.min(100, known / 62.36).toFixed(1)}%"></i></div><p>${known} versets mémorisés sur 6 236 · ${nSur} sourate${nSur > 1 ? 's' : ''} · ${frag} passage${frag > 1 ? 's' : ''} fragile${frag > 1 ? 's' : ''}</p><div class="nh-row"><button type="button" class="nh-btn" onclick="nhGo(${state.currentSurah})">Reprendre : ${m[1]}</button><button type="button" class="nh-btn alt" onclick="switchTab('review')">Réviser</button></div>`)
-      + `<div class="nh-row"><button type="button" class="nh-btn alt" onclick="openSettings()">Réglages</button><button type="button" class="nh-btn alt" onclick="openAccountModal()">Compte</button></div>`;
+      + activityHtml() + `<div class="nh-row"><button type="button" class="nh-btn alt" onclick="openSettings()">Réglages</button><button type="button" class="nh-btn alt" onclick="openAccountModal()">Compte</button></div>`;
   };
   const base = switchTab;
   switchTab = (t) => {
