@@ -214,6 +214,23 @@ header button{background:transparent!important}
 .mushaf-clean .mushaf-verse-active{background:rgba(74,222,128,.16)!important}
 .mushaf-clean .text-emerald-600{color:#72e3a0!important}
 .mushaf-clean .text-rose-600{color:#ff9292!important}
+/* Mode livre */
+#bookToolbarTitle{display:none}
+body.book-mode #readToolbar>*:not(#bookToolbarTitle){display:none!important}
+body.book-mode #readToolbar{justify-content:center}
+body.book-mode #bookToolbarTitle{display:flex!important;align-items:center;flex:1}
+body.book-mode #memorizedVersesDetails,body.book-mode button[onclick="markCurrentSurahMemorized()"],body.book-mode section[aria-labelledby="sh-audio"]{display:none!important}
+.nh-book-page{text-align:right!important;text-align-last:right!important;font-size:clamp(1.35rem,5.6vw,2rem)!important;line-height:2.2!important}
+.nh-book-item{display:block;margin:0 0 1rem;padding-bottom:.6rem;border-bottom:1px solid rgba(169,139,69,.25)}
+.nh-book-item .ayah-end{margin-inline-start:.4rem}
+.nh-book-fr{direction:ltr;text-align:left;font-family:system-ui,sans-serif;font-size:.85rem;line-height:1.5;opacity:.8;margin-top:.3rem}
+#surahContentContainer .nh-book-page{padding-bottom:6rem}
+#nhBookTop{display:none}
+body.nh-focus #nhBookTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:.4rem;padding:calc(env(safe-area-inset-top) + .4rem) .5rem .4rem;background:#0f2a21;border-bottom:1px solid #24493c;direction:ltr;color:#f6eed9}
+#nhBookTop button{min-width:44px;min-height:40px;border-radius:12px;background:#17382d;color:#e2c275;font-weight:700}
+#nhBookTop .nh-title{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column}
+#nhBookTop .nh-title b{font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nhBookTop .nh-title small{font-size:.7rem;opacity:.7}
 .nh-basmala{display:block;text-align:center;text-align-last:center;margin:.1em 0 .35em;padding-bottom:.15em;border-bottom:1px solid rgba(169,139,69,.5);color:#e2c275}
 .quran-text .nh-basmala{color:inherit}
 #nhActions{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
@@ -339,6 +356,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
         <button type="button" onclick="stepSurah(1)" class="w-10 h-10 shrink-0 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Sourate suivante" title="Sourate suivante">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
+        <div id="bookToolbarTitle" class="min-w-0 h-10 px-4 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold truncate"></div>
       </div>
 
       <!-- Panneau de récitation : n'apparaît que lorsqu'il y a quelque chose à dire -->
@@ -731,6 +749,13 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
           <h3 id="sh-hifz" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Mémorisation (Hifz)</h3>
           <div class="space-y-3.5">
             <div class="flex items-center justify-between gap-3">
+              <label for="studySourceSelect" class="text-sm font-medium">Je révise</label>
+              <select id="studySourceSelect" onchange="setStudySource(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="quran">Le Coran</option>
+              </select>
+            </div>
+            <p class="-mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Le choix est conservé. Chaque livre ajouté dans « Mon espace » apparaît ici : l’affichage, le masquage et le bouton « Réciter » fonctionnent alors sur ce livre.</p>
+            <div class="flex items-center justify-between gap-3">
               <label for="hifzMaskSelect" class="text-sm font-medium">Masquage</label>
               <select id="hifzMaskSelect" onchange="setHifzMaskMode(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
                 <option value="none">Aucun (lecture)</option>
@@ -1076,6 +1101,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       BEST_QUIZ: 'noorhifz_best_quiz_v2',
       KUTUB: 'noorhifz_kutub_v2',
       VERSE_ERRORS: 'noorhifz_verse_errors_v1',
+      STUDY_SOURCE: 'noorhifz_study_source_v1',
     };
 
     // Lecture tolérante : des données corrompues ne doivent jamais empêcher l'application de démarrer.
@@ -1114,6 +1140,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       ],
       bestQuizScore: Number(localStorage.getItem(STORAGE_KEYS.BEST_QUIZ)) || 0,
       kutub: readStoredJson(STORAGE_KEYS.KUTUB, []),
+      studySource: localStorage.getItem(STORAGE_KEYS.STUDY_SOURCE) || 'quran',   // « quran » ou l'identifiant d'un kitab
       verseErrors: (() => { const v = readStoredJson(STORAGE_KEYS.VERSE_ERRORS, {}); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; })(),
       quiz: {
         active: false,
@@ -1143,6 +1170,9 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       })
     ])];
 
+    // Si le livre choisi n'existe plus, on revient au Coran.
+    if (state.studySource !== 'quran' && !state.kutub.some((k) => k && k.id === state.studySource)) state.studySource = 'quran';
+
     const API_BASE = '/api';
     let progressSyncTimer = null;
     let isApplyingRemoteProgress = false;
@@ -1165,8 +1195,94 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       localStorage.setItem(STORAGE_KEYS.BEST_QUIZ, String(state.bestQuizScore));
       localStorage.setItem(STORAGE_KEYS.KUTUB, JSON.stringify(state.kutub));
       localStorage.setItem(STORAGE_KEYS.VERSE_ERRORS, JSON.stringify(state.verseErrors || {}));
+      localStorage.setItem(STORAGE_KEYS.STUDY_SOURCE, state.studySource || 'quran');
       } catch (error) { console.warn('Stockage local indisponible :', error && error.message ? error.message : error); }
       if (state.user && !isApplyingRemoteProgress) scheduleProgressSync();
+    }
+
+
+    // -----------------------------------------------------------------------
+    // MODE « LIVRE » : réviser un kitab (Kutub) avec le même affichage, le même masquage
+    // et le même bouton « Réciter » que pour le Coran. Choix dans Réglages → « Je révise ».
+    // -----------------------------------------------------------------------
+    const AR_LETTER = /[\u0621-\u064A]/;
+    let bookCache = { items: null, list: [] };
+    function currentBook() {
+      if (!state.studySource || state.studySource === 'quran') return null;
+      return state.kutub.find((k) => k && k.id === state.studySource) || null;
+    }
+    function isBookMode() { return !!currentBook(); }
+    // Un passage peut être « arabe — français » (packs préinstallés) : on récite la partie arabe.
+    function bookEntry(item, i) {
+      const raw = String(item == null ? '' : item).trim();
+      let ar = raw, fr = '';
+      const cut = raw.indexOf(' — ');
+      if (cut > 0 && AR_LETTER.test(raw.slice(0, cut))) { ar = raw.slice(0, cut).trim(); fr = raw.slice(cut + 3).trim(); }
+      return { numberInSurah: i + 1, ar, fr, phon: '', tafsir: '', page: 0 };
+    }
+    function bookVerses() {
+      const b = currentBook();
+      if (!b) return [];
+      if (bookCache.items !== b.items) bookCache = { items: b.items, list: (b.items || []).map(bookEntry) };
+      return bookCache.list;
+    }
+    // « Sourate » de contexte pour la recherche : 0 = le livre (aucune sourate).
+    function finderCtxSurah() { return isBookMode() ? 0 : state.currentSurah; }
+    function bookCorpusKey(b) { return `book:${b.id}:${(b.items || []).length}`; }
+
+    function studySourceOptionsHtml() {
+      return `<option value="quran" ${state.studySource === 'quran' ? 'selected' : ''}>Le Coran</option>` +
+        state.kutub.filter(Boolean).map((k) => `<option value="${escapeHtml(k.id)}" ${state.studySource === k.id ? 'selected' : ''}>${escapeHtml(k.title)}</option>`).join('');
+    }
+    function populateStudySourceSelect() {
+      const sel = document.getElementById('studySourceSelect');
+      if (sel) sel.innerHTML = studySourceOptionsHtml();
+    }
+    function setStudySource(id, opts = {}) {
+      if (id !== 'quran' && !state.kutub.some((k) => k && k.id === id)) id = 'quran';
+      if (id === state.studySource) { populateStudySourceSelect(); return; }
+      if (state.isLiveVoiceActive || state.liveVoiceStarting) { state.liveVoiceStarting = false; stopAutoFollow(); }
+      const audioEl = document.getElementById('quranAudio');
+      if (audioEl && !audioEl.paused) audioEl.pause();
+      state.studySource = id;
+      state.currentVerseIndex = 0;
+      state.mushafPage = null;
+      if (opts.persist !== false) saveState();
+      document.body.classList.toggle('book-mode', isBookMode());
+      populateStudySourceSelect();
+      updateSurahBanner();
+      const box = document.getElementById('recitationFeedbackBox');
+      if (box) box.innerHTML = '';
+      if (isBookMode()) { renderBookItems(); showToast(`Je révise : ${currentBook().title}`, 'success'); }
+      else { loadAndRenderSurah(state.currentSurah).then(() => prepareAudioForVerse(0, false, false)); if (opts.persist !== false) showToast('Je révise : le Coran', 'success'); }
+    }
+    function rerenderReader() {
+      if (isBookMode()) { renderBookItems(); return; }
+      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
+      if (state.versesCache[cacheKey]) renderSurahVerses(state.versesCache[cacheKey]);
+    }
+    function stepBookItem(delta) {
+      const n = bookVerses().length;
+      if (!n) return;
+      syncActiveVerseUI(Math.max(0, Math.min(n - 1, state.currentVerseIndex + delta)), true);
+    }
+    function syncActiveBookItem(index, shouldScroll) {
+      document.querySelectorAll('[id^="mushaf-verse-"]').forEach((el) => el.classList.remove('mushaf-verse-active'));
+      const el = document.getElementById(`mushaf-verse-${index}`);
+      if (!el) return;
+      el.classList.add('mushaf-verse-active');
+      if (shouldScroll && state.autoScroll) el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    }
+    function renderBookItems() {
+      const container = document.getElementById('surahContentContainer');
+      const book = currentBook();
+      if (!container || !book) return;
+      const list = bookVerses();
+      container.classList.add('mushaf-clean');
+      if (!list.length) { container.innerHTML = '<p class="text-center py-10 text-sm text-slate-500">Ce livre est vide.</p>'; return; }
+      if (state.currentVerseIndex >= list.length) state.currentVerseIndex = 0;
+      const body = list.map((v, idx) => `<div class="nh-book-item"><span id="mushaf-verse-${idx}" class="${idx === state.currentVerseIndex ? 'mushaf-verse-active' : ''} cursor-pointer" onclick="handleVerseClick(${idx}, this)">${state.showArabic ? formatArabicWithHifzMask(v.ar) : ''}</span><span class="ayah-end" aria-label="Passage ${v.numberInSurah}">${toArDigits(v.numberInSurah)}</span>${state.showFrench && v.fr ? `<p class="nh-book-fr">${escapeHtml(v.fr)}</p>` : ''}</div>`).join('');
+      container.innerHTML = `<div id="nhBookTop"><button type="button" aria-label="Quitter le plein écran" onclick="document.body.classList.remove('nh-focus');window.scrollTo({top:0,behavior:'smooth'})">☰</button><div class="nh-title"><b>${escapeHtml(book.title)}</b><small>${list.length} passage${list.length > 1 ? 's' : ''}</small></div><button type="button" aria-label="Réglages" onclick="openSettings()">⚙</button></div><div class="max-w-3xl mx-auto px-1 sm:px-4 py-2"><div class="madani-sheet"><div class="mushaf-page nh-book-page text-slate-900 dark:text-slate-100">${body}</div></div></div>`;
     }
 
     function showToast(message, type = 'info') {
@@ -1302,6 +1418,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
      */
     function syncActiveVerseUI(index, shouldScroll = true) {
       state.currentVerseIndex = index;
+      if (isBookMode()) { syncActiveBookItem(index, shouldScroll); return; }
       if (state.viewMode === 'mushaf') {
         const vs = state.versesCache[`${state.currentSurah}_${state.tafsirSource}`];
         if (vs && vs[index] && vs[index].page > 0 && vs[index].page !== state.mushafPage) { state.mushafPage = vs[index].page; renderSurahVerses(vs); }
@@ -1566,7 +1683,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       event.preventDefault(); const msg = document.getElementById('adminMessage'); msg.textContent = '';
       try {
         const raw = document.getElementById('adminBookItems').value.trim(); let items;
-        try { const parsed = JSON.parse(raw); items = Array.isArray(parsed) ? parsed : null; } catch (_) { items = raw.split('\n').map(line => line.trim()).filter(Boolean); }
+        try { const parsed = JSON.parse(raw); items = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === 'object' ? (Object.values(parsed).find(Array.isArray) || null) : null); } catch (_) { items = raw.split('\n').map(line => line.trim()).filter(Boolean); }
         if (!items?.length) throw new Error('Ajoutez au moins un passage.');
         const data = await apiRequest('/admin/books', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: document.getElementById('adminBookTitle').value, category: document.getElementById('adminBookCategory').value, items, published: document.getElementById('adminBookPublished').checked }) });
         const file = document.getElementById('adminBookPdf').files[0];
@@ -1656,6 +1773,18 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     function updateSurahBanner() {
+      const book = currentBook();
+      const bt = document.getElementById('bookToolbarTitle');
+      if (bt) bt.textContent = book ? book.title : '';
+      if (book) {
+        const n = (book.items || []).length;
+        document.getElementById('surahNumberBadge').textContent = book.category || 'Livre';
+        document.getElementById('surahRevelationBadge').textContent = 'Livre';
+        document.getElementById('surahAyahCountBadge').textContent = `${n} passage${n > 1 ? 's' : ''}`;
+        document.getElementById('surahTitleDisplay').textContent = book.title;
+        document.getElementById('surahArabicNameDisplay').textContent = '';
+        return;
+      }
       const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
       const [num, enName, arName, frName, count, revType, juz] = meta;
       document.getElementById('surahNumberBadge').textContent = `Sourate ${num} • Juz ${juz}`;
@@ -1708,6 +1837,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     async function loadAndRenderSurah(surahNum) {
+      if (isBookMode()) { renderBookItems(); return; }
       const cacheKey = `${surahNum}_${state.tafsirSource}`;
       const container = document.getElementById('surahContentContainer');
 
@@ -1804,10 +1934,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
         const { showArabic, showPhonetics, showFrench, showTafsir } = state;
         localStorage.setItem('noorhifz_display_v2', JSON.stringify({ showArabic, showPhonetics, showFrench, showTafsir }));
       } catch (_) {}
-      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
-      if (state.versesCache[cacheKey]) {
-        renderSurahVerses(state.versesCache[cacheKey]);
-      }
+      rerenderReader();
     }
 
     async function changeTafsirSource(slug) {
@@ -1821,10 +1948,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     function setHifzMaskMode(mode) {
       state.hifzMaskMode = mode;
       saveState();
-      const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
-      if (state.versesCache[cacheKey]) {
-        renderSurahVerses(state.versesCache[cacheKey]);
-      }
+      rerenderReader();
     }
 
     function revealAllMasked() {
@@ -1870,6 +1994,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
     const toArDigits = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
     function renderSurahVerses(verses) {
+      if (isBookMode()) { renderBookItems(); return; }
       const container = document.getElementById('surahContentContainer');
       if (!verses || verses.length === 0) {
         container.innerHTML = `<p class="text-center py-10 text-sm text-slate-500">Aucun verset disponible.</p>`;
@@ -2098,6 +2223,12 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     function prepareAudioForVerse(index, autoPlay = false, shouldScroll = true) {
+      if (isBookMode()) {
+        const i = Math.max(0, Math.min(index, bookVerses().length - 1));
+        if (i !== state.currentVerseIndex) { state.voiceSpokenText = ''; state.voiceValidationDone = false; }
+        syncActiveVerseUI(i, shouldScroll);
+        return;
+      }
       const meta = SURAHS_META[state.currentSurah - 1] || SURAHS_META[0];
       const maxAyah = meta[4];
       let safeIdx = Math.max(0, Math.min(index, maxAyah - 1));
@@ -2145,6 +2276,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     function togglePlayCurrentVerse() {
+      if (isBookMode()) { showToast('Pas d’audio pour les livres : utilisez « Réciter ».', 'info'); return; }
       const audioEl = document.getElementById('quranAudio');
       if (!audioEl.getAttribute('src')) prepareAudioForVerse(state.currentVerseIndex, false, true);
       if (audioEl.paused) {
@@ -2160,6 +2292,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     function playPrevVerse() {
+      if (isBookMode()) { stepBookItem(-1); return; }
       if (isFullSurahReciter() && !getTimings()) {
         if (state.currentSurah > 1) selectSurah(state.currentSurah - 1, true);
         else showToast('Vous êtes déjà sur la première sourate.', 'info');
@@ -2173,6 +2306,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     function playNextVerse() {
+      if (isBookMode()) { stepBookItem(1); return; }
       if (isFullSurahReciter() && !getTimings()) {
         if (state.currentSurah < 114) selectSurah(state.currentSurah + 1, true);
         else showToast('Vous êtes à la fin du Coran.', 'info');
@@ -2259,6 +2393,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     // 9. LIVE VOICE TRACKING, GEMINI AI CORRECTION & SIMULATION
     // -----------------------------------------------------------------------
     function getCurrentVerseObject() {
+      if (isBookMode()) return bookVerses()[state.currentVerseIndex] || { numberInSurah: state.currentVerseIndex + 1, ar: '', fr: '' };
       const cacheKey = `${state.currentSurah}_${state.tafsirSource}`;
       const list = state.versesCache[cacheKey];
       if (list && list[state.currentVerseIndex]) return list[state.currentVerseIndex];
@@ -2324,7 +2459,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
         const sk = skeletonOf(tok);
         if (sk) list.push({ sk, displayIdx });
       });
-      if (ayah === 1 && surah !== 1 && surah !== 9 && startsWithBasmala(list.map(w => w.sk))) list.splice(0, 4);
+      if (surah > 0 && ayah === 1 && surah !== 1 && surah !== 9 && startsWithBasmala(list.map(w => w.sk))) list.splice(0, 4);
       return list;
     }
 
@@ -2370,12 +2505,13 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     function finderReset() {
-      Object.assign(FINDER, { ready: false, partial: false, skel: [], verseOf: [], wordOf: [], verses: [], postings: new Map() });
+      Object.assign(FINDER, { ready: false, partial: false, corpus: null, skel: [], verseOf: [], wordOf: [], verses: [], postings: new Map() });
     }
 
     // Construit l'index à partir de [{ s, a, text }] (texte coranique avec voyelles).
-    function finderBuild(verseList) {
+    function finderBuild(verseList, corpus = 'quran') {
       finderReset();
+      FINDER.corpus = corpus;
       for (const v of verseList) {
         const words = matchableWords(v.text, v.s, v.a);
         const gid = FINDER.verses.length;
@@ -2486,6 +2622,15 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     async function ensureFinderIndex(onStatus) {
+      const book = currentBook();
+      const wantedCorpus = book ? bookCorpusKey(book) : 'quran';
+      if (FINDER.corpus && FINDER.corpus !== wantedCorpus) finderReset();
+      if (book) {
+        if (FINDER.ready && FINDER.corpus === wantedCorpus) return;
+        finderBuild(bookVerses().map((v, i) => ({ s: 0, a: i + 1, text: v.ar })), wantedCorpus);
+        if (!FINDER.ready) throw new Error('ce livre ne contient aucun texte arabe à réciter');
+        return;
+      }
       if (FINDER.ready && !FINDER.partial) return;
       if (FINDER.loading) return FINDER.loading;
       FINDER.loading = (async () => {
@@ -2598,7 +2743,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     // Choisit parmi les candidats globaux, avec l'aide du contexte (sourate affichée).
     function finderPickGlobal(cands, tailLen) {
       if (!cands.length) return null;
-      const bonus = (r) => (FINDER.verses[FINDER.verseOf[r.start]].s === state.currentSurah ? 0.06 : 0);
+      const bonus = (r) => (FINDER.verses[FINDER.verseOf[r.start]].s === finderCtxSurah() ? 0.06 : 0);
       const ranked = cands.map(r => ({ r, adj: r.score + bonus(r) })).sort((a, b) => b.adj - a.adj);
       const best = ranked[0];
       // deux mots seulement : on exige une correspondance quasi exacte et un passage unique
@@ -2733,7 +2878,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
 
       // basmala entre deux sourates : on l'ignore
       const vi = FINDER.verses[FINDER.verseOf[c]];
-      if (vi && vi.a === 1 && vi.s !== 1 && vi.s !== 9 && FINDER.wordOf[c] === 0 && startsWithBasmala(toks.map(x => x.m))) {
+      if (vi && vi.s > 0 && vi.a === 1 && vi.s !== 1 && vi.s !== 9 && FINDER.wordOf[c] === 0 && startsWithBasmala(toks.map(x => x.m))) {
         S.tokOff += 4; S.sessionCommitted += 4;
         toks = flat.slice(S.tokOff);
         if (!toks.length) return out;
@@ -2832,9 +2977,9 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
         if (local.length && local[0].score >= 0.55 && local[0].end >= S.pos - 6) match = local[0];
       } else {
         // première recherche : d'abord dans la sourate affichée (on récite presque toujours ce qu'on a sous les yeux)
-        const rng = finderSurahRange(state.currentSurah);
+        const rng = finderSurahRange(finderCtxSurah());
         if (rng && tail.length >= 2) {
-          const cur = finderVerseStart(state.currentSurah, state.currentVerseIndex + 1);
+          const cur = finderVerseStart(finderCtxSurah(), state.currentVerseIndex + 1);
           const found = finderSearch(tail, rng.lo, rng.hi)
             .map(r => ({ r, adj: r.score - Math.min(0.08, Math.abs(r.start - cur) / 3000) }))
             .sort((a, b) => b.adj - a.adj);
@@ -2876,7 +3021,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       }
 
       let list = flat;
-      if (S.pos === null && startsWithBasmala(list.map(x => x.m))) list = list.slice(4);   // on ignore la basmala d'ouverture
+      if (S.pos === null && !isBookMode() && startsWithBasmala(list.map(x => x.m))) list = list.slice(4);   // on ignore la basmala d'ouverture
       if (list.length < 2) return;
       const t = list.map(x => x.m);
       const key = t.slice(-8).join(' ');
@@ -2916,7 +3061,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       S.navBusy = true;
       try {
         const audioEl = document.getElementById('quranAudio');
-        if (v.s !== state.currentSurah) {
+        if (v.s > 0 && v.s !== state.currentSurah) {
           await selectSurah(v.s, false);
           clearAudioForFollow(audioEl);
         }
@@ -2934,6 +3079,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
     }
 
     function finderDisplayMap(surah, ayah) {
+      if (surah === 0) { const bv = bookVerses()[ayah - 1]; return bv ? matchableWords(bv.ar, 0, ayah).map(w => w.displayIdx) : null; }
       const list = state.versesCache[Object.keys(state.versesCache).find(k => k.startsWith(`${surah}_`))] || LOCAL_FALLBACK_SURAHS[surah];
       const verse = list && list[ayah - 1];
       return verse ? matchableWords(verse.ar, surah, ayah).map(w => w.displayIdx) : null;
@@ -2941,7 +3087,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
 
     function finderPaintWords(surah) {
       const S = FINDER.session;
-      if (!S || surah !== state.currentSurah) return;
+      if (!S || surah !== finderCtxSurah()) return;
       const CLS_OK = ['text-emerald-600', 'dark:text-emerald-300'];
       const CLS_ERR = ['text-rose-600', 'dark:text-rose-300'];
       const NEXT = ['underline', 'decoration-2', 'underline-offset-8', 'decoration-amber-500'];
@@ -2974,7 +3120,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
       if (!box || !S) return;
       const meta = SURAHS_META[v.s - 1] || SURAHS_META[0];
       box.innerHTML = `
-        <div class="font-bold text-emerald-700 dark:text-emerald-300">● ${escapeHtml(meta[1])} (${v.s}) — verset ${v.a}</div>
+        <div class="font-bold text-emerald-700 dark:text-emerald-300">● ${v.s === 0 ? `${escapeHtml((currentBook() || {}).title || 'Livre')} — passage ${v.a}` : `${escapeHtml(meta[1])} (${v.s}) — verset ${v.a}`}</div>
         <p class="text-[11px] text-slate-500 dark:text-slate-400">${S.matchedWords} mot${S.matchedWords > 1 ? 's' : ''} reconnu${S.matchedWords > 1 ? 's' : ''} : vert = juste, rouge = erreur (un son retentit), souligné = prochain mot.${S.errors ? ` <strong>${S.errors} erreur${S.errors > 1 ? 's' : ''}</strong> sur cette session.` : ''} Indicatif, ce n’est pas une validation du Tajwid.${FINDER.partial ? ' <strong>Mode limité :</strong> seules les sourates déjà ouvertes sont reconnues.' : ''}</p>`;
     }
 
@@ -3259,7 +3405,7 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
         if (FINDER.session) { FINDER.session.tokOff = 0; FINDER.session.sessionCommitted = 0; }   // nouvelle écoute : le navigateur repart d'une liste de mots vide
         setFollowButton('active');
         if (!FINDER.session.status.size) {
-          box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Je vous écoute — récitez n’importe quel passage du Coran, je trouve l’endroit tout seul.</p>${FINDER.partial ? '<p class="text-xs text-amber-600 mt-1">Mode limité : seules les sourates déjà ouvertes sont reconnues.</p>' : ''}`;
+          box.innerHTML = `<p class="text-emerald-700 dark:text-emerald-300 font-bold">● Je vous écoute — récitez n’importe quel passage ${isBookMode() ? 'de ce livre' : 'du Coran'}, je trouve l’endroit tout seul.</p>${FINDER.partial ? '<p class="text-xs text-amber-600 mt-1">Mode limité : seules les sourates déjà ouvertes sont reconnues.</p>' : ''}`;
         }
       };
       rec.onresult = (event) => {
@@ -3793,8 +3939,9 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
       let parsedItems = [];
       try {
         const maybeJson = JSON.parse(rawItems);
-        if (Array.isArray(maybeJson)) {
-          parsedItems = maybeJson.map(x => typeof x === 'string' ? x : (x.text || x.arabic || JSON.stringify(x)));
+        const arr = Array.isArray(maybeJson) ? maybeJson : (maybeJson && typeof maybeJson === 'object' ? Object.values(maybeJson).find(Array.isArray) : null);
+        if (Array.isArray(arr)) {
+          parsedItems = arr.map(x => typeof x === 'string' ? x : (x.text || x.arabic || JSON.stringify(x)));
         }
       } catch (_) {
         parsedItems = rawItems.split('\n').map(line => line.trim()).filter(Boolean);
@@ -3820,6 +3967,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
 
     function deleteKitab(id) {
       state.kutub = state.kutub.filter(k => k.id !== id);
+      if (state.studySource === id) setStudySource('quran');
       saveState();
       renderDashboard();
       showToast('Kitab supprimé.', 'info');
@@ -3831,6 +3979,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     }
 
     function renderDashboard() {
+      populateStudySourceSelect();
       document.getElementById('kpiMemorizedSurahs').textContent = `${state.memorizedSurahs.length} / 114`;
       document.getElementById('kpiReviewedVerses').textContent = String(state.reviewedVerses.length);
       document.getElementById('kpiBestQuiz').textContent = `${state.bestQuizScore}%`;
@@ -4089,6 +4238,8 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
       await refreshAuthState();
       updateGeminiStatusDot();
       populateSurahSelect();
+      populateStudySourceSelect();
+      document.body.classList.toggle('book-mode', isBookMode());
       document.getElementById('reciterSelect').value = state.reciter;
       document.getElementById('tafsirSourceSelect').value = state.tafsirSource;
       document.getElementById('hifzMaskSelect').value = state.hifzMaskMode;
@@ -4240,7 +4391,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
   next.onclick = () => { mushaf.nextPage(); top(); };
   prev.onclick = () => { mushaf.previousPage(); top(); };
   // Page imprimée en lecture ; texte classique pour la récitation, le masquage et les traductions.
-  const wanted = () => !failed && state.viewMode === 'mushaf' && state.showArabic
+  const wanted = () => !failed && !isBookMode() && state.viewMode === 'mushaf' && state.showArabic
     && !state.showFrench && !state.showPhonetics && !state.showTafsir;
   // Un seul changement de page à la fois : le dernier verset trouvé gagne toujours.
   let running = false, again = false;
@@ -4383,6 +4534,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     $('tab-quran').after(sec);
   });
   window.nhGo = async (s, a, mask) => {
+    if (isBookMode()) setStudySource('quran', { persist: false });
     if (mask) { setHifzMaskMode(mask); const sel = $('hifzMaskSelect'); if (sel) sel.value = mask; }
     await selectSurah(s);
     if (a) syncActiveVerseUI(a - 1, true);
@@ -4392,9 +4544,11 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     const s = state.currentSurah, m = meta(s), done = count(state.memorizedVerses, s), total = Number(m[4]) || 1;
     const modes = [['none', 'Texte visible'], ['first-word', '1er mot seulement'], ['words-even', '1 mot sur 2'], ['verses', 'Tout masqué']];
     $('tab-memo').innerHTML = `<div class="nh-card"><h2>Mémoriser</h2><p class="nh-muted">Choisissez la sourate et le niveau de masquage, puis récitez : les mots corrects passent au vert.</p>
-      <label class="nh-muted" for="nhMemoSurah">Sourate</label>
-      <select id="nhMemoSurah" onchange="selectSurah(Number(this.value)).then(nhRenderMemo)" style="width:100%;min-height:48px;border-radius:12px;padding:0 .75rem;margin:.25rem 0 .5rem;color:#1c2b24">${SURAHS_META.map((x) => `<option value="${x[0]}" ${x[0] === s ? 'selected' : ''}>${x[0]}. ${x[1]} — ${x[2]}</option>`).join('')}</select>
-      <div class="nh-bar"><i style="width:${Math.round(done / total * 100)}%"></i></div><p class="nh-muted">${done} / ${total} versets connus</p>
+      <label class="nh-muted" for="nhMemoSource">Je révise</label>
+      <select id="nhMemoSource" onchange="setStudySource(this.value);nhRenderMemo()" style="width:100%;min-height:48px;border-radius:12px;padding:0 .75rem;margin:.25rem 0 .5rem;color:#1c2b24">${studySourceOptionsHtml()}</select>
+      ${isBookMode() ? `<p class="nh-muted">${bookVerses().length} passages à réciter. Chaque passage est un « verset » du livre.</p>` : `<label class="nh-muted" for="nhMemoSurah">Sourate</label>
+      <select id="nhMemoSurah" onchange="selectSurah(Number(this.value)).then(nhRenderMemo)" style="width:100%;min-height:48px;border-radius:12px;padding:0 .75rem;margin:.25rem 0 .5rem;color:#1c2b24">${SURAHS_META.map((x) => `<option value="${x[0]}" ${x[0] === s ? 'selected' : ''}>${x[0]}. ${x[1]} — ${x[2]}</option>`).join('')}</select>`}
+      ${isBookMode() ? '' : `<div class="nh-bar"><i style="width:${Math.round(done / total * 100)}%"></i></div><p class="nh-muted">${done} / ${total} versets connus</p>`}
       <p class="nh-muted" style="margin-top:.75rem">Niveau de masquage</p><div class="nh-row">${modes.map(([v, l]) => `<button type="button" class="nh-btn ${state.hifzMaskMode === v ? '' : 'alt'}" onclick="setHifzMaskMode('${v}');nhRenderMemo()">${l}</button>`).join('')}</div>
       <label class="nh-muted" style="display:flex;gap:.5rem;align-items:center;min-height:44px;margin-top:.75rem"><input type="checkbox" ${localStorage.getItem('nh_strict') !== '0' ? 'checked' : ''} onchange="localStorage.setItem('nh_strict', this.checked ? '1' : '0')"> Ne passer au verset suivant que lorsqu’il est juste</label><div class="nh-row"><button type="button" class="nh-btn" onclick="nhGo(${s}).then(()=>toggleLiveVoiceTracking())">Réciter avec le micro</button><button type="button" class="nh-btn alt" onclick="nhGo(${s})">Ouvrir la sourate</button></div></div>`;
   };
@@ -4464,7 +4618,7 @@ Si tu n'es pas sûr d'un point, dis-le plutôt que d'inventer une erreur. Si l'a
     S.block = { wi: bad, vs, ve, gid, flatLen: flat.length, at: Date.now() };
     S.pos = bad;
     const v = FINDER.verses[gid];
-    finderShowStatus(`Verset ${v.a} à reprendre : récitez-le à nouveau depuis le début.` + (S.tries[gid] >= 3 ? ' <button type="button" onclick="nhSkipVerse()" style="text-decoration:underline;font-weight:700">Passer ce verset</button>' : ''));
+    finderShowStatus(`${v.s === 0 ? 'Passage' : 'Verset'} ${v.a} à reprendre : récitez-le à nouveau depuis le début.` + (S.tries[gid] >= 3 ? ' <button type="button" onclick="nhSkipVerse()" style="text-decoration:underline;font-weight:700">Passer ce verset</button>' : ''));
     return { ...r, changed: true, show: bad };
   };
   window.nhSkipVerse = () => {
