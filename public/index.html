@@ -1238,16 +1238,17 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
         const ctx = errorAudioCtx;
         if (!ctx) return;
         const t0 = ctx.currentTime;
+        // Petit « toc » sourd (bois), court et discret.
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(240, t0);
-        osc.frequency.exponentialRampToValueAtTime(150, t0 + 0.22);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, t0);
+        osc.frequency.exponentialRampToValueAtTime(95, t0 + 0.1);
         gain.gain.setValueAtTime(0.0001, t0);
-        gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+        gain.gain.exponentialRampToValueAtTime(0.3, t0 + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(t0); osc.stop(t0 + 0.28);
+        osc.start(t0); osc.stop(t0 + 0.18);
       } catch (_) { /* son facultatif */ }
     }
     function toggleErrorSound() {
@@ -1686,9 +1687,10 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
 
       for (const slug of slugCandidates) {
         // Branche « main » du projet Tafsir API d'abord, puis l'ancienne référence « @1 » en secours.
-        for (const ref of ['main', '1']) {
+        const urls = [`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/${slug}/${surahNum}.json`, `https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@1/tafsir/${slug}/${surahNum}.json`, `https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/${slug}/${surahNum}.json`];
+        for (const url of urls) {
           try {
-            const res = await fetch(`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@${ref}/tafsir/${slug}/${surahNum}.json`);
+            const res = await fetch(url);
             if (res.ok) {
               const json = await res.json();
               const map = {};
@@ -1738,11 +1740,12 @@ body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,
             ar: ayah.text,
             phon: (trEdition[idx] && trEdition[idx].text) || generatePhoneticFallback(ayah.text),
             fr: (frEdition[idx] && frEdition[idx].text) || '',
-            tafsir: tafsirMap[vNum] || 'Tafsir disponible via connexion réseau ou sélectionnez une autre sourate.'
+            tafsir: tafsirMap[vNum] || 'Tafsir momentanément indisponible. Vérifiez votre connexion : il sera rechargé à la prochaine ouverture de la sourate.'
           };
         });
 
-        state.versesCache[cacheKey] = merged;
+        // Un tafsir vide n'est pas gardé en mémoire : il sera redemandé au prochain affichage.
+        if (Object.keys(tafsirMap).length) state.versesCache[cacheKey] = merged;
         renderSurahVerses(merged);
       } catch (err) {
         const fallback = LOCAL_FALLBACK_SURAHS[surahNum];
