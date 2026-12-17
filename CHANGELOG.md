@@ -1,3 +1,11 @@
+## v24 — Réviser un livre (Kutub)
+- Réglages → Mémorisation → **Je révise** : Le Coran (par défaut) ou n'importe quel kitab de « Mon espace ». Le choix est conservé d'une visite à l'autre.
+- Le livre choisi remplace le Mushaf : mêmes réglages de masquage (1er mot, 1 mot sur 2, tout masqué), mêmes couleurs vert/rouge.
+- Le bouton **Réciter** suit le texte du livre (passage trouvé automatiquement, mot à mot, son d'erreur, mode strict).
+- Chaque livre ajouté apparaît automatiquement dans le choix ; supprimer le livre en cours ramène au Coran.
+- L'ajout d'un livre accepte aussi un JSON de la forme {"paragraphes": [...]}.
+- `sw.js` → `noorhifz-v24`.
+
 ## v23 — Correctif affichage lecture (mobile)
 - Le panneau « Corriger avec l'IA » passe en fenêtre flottante en bas (il ne se superpose plus à la barre du haut).
 - Barre du haut réellement fixe (le conteneur `overflow-hidden` cassait le `sticky`), boutons compacts, titre de sourate lisible, A− masqué en mode Livre.
