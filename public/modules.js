@@ -6,7 +6,8 @@
   const iso = (d) => d.toISOString().slice(0, 10);
   let goals = []; try { goals = JSON.parse(localStorage.getItem(K)) || []; } catch (_) {}
   if (!Array.isArray(goals)) goals = [];
-  const save = () => { try { localStorage.setItem(K, JSON.stringify(goals)); } catch (_) {} };
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(goals)); } catch (_) {} if (typeof scheduleProgressSync === 'function') scheduleProgressSync(); };
+  window.nhReloadGoals = () => { try { goals = JSON.parse(localStorage.getItem(K)) || []; } catch (_) { goals = []; } renderGoals(); };
   const meta = (n) => SURAHS_META[n - 1] || SURAHS_META[0];
   const opts = () => SURAHS_META.map((m) => `<option value="${m[0]}">${m[0]}. ${esc(m[1])}</option>`).join('');
   const inp = 'w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs';
@@ -99,6 +100,7 @@
   function tick() { if (!ex) return; if (ex.end && Date.now() >= ex.end) return finish(); const c = $('exClock'); if (c && ex.end) { const l = Math.max(0, Math.round((ex.end - Date.now()) / 1000)); c.textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0'); } }
   function finish() {
     clearInterval(timer); if (!ex) return; const sc = ex.tot ? Math.max(0, Math.round(100 * (1 - ex.err / ex.tot))) : 100;
+    window.nhAddScore?.(sc, 'examen');
     try { if (sc > state.bestQuizScore) { state.bestQuizScore = sc; saveState(); } } catch (_) {}
     mount().innerHTML = `<p class="text-2xl font-extrabold">${sc}%</p><p class="text-xs text-slate-500">${ex.q} question(s) · ${ex.err} mot(s) révélé(s) sur ${ex.tot}. Les versets ratés sont ajoutés à vos passages fragiles.</p>`;
     ex = null; try { renderDashboard(); renderGoals(); } catch (_) {}
