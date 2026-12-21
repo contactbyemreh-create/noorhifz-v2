@@ -1,0 +1,14 @@
+{
+  "name": "noorhifz",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.cjs -i tailwind.input.css -o public/css/tailwind.css --minify",
+    "test": "node --test",
+    "db:init:remote": "npx wrangler d1 execute noorhifz-db --remote --file=schema.sql",
+    "db:backup": "npx wrangler d1 export noorhifz-db --remote --output=sauvegarde.sql",
+    "deploy": "npx wrangler deploy"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}
