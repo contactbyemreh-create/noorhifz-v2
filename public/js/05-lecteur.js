@@ -86,31 +86,43 @@
       ).filter(Boolean).join(' ');
     }
 
-    async function fetchTafsirForSurah(surahNum, tafsirSlug) {
-      const slugCandidates = tafsirSlug === 'ar-tafsir-al-tabari'
-        ? ['ar-tafsir-al-tabari', 'ar-tafsir-tabari']
-        : ['ar-tafsir-ibn-kathir'];
-
-      for (const slug of slugCandidates) {
-        // Branche « main » du projet Tafsir API d'abord, puis l'ancienne référence « @1 » en secours.
-        const urls = [`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir/${slug}/${surahNum}.json`, `https://raw.githubusercontent.com/spa5k/tafsir_api/311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir/${slug}/${surahNum}.json`];
-        for (const url of urls) {
-          try {
-            const res = await fetch(url);
-            if (res.ok) {
-              const json = await res.json();
-              const map = {};
-              if (Array.isArray(json.ayahs)) {
-                json.ayahs.forEach(a => {
-                  map[a.ayah || a.verse || a.numberInSurah] = a.text;
-                });
-              }
-              return map;
-            }
-          } catch (_) {}
-        }
+    // Les fichiers de tafsir sont une liste de versets ({ surah, ayah, text }).
+    function tafsirMapFrom(data) {
+      const list = Array.isArray(data) ? data : (data && Array.isArray(data.ayahs) ? data.ayahs : []);
+      const map = {};
+      list.forEach((a) => {
+        const n = a && (a.ayah || a.verse || a.numberInSurah);
+        if (n && typeof a.text === 'string' && a.text.trim()) map[n] = a.text;
+      });
+      return map;
+    }
+    // Choix : une édition du catalogue (identifiant) ou une ressource importée (« res:ID »).
+    async function fetchTafsirForSurah(surahNum, choice) {
+      const base = '311a038bf532fa84566ca1bb2cdbeb210da3d5ed/tafsir';
+      const urls = String(choice).startsWith('res:')
+        ? [`/api/resources/${encodeURIComponent(String(choice).slice(4))}/${surahNum}`]
+        : [`https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@${base}/${choice}/${surahNum}.json`, `https://raw.githubusercontent.com/spa5k/tafsir_api/${base}/${choice}/${surahNum}.json`];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const map = tafsirMapFrom(await res.json());
+          if (Object.keys(map).length) return map;
+        } catch (_) {}
       }
       return {};
+    }
+    function tafsirName() {
+      const select = document.getElementById('tafsirSourceSelect');
+      const option = select && select.options && [...select.options].find((o) => o.value === state.tafsirSource);
+      return (option && option.textContent) || 'Tafsir';
+    }
+    // Un texte en français ou en anglais se lit de gauche à droite, avec la police de l'interface.
+    function tafsirStyle(text) {
+      const first = /[A-Za-zÀ-ɏЀ-ӿ\u0590-\u08FF]/.exec(String(text || ''));
+      return first && /[\u0590-\u08FF]/.test(first[0])
+        ? 'direction:rtl;text-align:right;white-space:pre-line'
+        : 'direction:ltr;text-align:left;white-space:pre-line;font-family:Inter,system-ui,sans-serif;font-size:.95rem;line-height:1.7';
     }
 
     async function loadAndRenderSurah(surahNum) {
@@ -279,7 +291,7 @@
         return;
       }
 
-      const tafsirLabel = state.tafsirSource === 'ar-tafsir-al-tabari' ? 'Tafsir At-Tabari' : 'Tafsir Ibn Kathir';
+      const tafsirLabel = escapeHtml(tafsirName());
 
       container.classList.toggle('mushaf-clean', state.viewMode === 'mushaf');
       // MUSHAF VIEW
@@ -309,7 +321,7 @@
                   <div class="text-xs font-bold text-noor-700 dark:text-noor-400">Verset ${v.numberInSurah}</div>
                   ${state.showPhonetics ? `<p class="text-xs text-slate-500 dark:text-slate-400 italic">${escapeHtml(v.phon)}</p>` : ''}
                   ${state.showFrench ? `<p class="text-xs sm:text-sm text-slate-800 dark:text-slate-200">${escapeHtml(v.fr)}</p>` : ''}
-                  ${state.showTafsir ? `<p class="quran-text text-base text-slate-700 dark:text-slate-300 bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl mt-1"><span class="text-xs font-sans font-bold text-gold-600 block text-left mb-1">${tafsirLabel} :</span>${escapeHtml(v.tafsir)}</p>` : ''}
+                  ${state.showTafsir ? `<p class="quran-text text-base text-slate-700 dark:text-slate-300 bg-white/70 dark:bg-slate-900/60 p-2.5 rounded-xl mt-1" style="${tafsirStyle(v.tafsir)}"><span class="text-xs font-sans font-bold text-gold-600 block text-left mb-1">${tafsirLabel} :</span>${escapeHtml(v.tafsir)}</p>` : ''}
                 </div>
               `).join('')}
             </div>`
@@ -369,7 +381,7 @@
             ${state.showTafsir ? `
               <div class="mt-3 pt-3 border-t border-stone-100 dark:border-slate-800 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 p-3">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400 mb-1">${tafsirLabel}</p>
-                <p class="quran-text text-lg text-slate-800 dark:text-slate-200">${escapeHtml(v.tafsir)}</p>
+                <p class="quran-text text-lg text-slate-800 dark:text-slate-200" style="${tafsirStyle(v.tafsir)}">${escapeHtml(v.tafsir)}</p>
               </div>
             ` : ''}
           </article>
