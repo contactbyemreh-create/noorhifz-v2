@@ -1,0 +1,138 @@
+/* Thème NoorHifz : une seule palette (émeraude, ivoire, or) pour tous les écrans. Chargé en dernier. */
+:root{--bg:#f4f6f1;--surface:#fff;--ink:#12251d;--muted:#4d6258;--line:#d8e0d8;--accent:#14573f;--on-accent:#fff;--gold:#8a6614;--deep:#0d2b22;--deep-ink:#f6eed9;--deep-gold:#e2c275}
+html.dark{--bg:#0a1812;--surface:#11261d;--ink:#eef0e6;--muted:#a9bcb1;--line:#254336;--accent:#72d3a4;--on-accent:#06150f;--gold:#e2c275;--deep:#123428}
+body,html.dark body{background:var(--bg);color:var(--ink)}
+#readToolbar,html.dark #readToolbar{background:var(--bg)}
+main{padding-top:1rem}
+
+/* Cartes : même surface partout */
+.nh-card,html.dark .nh-card,.tab-panel .rounded-3xl.bg-white,html.dark .tab-panel .rounded-3xl.bg-white{background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink);box-shadow:none}
+.nh-card{padding:1.15rem}
+.nh-card h2,.tab-panel h2{font-size:1.2rem;letter-spacing:-.01em}
+.tab-panel .uppercase{text-transform:none;letter-spacing:0;font-size:.85rem}
+.nh-card p,.nh-muted{opacity:1;color:var(--muted);line-height:1.55}
+.nh-btn,.nh-btn.alt{min-height:48px;border-radius:12px;background:var(--accent);color:var(--on-accent);border:1px solid var(--accent)}
+.nh-btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.nh-bar{background:var(--line)}.nh-bar i{background:var(--accent)}
+.nh-field,.tab-panel select,.tab-panel input:not([type=checkbox]):not([type=range]),#accountForm input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;max-width:100%}
+.nh-field{width:100%;padding:0 .75rem;margin:.25rem 0 .75rem}
+.nh-list button{border:1px solid var(--line);color:var(--ink);text-align:left;gap:.75rem}
+
+/* Accueil : reprise de lecture, encadrée comme une page de mushaf */
+#nhHero{background:none;border:0;padding:0;display:grid;gap:.9rem}
+.nh-resume{background:var(--deep);color:var(--deep-ink);border-radius:16px;padding:6px}
+.nh-resume>div{border:3px double #a98b45;border-radius:11px;padding:1.25rem 1rem;text-align:center}
+.nh-resume p{color:#b9d3c6;margin:0}
+.nh-resume .nh-ar{font-family:'Amiri',serif;font-size:2.8rem;line-height:1.9;color:var(--deep-gold);direction:rtl}
+.nh-resume b{display:block;font-size:1.25rem}
+.nh-resume button{margin-top:1rem;width:100%;max-width:20rem;min-height:50px;border-radius:12px;background:var(--deep-gold);color:#231a05;font-weight:800}
+.nh-goal{display:flex;justify-content:space-between;align-items:baseline;gap:1rem}
+.nh-goal strong{font-size:1.6rem;font-variant-numeric:tabular-nums}
+.nh-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:.75rem 0;text-align:center;font-size:.75rem;color:var(--muted)}
+.nh-week i{display:flex;align-items:flex-end;height:56px;background:var(--line);border-radius:6px;overflow:hidden}
+.nh-week i b{display:block;width:100%;background:var(--accent)}
+
+/* Navigation et micro */
+body>nav.fixed,nav[aria-label="Navigation principale"].fixed{border-top:1px solid #254336}
+body:not([data-tab=quran]):not([data-tab=memo]) #liveVoiceBtn[data-state=idle]{display:none}
+body:not([data-tab=quran]) #micHint{display:none}
+
+/* États de chargement et d'erreur */
+.nh-skeleton{display:grid;gap:1rem;padding:1rem 0}
+.nh-skeleton i{height:1.6rem;border-radius:8px;background:var(--line);animation:nhPulse 1.2s ease-in-out infinite alternate}
+.nh-skeleton i:nth-child(even){width:70%;justify-self:end}
+@keyframes nhPulse{to{opacity:.4}}
+.nh-state{text-align:center;padding:3rem 1rem;color:var(--ink)}
+.nh-state p{color:var(--muted);margin:.4rem 0 1rem}
+
+/* Accessibilité */
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Mode sombre : les gris bleutés de Tailwind sont remplacés par la palette émeraude */
+html.dark body[class]{background:var(--bg)}
+html.dark .dark\:bg-slate-950{background-color:var(--bg)}
+html.dark .dark\:bg-slate-900{background-color:var(--surface)}
+html.dark .dark\:bg-slate-800{background-color:#17352a}
+html.dark .dark\:border-slate-700,html.dark .dark\:border-slate-800{border-color:var(--line)}
+html.dark header.sticky{background:var(--surface)}
+
+/* Phase 7 : Hifz (révisions, séance, progression, masquage) */
+.nh-bar2{position:relative;height:8px;border-radius:99px;overflow:hidden;background:var(--line)}
+.nh-bar2 i,.nh-bar2 b{position:absolute;top:0;bottom:0;left:0;display:block;border-radius:99px}
+.nh-bar2 i{background:#4f9d7a}.nh-bar2 b{background:var(--accent)}
+.nh-bar2.nh-stack{display:flex}.nh-bar2.nh-stack b{position:static;border-radius:0;flex:none}
+.nh-legend{list-style:none;margin:.9rem 0;padding:0;display:grid;gap:.45rem}
+.nh-legend li{display:flex;gap:.6rem;align-items:flex-start;line-height:1.4}
+.nh-legend i{flex:none;width:.85rem;height:.85rem;border-radius:4px;margin-top:.2rem}
+.nh-legend small{display:block}
+.nh-chip{display:inline-block;padding:.1rem .55rem;border-radius:99px;font-size:.75rem;font-weight:700;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.nh-chip.nh-g-good{color:var(--accent);border-color:var(--accent)}
+.nh-chip.nh-g-hard{color:var(--gold);border-color:var(--gold)}
+.nh-chip.nh-g-fail{color:#c2410c;border-color:#c2410c}
+.nh-item{display:flex;gap:.5rem;margin-top:.4rem}
+.nh-item>button:first-child{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:48px;padding:0 .75rem;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-align:left}
+.nh-item .nh-ok{flex:none;width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);color:var(--accent);font-size:1.2rem;font-weight:800}
+.nh-hist{display:grid;grid-template-columns:4.5rem 1fr auto;gap:.5rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--line);font-size:.9rem}
+.nh-verse{font-family:'Amiri Quran','Amiri',serif;font-size:1.9rem;line-height:2.4;text-align:center;padding:1rem .5rem;margin:.6rem 0;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.nh-grades{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.5rem 0 1rem}
+.nh-grades .nh-btn{min-height:56px;font-weight:800;background:transparent;color:var(--ink);border:2px solid var(--line)}
+.nh-grades .nh-g-fail{border-color:#c2410c;color:#c2410c}.nh-grades .nh-g-hard{border-color:var(--gold);color:var(--gold)}
+.nh-grades .nh-g-good{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nh-btn:disabled{opacity:.45}
+.nh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.1rem,1fr));gap:.4rem;max-height:15rem;overflow-y:auto;padding:.15rem;margin:.6rem 0}
+.nh-cell{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;font-weight:700;font-size:.85rem;cursor:pointer;background:var(--surface);color:var(--ink)}
+.nh-cell input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.nh-cell.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.nh-cell:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.nh-range{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.nh-range label{display:block}.nh-range input{width:100%;margin-top:.2rem;padding:0 .75rem}
+.nh-prow{display:grid;grid-template-columns:1fr auto;gap:.15rem .75rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--line);font-size:.9rem}
+.nh-prow .nh-bar2{grid-column:1 / -1}
+details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;margin-top:.4rem}
+#nhHintBtn{position:fixed;z-index:40;right:1rem;bottom:calc(7rem + env(safe-area-inset-bottom));min-height:48px;padding:0 1.1rem;border-radius:99px;background:var(--surface);color:var(--ink);border:2px solid var(--gold);font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#nhHintBtn[hidden]{display:none}
+
+/* Phases 8 et 9 : quiz, défis, bibliothèque, hors ligne. */
+.nh-option { width:100%; min-height:48px; padding:.75rem 1rem; border-radius:1rem; border:1px solid rgba(120,113,108,.35); text-align:left; font-weight:600; }
+.nh-option-ar { text-align:right; font-family:'Amiri Quran','Amiri',serif; font-size:1.35rem; line-height:2.2; font-weight:400; }
+.nh-option.is-right { border-color:#059669; background:rgba(5,150,105,.16); }
+.nh-option.is-wrong { border-color:#e11d48; background:rgba(225,29,72,.14); }
+.nh-line { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; padding:.4rem 0; font-size:.85rem; }
+.nh-line button { min-height:40px; text-decoration:underline; font-size:.8rem; }
+.nh-check { display:flex; align-items:center; gap:.5rem; min-height:44px; font-size:.85rem; }
+.nh-summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:700; }
+.nh-dialog { width:min(42rem,94vw); max-height:88vh; overflow:auto; border-radius:1rem; padding:1rem; border:1px solid rgba(120,113,108,.35); background:#fff; color:#1c1917; }
+.dark .nh-dialog { background:#121212; color:#fff; }
+.nh-dialog::backdrop { background:rgba(0,0,0,.6); }
+.nh-book-text p { padding:.6rem 0; border-bottom:1px solid rgba(120,113,108,.2); font-size:1.05rem; line-height:2; overflow-wrap:anywhere; }
+.nh-book-text small { opacity:.6; margin-inline-end:.4rem; }
+
+
+/* v36 : finition visuelle commerciale (hiérarchie, profondeur subtile, sections réglages) */
+.nh-card,
+.tab-panel .rounded-3xl.bg-white {
+  box-shadow: 0 2px 10px rgba(13, 43, 34, 0.04);
+}
+html.dark .nh-card,
+html.dark .tab-panel .rounded-3xl.bg-white {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+#settingsSheet section {
+  padding: .95rem;
+  border-radius: 16px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+#settingsSheet section + section {
+  margin-top: .85rem;
+}
+.nh-btn {
+  transition: filter .15s ease, transform .1s ease;
+}
+.nh-btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+.nh-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}

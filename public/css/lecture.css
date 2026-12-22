@@ -1,0 +1,346 @@
+#nhPage.nh-wait{position:absolute;left:0;right:0;visibility:hidden}
+#nhMushaf .nh-ok,#nhMushaf .nh-ok *{color:#72e3a0!important}
+#nhMushaf .nh-bad,#nhMushaf .nh-bad *{color:#ff8585!important}
+#nhMushaf .nh-next{border-bottom:3px solid #f2c14e}
+#nhMushaf .nh-hide,#nhMushaf .nh-hide *{color:transparent!important;text-shadow:none!important}
+#nhMushaf .nh-hide{border-bottom:2px dotted #6f8f80}
+html{scroll-behavior:auto}
+#nhMushaf{touch-action:pan-y;overscroll-behavior-x:contain}
+#nhScroll{overflow-x:auto;direction:rtl}
+#nhMushaf>*{margin-left:0!important;margin-right:0!important;max-width:100%!important}
+#nhZoom{display:flex;gap:.5rem;padding:.5rem;direction:ltr}
+#nhZoom button{flex:1;min-height:52px;border-radius:12px;background:#14493a;color:#fff!important;font-size:1.2rem;font-weight:800}
+#nhZoom button:disabled{opacity:.4}
+#nhTop{display:none}
+body.nh-focus #nhTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:.4rem;padding:calc(env(safe-area-inset-top) + .4rem) .5rem .4rem;background:#0f2a21;border-bottom:1px solid #24493c;direction:ltr}
+#nhTop button{min-width:44px;font-size:.85rem;padding:0 .2rem;min-height:46px;border-radius:12px;background:#14493a;color:#f6eed9!important;font-weight:800}
+#nhTop .nh-title{flex:1;min-width:0;line-height:1.2}
+#nhTop .nh-title b{display:block;color:#f6eed9;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nhTop .nh-title small{white-space:nowrap;color:#9fc0b0;font-size:.8rem}
+body.nh-focus #readToolbar,body.nh-focus #nhActions,body.nh-focus #nhZoom{display:none!important}
+body.nh-focus #nhMushaf{margin:0 auto}
+body.nh-focus #nhPageNav{padding:.25rem .75rem calc(76px + env(safe-area-inset-bottom))}
+.mushaf-clean .mushaf-page{font-size:calc(clamp(1.75rem,7.4vw,2.5rem) * var(--nh-scale,1))!important;text-align:justify;text-align-last:center;line-height:2.2}
+#nhPage.nh-large #nhScroll,#nhPage.nh-large #nhPageNav,#nhPage.nh-large #nhZoom{display:none!important}
+#nhPage.nh-large{padding:0}
+body.nh-focus main{padding-top:0!important;margin-top:0!important}
+#nhPage{background:#0d2b22;padding:.5rem 0;direction:rtl}
+#nhMushaf,#nhMushaf *{color:#f6eed9!important}
+#nhPageNav{display:flex;justify-content:space-between;padding:.5rem;direction:ltr}
+#nhPageNav button{min-height:44px;padding:0 1.1rem;border:1px solid #a98b45;border-radius:99px;color:#e2c275}
+.nh-card{background:#fbf7ec;border:1px solid #e6dcc0;border-radius:18px;padding:1rem;color:#1c2b24}
+html.dark .nh-card{background:#0f2a21;border-color:#24493c;color:#f1ead4}
+.nh-card h2{font-size:1.15rem;font-weight:800;margin-bottom:.25rem}
+.nh-card p,.nh-muted{font-size:.9rem;opacity:.8}
+.nh-btn{min-height:48px;padding:0 1.1rem;border-radius:14px;font-weight:700;background:#0f5a43;color:#fff}
+.nh-btn.alt{background:transparent;border:1px solid #b8923a;color:inherit}
+.nh-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.75rem}
+.nh-bar{height:8px;border-radius:9px;background:rgba(15,90,67,.18);overflow:hidden;margin:.5rem 0}.nh-bar i{display:block;height:100%;background:#0f5a43}
+.nh-list button{display:flex;justify-content:space-between;width:100%;min-height:48px;align-items:center;padding:0 .75rem;border-radius:12px;margin-top:.4rem;border:1px solid rgba(184,146,58,.5);text-align:left}
+nav[aria-label="Navigation principale"].fixed{display:grid!important;grid-template-columns:repeat(5,1fr)!important}
+.mic-fab{left:auto!important;right:14px!important;transform:none!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
+.tab-panel.nh-pad{padding:.75rem}
+/* Barre du haut vraiment fixe (le conteneur overflow-hidden cassait le sticky) */
+body.nh-focus #tab-quran>.rounded-3xl{overflow:visible!important}
+/* Panneau « Corriger avec l'IA » : fenêtre flottante en bas, plus sous la barre du haut */
+body.nh-focus #voicePanel{position:fixed!important;top:auto!important;left:.6rem;right:.6rem;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:45;max-width:40rem;margin:0 auto}
+body.nh-focus #voicePanel>div{background:rgba(11,35,28,.97)!important;border:1px solid #a98b45!important;color:#f6eed9;box-shadow:0 10px 32px rgba(0,0,0,.6)}
+body.nh-focus #recitationFeedbackBox{max-height:min(32vh,14rem);font-size:.85rem;line-height:1.5}
+body.nh-focus #recitationFeedbackBox [class*="text-slate-"],body.nh-focus #recitationFeedbackBox [class*="text-stone-"]{color:#d9e4dd!important}
+body.nh-focus #recitationFeedbackBox [class*="text-emerald-"]{color:#72e3a0!important}
+body.nh-focus #recitationFeedbackBox [class*="text-rose-"],body.nh-focus #recitationFeedbackBox [class*="text-red-"]{color:#ff9292!important}
+body.nh-focus #recitationFeedbackBox [class*="text-amber-"]{color:#f2c14e!important}
+body.nh-focus #voicePanelClose{color:#e2c275!important}
+body.nh-focus #voicePanelActions{border-color:#24493c!important}
+/* Plus de grand vide sous la page en lecture : marge du bas de main et pied de page retirés */
+body.nh-focus main{padding-bottom:0!important}
+body.nh-focus footer{display:none}
+body.nh-focus #nhPageNav{padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+
+/* Correction mot à mot */
+#recitationFeedbackBox { max-height: 18rem; }
+.recite-line { font-family: 'Amiri Quran', Amiri, serif; font-size: 1.5rem; line-height: 2.4; }
+.recite-word { margin: 0 .15em; border-bottom: 3px solid; }
+.recite-ok { border-color: #16a34a; }
+.recite-error { border-color: #dc2626; color: #dc2626; }
+.recite-unsure { border-color: #ea580c; color: #ea580c; }
+.recite-missing { border-color: #9ca3af; color: #9ca3af; }
+.recite-btn { min-height: 40px; margin: .25rem .4rem 0 0; padding: .3rem .8rem; border: 1px solid; border-radius: 999px; font-weight: 700; }
+.recite-meter { width: 100%; }
+.nh-switches { display: flex; flex-wrap: wrap; gap: 0 1rem; font-size: .75rem; }
+.nh-switches label { display: flex; align-items: center; gap: .3rem; min-height: 40px; }
+.voice-word.nh-tk { color: #ea580c !important; text-decoration: underline wavy; }
+
+#nhMushaf .nh-warn,#nhMushaf .nh-warn *{color:#fb923c!important}
+.recite-btn[aria-pressed="true"] { background: #047857; border-color: #047857; color: #fff; }
+.recite-error-text { color: #dc2626; font-weight: 700; }
+.nh-issue { margin: .25rem 0; }
+
+
+/* ================= v36 : Regroupement UX & Qualité Commerciale ================= */
+
+/* Barre d'actions unifiée en 3 groupes logiques */
+#nhActions.nh-toolbar-grouped {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.nh-btn-group {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 1 1 auto;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #14493a;
+  border: 1px solid rgba(226, 194, 117, 0.35);
+  box-shadow: 0 2px 6px rgba(11, 35, 28, 0.14);
+}
+#nhActions.nh-toolbar-grouped .nh-btn-group button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 .65rem;
+  border-radius: 0;
+  background: transparent;
+  color: #f6eed9;
+  font-weight: 700;
+  font-size: .82rem;
+  white-space: nowrap;
+  transition: background-color .15s ease, color .15s ease;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+}
+#nhActions.nh-toolbar-grouped .nh-btn-group button:last-child {
+  border-right: 0;
+}
+#nhActions.nh-toolbar-grouped .nh-btn-group button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+#nhActions.nh-toolbar-grouped .nh-btn-group button[aria-pressed="true"] {
+  background: #e2c275;
+  color: #16241d;
+}
+#nhActions.nh-toolbar-grouped .nh-btn-group button.nh-grp-sub {
+  flex: 0 0 auto;
+  min-width: 42px;
+  padding: 0 .5rem;
+  font-size: .78rem;
+  background: rgba(0, 0, 0, 0.16);
+}
+#nhActions.nh-toolbar-grouped .nh-btn-group button.nh-grp-sub[aria-pressed="true"] {
+  background: #e2c275;
+  color: #16241d;
+}
+
+/* Pilules de contrôle vocal & sensibilité Tashkeel */
+.nh-pill-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+  margin-bottom: .45rem;
+}
+.nh-pill-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 34px;
+  padding: .2rem .65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(120, 113, 108, 0.35);
+  background: rgba(15, 90, 67, 0.06);
+  font-size: .74rem;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: all .15s ease;
+}
+.nh-pill-toggle input {
+  width: 14px;
+  height: 14px;
+  accent-color: #14573f;
+  margin: 0;
+}
+.nh-pill-toggle[data-checked="true"] {
+  background: rgba(20, 87, 63, 0.14);
+  border-color: #14573f;
+  color: #0d3d2c;
+}
+html.dark .nh-pill-toggle[data-checked="true"],
+body.nh-focus .nh-pill-toggle[data-checked="true"] {
+  background: rgba(114, 211, 164, 0.18);
+  border-color: #72d3a4;
+  color: #f6eed9;
+}
+.nh-pill-select select {
+  min-height: 34px !important;
+  padding: .15rem .55rem !important;
+  border-radius: 999px !important;
+  font-size: .74rem !important;
+  font-weight: 700;
+  border: 1px solid #b8923a !important;
+  background: rgba(226, 194, 117, 0.16) !important;
+  color: inherit !important;
+}
+
+/* Erreurs de tashkeel : distinction claire Certaine (rouge ondulé) vs Probable (orange ondulé) */
+.voice-word.nh-tk-err {
+  color: #dc2626 !important;
+  text-decoration: underline wavy #dc2626;
+  text-underline-offset: 5px;
+}
+.dark .voice-word.nh-tk-err,
+.mushaf-clean .voice-word.nh-tk-err {
+  color: #ff7b7b !important;
+  text-decoration-color: #ff7b7b;
+}
+#nhMushaf .nh-tk-err,
+#nhMushaf .nh-tk-err * {
+  color: #ff7b7b !important;
+  text-decoration: underline wavy #ff7b7b;
+}
+
+/* Panneau de correction : onglets segmentés, synthèse score & actions regroupées */
+.nh-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .5rem;
+}
+.recite-btn {
+  min-height: 38px;
+  margin: 0;
+  padding: .3rem .85rem;
+  border: 1px solid rgba(120, 113, 108, 0.4);
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 700;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.recite-btn:hover {
+  background: rgba(20, 87, 63, 0.1);
+}
+.recite-btn-primary {
+  background: #14573f;
+  border-color: #14573f;
+  color: #fff !important;
+}
+.recite-btn-primary:hover {
+  background: #0f4531;
+}
+.recite-btn-sm {
+  min-height: 30px;
+  padding: .15rem .65rem;
+  font-size: .72rem;
+  margin-top: .2rem;
+}
+
+.nh-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 3px;
+  margin: .65rem 0 .45rem;
+  border-radius: 12px;
+  background: rgba(120, 113, 108, 0.14);
+}
+.nh-seg-btn {
+  min-height: 36px;
+  border-radius: 9px;
+  font-size: .76rem;
+  font-weight: 800;
+  color: inherit;
+  transition: background-color .15s ease, color .15s ease;
+}
+.nh-seg-btn[aria-pressed="true"] {
+  background: #14573f;
+  color: #fff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.nh-tashkil-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin: .35rem 0 .45rem;
+}
+.nh-score-badge, .nh-count-badge, .nh-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .2rem .6rem;
+  border-radius: 999px;
+  font-size: .74rem;
+  font-weight: 800;
+}
+.nh-score-badge.is-good { background: rgba(22, 163, 74, 0.16); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.4); }
+.nh-score-badge.is-mid  { background: rgba(234, 88, 12, 0.16); color: #c2410c; border: 1px solid rgba(234, 88, 12, 0.4); }
+.nh-score-badge.is-bad  { background: rgba(220, 38, 38, 0.16); color: #b91c1c; border: 1px solid rgba(220, 38, 38, 0.4); }
+html.dark .nh-score-badge.is-good, body.nh-focus .nh-score-badge.is-good { color: #72e3a0; }
+html.dark .nh-score-badge.is-mid,  body.nh-focus .nh-score-badge.is-mid  { color: #fdba74; }
+html.dark .nh-score-badge.is-bad,  body.nh-focus .nh-score-badge.is-bad  { color: #ff9292; }
+.nh-count-badge { background: rgba(120, 113, 108, 0.12); }
+.nh-mode-badge  { background: rgba(226, 194, 117, 0.22); color: #8a6614; border: 1px solid rgba(184, 146, 58, 0.45); }
+html.dark .nh-mode-badge, body.nh-focus .nh-mode-badge { color: #e2c275; }
+
+.nh-sens-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: rgba(120, 113, 108, 0.12);
+  margin-bottom: .45rem;
+}
+.nh-sens-btn {
+  min-height: 28px;
+  padding: 0 .65rem;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 700;
+}
+.nh-sens-btn[aria-pressed="true"] {
+  background: #b8923a;
+  color: #16140c !important;
+}
+
+.nh-issue {
+  padding: .45rem .65rem;
+  border-radius: 10px;
+  margin: .35rem 0;
+  border-left: 3px solid #ea580c;
+  background: rgba(234, 88, 12, 0.08);
+}
+.nh-issue-certain {
+  border-left-color: #dc2626;
+  background: rgba(220, 38, 38, 0.09);
+}
+.nh-tashkil-ok {
+  color: #15803d;
+  font-weight: 700;
+  margin: .3rem 0;
+}
+html.dark .nh-tashkil-ok, body.nh-focus .nh-tashkil-ok { color: #72e3a0; }
+.nh-rule-ok { color: #15803d; font-weight: 600; }
+html.dark .nh-rule-ok, body.nh-focus .nh-rule-ok { color: #72e3a0; }
+.nh-detail-hint { font-weight: 600; margin-top: .25rem; }
+.nh-legend-mini { font-size: .7rem; opacity: .78; margin-top: .3rem; }
+
+/* Mini-lecteur : badge vitesse */
+.nh-mini-speed {
+  min-width: 2.3rem;
+  height: 1.85rem;
+  padding: 0 .45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 87, 63, 0.35);
+  background: rgba(20, 87, 63, 0.1);
+  color: #14573f;
+  font-size: .72rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+html.dark .nh-mini-speed {
+  border-color: rgba(114, 211, 164, 0.45);
+  background: rgba(114, 211, 164, 0.15);
+  color: #72d3a4;
+}
