@@ -1,3 +1,16 @@
+## v36 — Finition commerciale, Tashkeel strict & 20 récitateurs
+- **Détection du Tashkeel renforcée (mode « Hafiz strict » par défaut)** :
+  - Utilise la confiance maximale du phonème (`spans[i].p`) au lieu de la seule 1re trame CTC (qui masquait de vraies erreurs).
+  - Filtre les lettres orthographiquement muettes (Lam Shamsiyya, Hamzat al-Wasl non initiale, Idgham complet, Alif muet) avant l'alignement pour ne plus casser l'ancrage sur les lettres solaires (`ٱلرَّحْمَٰنِ`, `ٱلدِّينِ`, etc.).
+  - Détecte les voyelles de fin de mot (*i‘rab*) omises en liaison sans pause (< 220 ms), les confusions voyelle ↔ soukoun, la shadda oubliée ou ajoutée en trop, et le tanwin sans nounation.
+  - Connecte le modèle phonétique `Hisnlabs/tajweed-v2` **en direct** lors du suivi vocal (mode Précis) avec peinture directe sur le Mushaf (`.nh-tk-err` rouge ondulé pour erreur certaine, `.nh-tk` orange pour probable).
+  - Panneau de correction enrichi : score de fidélité Tashkeel (%), bascule instantanée Strict / Standard / Souple sans relancer le modèle, réécoute de la syllabe exacte et comparaison rapide avec le récitateur.
+  - Mise à jour de `09-correction-gemini.js` vers `gemini-2.5-flash` / `gemini-2.5-pro` / `gemini-2.0-flash` avec prompt d'audit tashkeel lettre par lettre.
+- **20 récitateurs (13 ajoutés)** classés par catégories (`<optgroup>`) : Murattal classiques, Apprentissage Hifz (*Al-Hussary Mu‘allim*), Imams du Haramain (*As-Sudais, Ash-Shuraym, Al-Muaiqly, Al-Dossary*), Voix contemporaines (*Al-Ghamidi, Ash-Shatri, Al-Qatami, Al-Ajamy, Jibreel, Ar-Rifai*), Mujawwad (*Abdul Basit, Al-Minshawi*) et Sourate complète (*Al-Luhaidan*).
+- **Contrôles audio Hifz** : vitesse de lecture (`0.75×`, `1×`, `1.25×`, `1.5×`) et compteur de répétitions par verset (`×1`, `×3`, `×5`, `×10`, `∞`).
+- **Regroupement UX & qualité commerciale** : barre d'actions de lecture unifiée en 3 pôles logiques (Écoute · Hifz/Tashkeel · Affichage), pilules vocales regroupées, onglets segmentés Mots / Tashkeel / Tajwid, raccourcis clavier desktop (`Espace`, `←/→`, `M`, `F`, `I`, `R`), sections Réglages structurées, et suppression des 8 fichiers résiduels de 1 octet.
+- Service worker mis à jour en `noorhifz-v36` (caches texte, audio et modèles préservés).
+
 ## v35 — Phases 8, 9 et 10
 - Bibliothèque : auteur, source (obligatoire pour publier), accès public ou réservé aux comptes, empreinte SHA-256 du texte, recherche, catégories, consultation avec références. Import JSON refusé en entier s'il est invalide.
 - Quiz : verset suivant, compléter, sourate, numéro du verset, « Mes erreurs » ; bonne réponse montrée ; historique des scores. La basmala n'est plus incluse dans les questions.
