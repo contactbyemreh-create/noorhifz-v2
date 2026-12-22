@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>NoorHifz — Studio Coran, Tafsir, Hifz &amp; Défi Mémorisation</title>
+  <meta name="description" content="NoorHifz : lecture du Coran (114 sourates), audio de plusieurs récitateurs, tafsir, mémorisation (Hifz), quiz et correction de récitation par IA." />
+  <meta name="theme-color" content="#1e5542" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NoorHifz — Studio Coran, Tafsir &amp; Hifz" />
+  <meta property="og:description" content="Lire, écouter, mémoriser et réviser le Coran. Correction de récitation par IA avec votre propre clé." />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NoorHifz" />
+
+
+  <!-- Polices hébergées avec le site -->
+
+
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="https://cdn.mushafjs.com/v1.0.2/mushaf.min.css">
+<link rel="stylesheet" href="/css/lecture.css">
+<link rel="stylesheet" href="/css/tailwind.css">
+<link rel="stylesheet" href="/css/theme.css">
+</head>
+<body class="min-h-screen bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-noor-200 selection:text-noor-950">
+
+  <!-- Toast / Non-blocking Notification Banner -->
+  <div id="toastContainer" class="fixed top-[4.25rem] left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3"></div>
+
+  <!-- En-tête épuré : logo, onglets (ordinateur), réglages et compte -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/90 dark:bg-slate-900/90 border-b border-stone-200/80 dark:border-slate-800 pt-[env(safe-area-inset-top)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+      <button type="button" onclick="switchTab('quran')" class="flex items-center gap-2.5 text-left group" aria-label="NoorHifz — accueil">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAcSklEQVR42sVda5Ac1XX+zr09s+/VY3clYxssW0i7emELXC4HjBdVqDJiJSHFkYJdFpWyAZMCjI2dSrAhy6YgOLHBwYAlSMVOYZdjSxgJhCReZQlTkFTFEg+hBxKSBRgUtLsSEvvQTnffkx99u/t2T/dMz2OdqdqaqdmZO7fPd853zz3n3NOErA8G9e7sl88tGXD8ty48+C+zZcG9mIgvgnIXQfHHSPF0Is4TGEQMAuC9jj0D+v/ma6R8p/g9ECDAAABB3nP0c5WNVzyv4vFAKEjCCWHRm0LSHib1ApH1/J1THzrsy6R/R681cMlzrjfJ8g/KJvx+ARpQAHDeyz9oac3xKlbul8lVF8m81U4CgOsCrgtSCmDzgrJcZBYQouOFgmcIACg1Xs1z0K8FICUgLQGZI0ApuAX3tGXRCyTplyNjE5vuPusXowDQz/1iQMusJgBW8wa5kda4F/z+wZzIf3CdYL5JNsnZcBX4zATgKkXETAARmIhAJbW9rKZ55uZrtdDaXst4tSqCNx9NA2AmMBOBASZLksi3WJAWwRl3DkPg3o9MsdZ/nR6yN/BquYY2utUBwCCgn0ADavGuH3xe5sQ9skFewOMFcMF29UWIqMAzUk4ZoQX0Qlq7qxFeCevJNofQstLnwCCACawARr5RynyzBafg7HJc3Hzn9J/+rp/7xQAGOI2SkgHwFBog8Kd2330LCdwhBAk1PuEIgiBiUTO/Gp9FJqGV0tJKKCz6OZ/CkrS+tEUVzwFgRYBqaLEspVgR063/OP3f7wKDGB5FlAdAC78X/fL9Xe0/la0Na933RxnEShBkpkWuhIDMRTNKL/WxnixaH5mDBqFu1kMMMLsEiJbOBpr4wP65mH7OVwcw4CaBQMXCv516d0KcbGvfaLU2rbRPfmATyCLBVJHWp4BQml6q804qtUZz4RZFFliJIqTMwQOBCey0dDXlJk4XNovp56wGoOJ0JEwwenfeLkED6kRT289ka/NK+8SITSRyIBCzNjImMPvLESLvKRj/0+8rAIoJCt5r73Ph/9j8DofMGrwO3tO/E5lD0nvhs/KWSz0vCufHGcZD8Xjh/43PI3k8gAgkcqOD43ZDW36lM3j0ZwM0oPp39kpT8Snu7Sz877tvsdqb/8l5f8QmQs7zr6F/qrSZRlzDwGuo3MevhePN306fQ20UVqk1Aspu6WjKjZ0c/+4/zXz4LtM7ItPPX/DCvReKRvE827YiV0kQCMEmpzwIUdM2+L0uLmIWyvHnYHpStY2XaX4xhTLXN6FtQkhyrQYhXFddfGfHf7zo7xOET83zX9uQh1DrCSTgKmLSQ7HGiM3X2pxBUJp6lP6/Mv/PVMLcTdNOoqEE0054TxlziI5HptdeYg4l5sUopsIkCovTHhClPRApF0REgh1e38/9eX/5E707+yVoQNEH/3u1bG1e5IxPOICQnrJrhuLAOw5AAEP/WDg5hbTJUfRikQaC/10kghCCHn32x1HmMxAIo0jQJdeeNN5H0RoVChmBMhYrUXB98syI4zROaVikht682l8PCAy6YNeDTeMT4weEJT/Kts0gTZ/ajGB4MOHr0JtK5tdSXkWVsZg0F7aicWrzdornkH3vAWaVa5SkbOeP+ZkNPQN4aFyAwOMFe5VsbT5bFWwFkAAHbA/fEjhYAmKWkKohKGHaCV5OAlUo9ukl1GaV6HFl8JqQ4LmV8HZCK4t6bskUlnZNMc+ISNjjrmpobzzbGXJWgcDaFVdXsavY/xL8DXYRCJQAAhWDUIVpK41vRNCJFJZwkalUkYUSEyhMK1cAQlnKSZpDyryIoFxm5aqrAIC6/2vdLHIKewRRK1ixL3E/4ghja+4vCWRQUyVuaknzrMq06+c9FbmwRRHWWmjUpCGwtEBgHkFjfpGQSi2RDQ2tymXFTKGIfYo3NNp3RUxLCDykuCVEPAMYmuR7LuHmLK71CiizaCIThaV5Oyo+r6Txys4hyaLKWwII5DqsrKZcKxUKSyyl3IslWUGMgpm0RhKYfUsggBlM5A3F8F6zNhhiMMMLi4L1D3HwPZA3VvgjehFn33zYozPicG0h/3OBcenXnPyd4PeQ8J43d6HfFgAUM4gofAaDmKDIfzaMnIw5G9cU/A/GtRgygY5pRucfxl+Y6WILTAuVq8BMvudfGQgIf4j1xSSBwGQ8o8Tkii7SFDgS3ksDoXi86BxM4frjIRVA73OUPD9QVGFSxmFmCO875DoMxVhogekcOErzDgXuZRQEnw+TQYAZb2X9OeLADIlMjUPoxlZykUVCM7WPEi+WCCAmzc+htnOilrKhCKY1xrS9SGHS5hAdh7X8PFeHyLEZUDjHUoxpQgdKWQ/kL6ohCIgMEoIQag9Hgt6eGZtgRjUSGTQXKVpaTFdMDKHnJyLzTB5HRSzXAKEs5STNIbzm4LfZ20gxENAemeMBpFwGmKZZxMiH8zT43NDidBAQvM4GQtLFhqALEhFPhH3ntBT1aEFz8HZUc4kZRALC8FSYlcYujcJMrS8HQghaqMAM5T9Dr5Wx8ZRiEFHeQjCPqFZ4nzVAQEgRrE06CwgwAOQU0xaCMKFsnFEFSCIACpIIrbIhMAxhaKZvr6THDkzbpzgKPGgwET5wx8FQQf6hUebQCAtMKhsIxlyZAMEML1zgyUZoS2BDaYuv0xwvtEZL63OM2ylANADBD4xGOJZCrTOQ9j4WagrHaM28SCkkTtvjmNU0HUs75mNOUxdGVQEvnjqE508dhGRCTggoqAR64dQ1Q5CAAxdKubi4/Tx8pq0bzbIBR88cw/OnX8E7heNok01QcIupJya0kEoYghFQmIpou+c+E8PzoCL0l+5Q0NzfPsAIWCGMryAl9hONAxkbtoTvltuw5Uhg2B7Fss75uOMTy9BuNUUSdDveP4BbDj8CQCEvJBRUpo2RJILDDiQRbvvYl/C59gWRcUfccdzzzq/x3OndmGa1QrH7/1aDJAIONcIOXCL2E2Z8Yhs247sBrQWbt+INm4TEoD2Gyzvn4545X0S71QSHFVzjb8nUHvzw3L+CAqGgFEQQXU/PyhEEbFZgEAZmrcXn2hcE4ylWcNlFq2zC986+Cr3t5+OkMwJBMhLJjEddKwqRc5YsXyhjEcZ+DAFlDMCVBiEOCAWftUhi2B5DX8d8/OucL0KSgALDIgFp/Dms8Lkpc/Cjc6+EAjChFMgHIeEiCQIFVlAA7px1FT7b1g2XVTCeIAFJ0vNYSOC7Z6/F5zUIkqxIXiEe0g538+nh6dS4Fyd8R+/cBcwAHGoBgWIgJFuFRRJDhVH0dczHvXNXwfI9n4QCDUuDcNGUObjn3CvBAGylQFwMArHWfAbumrUWn22fGwi/uBTE42FJEt/TIJxwPoAkq0weuFR+Oi3BhJKhDRHV4gQQmCJUYiSdYyCEA6eBIElgqDCGvs4FuLd7VaCNVKI+zIpbAgMFjlqCp/kuFAPf/8RXSgo/DoJFEreevRa97efjhD1SDAInxHbKxalSQuQqIQIsUEQlIVUU8XmJFCXM4F0CCBYEhuxx9HXOw4+7V0KSKCt8EwRXW8KP5niWUNCWQBAoKBfMhH/+xFfwZxmEb4Lg0ZFnCb1TFheDUI5yyoTczUAjYFaJeOOJihfV2IIcvk4HQZLAkD2GZR09uK9nJSwtfJGxNhhAsCZE6Ig5WHB/cO6XceGUOZmFn0ZHvVM+lQACZdB6VJzSZLMuaFJACDh/DH2d83DfvFDzKxF+Eh3dc+6VcJnhMvDD2V/Che1z4FQo/GQ6uioEAVZ6/U/NNUje5+jcZx5kmH5+LNcb9fGz7RX871okMGSPYvmMHtw/b0VNwjcfNrvIkcTTJ14DA/jC9IXBe7U89P4fLru48+2f47lTL3n7BLiTVoNkhQG94tiPGRGNhx2KoqCx2I9F0hN+1zzcN285LO1q1ip8BUaOJArKwbbhvSAAS6b2IC+smsf31wSfjgDGzlMvY7oGISk6y7F8B0oG+Yp37pYfYENK7Id1PCOI/QDB67QAXE4IDE6MYvnMHtw/f3ndNN9ftG12cfMbv8EzJ/aCCHChcPe5a5DL4FVlBcGnI4ACS3DhehunWJjCDAYiHmovCmlHk04iE58neEiJbqp2NQcnxjzaMYRPddB8AsFRLr558Dd4cng/plmtmGa14ukT+/HtNzbCZtcLzGU7HZTZO/r8lMU44YxAQhYVglVfg+RhKLhE8VUyCMX7Bn9xtiAwVBjHshndeGD+MuT8OHkdhC+05n/j0G+wfXg/pudaYLOCrRSmWa14anhfAIKoEwi+d3Sr76JqEErvcisrRhNxLycJhDQPyQTBIoHBwjiWz+jGTxYugxRCu1m1004g/NcfxfahA5iea4WtOLgIWylMz4UgOBoErhMIVioItdcgiSRXs5LYT+BqToxh+Yy5eGBhX91px2YXNx7YhO3DB9CRa4GtVJFLZ4Jw86H601GxJVg11SD5z7FgXOUBOIukx/kzu7FuUV/9aUd5wt82fAAdVgsc5tTylwCEE/vw7UOTTUcfaEtI3mBlDVOIeJgYJghsgMDFIEh4m6wVH+rGukWXa82vL+3ccGAztg29jk7N+eVqkAoxECaPjs7HCWcEwgShghokPyQhijwbGJ5NUVghvHBLB9aWz5yLnyxaGoQX6kk7N+x/DNuHXg9oJymvUA6EyaOjr6B3ymIvn+DTUaTEkfz0UTEIxrxFOc8mCoL32iKBwYlxrJg5F+vOW4pcHTdZPu1cv+8xbNPCd5QqLpUvAQI0CNNyrXjSAGFS6Kh9sbYEK+HIFcrWsoqkRZVLgCB94X9oDtZ/8rKqAmulaUfh+v2PY/vQQXRYHu2kZurih0Zi5wZspTDd3ycYINSVjs5Zi0umLA7oKK7tyckYwwIiF1MmqyUh8L49gZVnzcGDn7ysbt6OH+w6oxxcv+9xbB08iI5cMxzv/HNNpfI2e/uEJzUIZ5Stf68+dGRpOrpkymKcdse9NYFjFdclIqIiUnLORtFt7MIJAiOOjQumfgjrP/mFumm+H08RINx28Fk8/t5+dOVbtJ+fPJfKQXDRYbVi6/Be3HF0m2cFXPO0IyDcdvZazG/6OEbVhPd+2fJ5IyNm7ngjlc9GnpgAFBTjb2Z9KggL10P4StdLHhgdwqb39qMz3+otuEZIOysIXAKEAnsL85ahPTg0dhxClyrWAwQ/B7G6s1fPXWRLZZoZsTgI8QXZYWBqrgEL2jvr4mpGQ8DAS6eP4Yzrau0xNbr40AinHBpBQro0XjExrhy8MvrHyG/X+hA6KDe76cNolc1BkihLNi0WjEsOwBUBMkkPTgkMxs8roIbzCuaeZnKuwQSdypzE1BV/WQJwFgmcLEzgtdPDIO0y1uPhL+CL2z+MRpHzxq1zDZIvABdAXuRwXutHI79d68NlbyZvjB/DaWc83JwFBzTSj7R6FMRJUdDohTMDOZJYf+QVOKyCBEs9zFcxo6elAytn9mBwYgwWybrVIPnjWLAwWBjFss5FmNs8I1h76kGhftHAr47/TtcXJRdkRc8QR8pSkABClAJcZrRaOfzPyfdw7UvPwlbeIlyXhUyfULmz+8+xYkYPBgtjnotbYw2Svzj72bllHQtw+8eXervtOgkfIDjs4h+O/hJ7Rt9Co2iAqxNX5Y82AYJju1yO8CwirqmjGFNyDdj07mFc+9IzcFh5Bx5q9qm9v0ZhYd2iZejrmovhwrjn6lZZg8SRQrAxXNYxDz/u/gs0CgtUh9XM3/+47OK2o/+JZ95/BS2yGY5io5uAedQ2FqYwg3FIAsGM/SAKQle+CY8dO4xrdmsQ6rTF9/K9AusW9uHyrrkYCkCorAbJn6tFEsOFMSzt6MF93auQIxnEmuql+d/7w6/w9Mk9mCrb4Pjej9mqoUy5iigdgEMiCLZS6Mw347FjR3Dt7mfqRkd+rCYnJNYt7ENf1xwNgsxcg2QWgg0WxnBZTPiiTsJ32cV3j/waT5/cg+myzQuZZKAcTi3OLROAKwaB0ZlvwuZjR+pKR36sJick1i1arulorDwIHC8EG8flnT24f95K5ISsa1GAyy7+/sgGPHViD6ZZbSiwGx7grqQPUlJxbhIIaRduazrafOzI5NPRRDIIcQ/J5/ylHd24v+eKSaGdvzushZ9r09k5ypYHTihtjwTjmNMq4Kg0CLmmyaejGXMwlGAJ5uJskcRgYQyXd/bggXlXICdk3cLkPu387eGNePLEXkyz2qKp0SStz1CmKMx4SsTTiAFSaq9gM6Mzp+no5Wcnj45meJaQi4Dg+/negtvX2YMH5q+YBNpR+M4bj2D78F5Ms1qLhV9lHySRJZ5Saq/ABghduSZsfucwrtn97OTQ0YI+9M2YG2zW/J1mjrzTNku7uvHAguV1ox1lcP7Nhx7BtuG9mG61hrGeOvRBEolR0JStfNJewYzP2KzXhHcP49rdz04aHV0+I1wTvHKYMfR1deMnhvBFvQrBWOFbhx7FtuF9ofCr8HbSOr6IUlHQxGR9iuvnj+OB0OyBMEl0tH7RMvTN9EAYLozj8q65gfDrTTs3HXoUW4f2ebVIzOXPg2Xsg+T3ILLCxhsJR1AR7f/g1ZEiOMoaPzLK+qiqDW+fsPmdwwADD51/aV3yxiYdPbCgLxjrvgX1z0s77OKmg5uwdWifzlG4ugKcYifwuWT/Cta9Sf3zxBw5wA1YkcrnhF4LUUCKm3Sw308ocp6Y4UAFlgAADy2+1DvvW2MQzC9XaRASK2Z0gwloEFZdytND2nHxjdc3Y9vw/qAiw2xYUty/ohwI4cfiFdK6PD0EAUFltN94w2jCUQIEmNXVGl0bCp0NIQj/dv6lNeeRHVbIkcSO4aP45r6nATBaZR5LOmYFUdpaaecbBx7DE8P70ZVr8fLS5in/WAseQeGO1meS4BxBUdsCQ8l11bQobk1WIu3HaW4qJZ4nBhMcHbbY/G7t3pEv4B3Db+KaV7Z6x/NI4NpXt2DH8NEgVVq9t6Nw44HNeGJof+ZCsEq6PiYtxKLcoprZTU051A32PIkubQm+d0QVekeB8IfexNWvbNXBNgHp9T7Hta9uwc4qQAgLwRRu3P8Ynhg8ENYiZahBKuntZHBTRckKuLRkfYKbipRyRv+1rUI6uvalZ+FW4B1Fhb8NYHiLLntJfYu8dszXvPpERSCYtHPj/sewZegAOrXwi/IKqTVI0TNilVZIiziVpAfgqtgrIJpXcFyPjjZVsFkzhf+1lz3h54WEa1RsxEHIQke+iF1WuGH/43hi8HV0lisESyx/oZKdfct1fRSRG2ZkBKGavYL/XUcpzGgM6cgpQUe+8H879Ca+9tJ2j3aEDJIeJj14IPh0VNoSQm+HccO+Ldhy/HV01qkQLHuFNMKMWNKiygZ9RCsPSpysz1LYC4Ltei7qpncP4xpNR4JIN+tguMyh8Affwtd2PwkGebtc5qK0ZAgCAhDiluDqsf16JpcVrt/7BLYcP4DOXHPFhWCpNUgV9qQW6bEfSqASMkIQKefGMuYVbOXvE47gmt3P4n17QjfrIEjyFtjt7/0BV7/0FAAv3uMyl03W+yAwgOv2bMVTg4eNJiDeuKedCdyw9wlsGQwPfBTnFaqsQaqgUwozgWY+spHT+vmEW1COnRGO9ZU2egaZY0TPE7Nx1wIOGsBKIXDKnsDs1nZccdZs9LRNw4hTwI6ht/HM8aOwhIAl/EZ7xjiJ55nNJrAINP/Szlno7ZiFViuPg6ND2Hr8II6Mn8AUqxGubthUzz5IWRvNAgyauXEjpw0WFxqV6KBrNvdOPfCd0PTJA4Ew7joYd21I4fG5JEJ7LhcmQ2JgJo0TzCv2/xGn4DV70l3AmoWFRsvyPLFUMDOAEDngHpWbADLdyMJivbNLi/0gsWFfNPaTpU0ZxbocmrtmV3nhhCaZC+5eBO2hgMzOkLFuhwkhEPNsM/RTu9UQCogIzAqu4tTmgqV7pqa0dzPadRaHH9IbBAoGFUCixAJLFXlIZfcKqXkFhAul8hZixMarJF1qXkc4JuAqFTQKr2cfpKJNKJdu5K2JqCAAnPQ71jMnbzyyJ+tLu6mV1CBlPTSS/YD55PVBKgWmSt4DMAsJBp0UAL0FaenWhyUGq2DDVtpDyl6DVHxeoUQZYpnSysnqg1T5XkF32JASiugtwcBrEBJBs9CsbcqMrXflJ+urpLVKKOBP0AepWhAUgyEFwPSaIBbPQzGYdWQ/48YDqVSStFdAVXuFRFqLNRfktGO1k9wHyZwLl7jJRfJ5Be+ms4rE86KQa9ihCoURCEuAwRVHQbNoRnxtqXFRzWRRHD1Wm76oZqc1TqG1is4rKGJIKdwz9ogS1g5xatXSowC9SA2NrHv51ubZZDHPKmuQarKoFKuodFGt9bwCEyvR2MAK4sVXFn/rqD4jJh+GkMT+Vp9r9GwqyitUVoNU6bFaRvKiypxOa6gjCEX3YlMESEEk6GH/XpKUb+RNanT0beTzwkvWl+BzruJkfUmLqrwGqW58XkEfpKSbFpm0xim0FjtgriifE+7p8bets9o2gUECO3bIYytWjBGJ71NDE0H58dtsVFLtolprDVJlINRIa5FFNZ2Cy9EaK1aiuYHYEt/f9ZGvj/Xu7JcefLeD5i/Yax1Xb/yeGhoW8ZlxF8K7d3BqAK5Mw74sMZt48K66OFQsOJYasykz10pjP2nXlBK4ZLArm/JSTRT2qLZzPr1vwV4HGGABIsbtwL41CwskrevArCAEw89HVxkfh+GJJLqp1Xg2WWiNDVqroQ9SfdzU4PeYhGBmKJa4bt/CNQX/J4VWA4UNG+Tg6mUvomDfSm3tFghOec+mBjc1QxeuutBalX2Q6kZrDCiwI9tbLJ6wb937me+8uJo3SNCAit7Qec0ahf4d1uCVV9zFIyO/EO1Tc2C249rHdXRTi2I/Ne4VMqVLM/RBSl5UgWrauzHDzk1tyzmnxn7x2oXfvqt3R7+1kdaoErc0B2HnTtE5NLpRtDSvVKdP2WC2IAyKTIrBl0lSZE7uZMorVHZjiUqTRPG8QlXrIJgZ7FjTWnNqZGxz55nzVj93yU4F3M7mRVFC5wzvvZ07ZeeJsZ9SY9NaPn3KO94qIIsXo9pBqGqcPxEIke9mAgFgKJcAYU1tIXf0zM+7zgx99blLBlydj+D4CVEkgqB/teuRrbdA0B0gCD5zxgFBUFBNkeGWJ9VqXy1g1tuzyeKtee8pMCvZ3GCxUgrgW/d99vq7Ap6MCT+6BkRg0fey6mcx+Jd9d7FSSwDsorY2i6y88IsX/AhqfOPBKafVJ3WvgBifcxUn6ysIaRtri84lsUu5nJBTWi1m7GJXLfGE3y+KtaacBZiPDRsk1qxx8eDvc10zjl/Him+ihvxsuC5QOAO4rvJvgUFez2Mqy5HVUkBd9wpV3rQoWOu9kluSJERTHiQFeGLiMEm6t0nS+l2f/rq9mjfIjbTGLXdIPUtHJQHyAnUzH36qhae4q9hRX2blXkS5XDsRAcoBuy6I3fC2hFkX1TShZAKhPrQWo5LkDRsRSBDIEiBLeLlh2z5Nkl6gnPxl7mTDple/cNWoN+V+4buatQPgf7Z/h8TAEsd/o+vRbbOh1MUQfBGUWsSsPkbg6WDOT4qHVO9FNYtFRedXIKITJOlNsmgPGC+4jfnn3/j0Xx/2P9K7o9967pIBF5St/Pv/AO+IvAWEb4yQAAAAAElFTkSuQmCC" width="36" height="36" alt="" class="w-9 h-9 rounded-xl shadow-sm group-hover:scale-105 transition-transform" />
+        <span class="font-extrabold tracking-tight text-lg text-noor-900 dark:text-noor-200">NoorHifz</span>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1" aria-label="Navigation principale">
+        <button type="button" data-tab="quran" aria-current="page" onclick="switchTab('quran')" class="nav-tab px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">Lire</button>
+        <button type="button" data-tab="challenge" onclick="switchTab('challenge')" class="nav-tab px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">Défi</button>
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-tab px-4 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap">Progrès</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openSettings()" class="hidden md:flex items-center justify-center w-9 h-9 rounded-full border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition" aria-label="Réglages" title="Réglages">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>
+        </button>
+        <button type="button" id="accountButton" onclick="openAccountModal()" class="flex items-center gap-2 h-9 px-2.5 rounded-full border border-stone-200 dark:border-slate-700 bg-stone-100/80 dark:bg-slate-800 hover:border-noor-500 transition" aria-label="Mon compte">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span id="accountStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="accountButtonLabel" class="hidden sm:inline text-xs font-semibold max-w-[9rem] truncate">Connexion</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-40 md:pb-28 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CORAN & HIFZ STUDIO                                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-quran" class="tab-panel max-w-3xl mx-auto w-full space-y-3">
+
+      <!-- Barre de lecture : choix de la sourate -->
+      <div id="readToolbar" class="sticky top-[var(--hdr)] z-30 h-[52px] flex items-center gap-2 bg-stone-50/95 dark:bg-slate-950/95 backdrop-blur">
+        <button type="button" onclick="stepSurah(-1)" class="w-10 h-10 shrink-0 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Sourate précédente" title="Sourate précédente">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <label for="surahSelect" class="sr-only">Sourate</label>
+        <select id="surahSelect" onchange="selectSurah(Number(this.value))" class="flex-1 min-w-0 h-10 px-4 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-noor-500">
+        </select>
+        <button type="button" onclick="stepSurah(1)" class="w-10 h-10 shrink-0 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-noor-50 dark:hover:bg-slate-700 flex items-center justify-center transition" aria-label="Sourate suivante" title="Sourate suivante">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <div id="bookToolbarTitle" class="min-w-0 h-10 px-4 rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-semibold truncate"></div>
+      </div>
+
+      <!-- Panneau de récitation : n'apparaît que lorsqu'il y a quelque chose à dire -->
+      <div id="voicePanel" class="hidden sticky top-[calc(var(--hdr)+52px)] z-20">
+        <div class="relative rounded-2xl border border-stone-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-md p-3 pr-10">
+          <button type="button" id="voicePanelClose" class="absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Fermer le panneau" title="Fermer">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <div id="recitationFeedbackBox" class="text-xs space-y-1.5 max-h-36 overflow-y-auto" role="status" aria-live="polite"></div>
+          <div id="voicePanelActions" class="mt-2 pt-2 border-t border-stone-100 dark:border-slate-800">
+            <button type="button" id="micRecordBtn" onclick="toggleMicRecording()" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-900 hover:bg-rose-100 transition">
+              <span id="micDot" class="w-2 h-2 rounded-full bg-rose-600"></span>
+              <span id="micBtnLabel">Corriger avec l’IA</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Surah Banner & Verses / Mushaf Container -->
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm overflow-hidden">
+        <!-- Surah Header Banner -->
+        <div class="px-4 py-3 sm:px-5 sm:py-4 bg-gradient-to-r from-noor-900 via-noor-800 to-noor-900 text-white flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-x-2 text-xs text-noor-200 font-semibold">
+              <span id="surahNumberBadge">Sourate 1</span>
+              <span>•</span>
+              <span id="surahRevelationBadge">Mecquoise</span>
+              <span>•</span>
+              <span id="surahAyahCountBadge">7 Versets</span>
+            </div>
+            <h1 id="surahTitleDisplay" class="text-lg sm:text-2xl font-extrabold mt-0.5">Al-Fatihah — L'Ouverture</h1>
+          </div>
+          <div id="surahArabicNameDisplay" class="quran-text text-xl sm:text-3xl font-bold text-gold-400">سُورَةُ ٱلْفَاتِحَة</div>
+        </div>
+
+        <!-- Loading / Verses / Mushaf Content -->
+        <div id="surahContentContainer" class="p-4 sm:p-6 noor-pattern min-h-[320px]">
+          <div class="flex items-center justify-center py-16 text-sm text-slate-500 dark:text-slate-400">
+            Chargement de la sourate...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: HIFZ MEMORIZATION TEST & FRIEND CHALLENGE SCORE              -->
+    <!-- ===================================================================== -->
+    <section id="tab-challenge" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Test Setup & Quiz Card -->
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-noor-600 dark:text-noor-400">Évaluation Hifz</span>
+            <h2 class="text-xl font-extrabold text-slate-900 dark:text-white mt-0.5">Quiz de mémorisation</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Verset suivant, verset à compléter, sourate ou passage à reconnaître. Les erreurs rejoignent vos passages à revoir.</p>
+          </div>
+
+          <!-- Test Configuration -->
+          <div id="quizSetupPanel" class="space-y-4 rounded-2xl bg-stone-50 dark:bg-slate-800/70 p-4 border border-stone-200/70 dark:border-slate-700">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="quizPlayerName" class="block text-xs font-bold mb-1">Votre pseudo</label>
+                <input type="text" id="quizPlayerName" value="Hafiz Ami" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium" />
+              </div>
+              <div>
+                <label for="quizScopeSelect" class="block text-xs font-bold mb-1">Périmètre</label>
+                <select id="quizScopeSelect" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium">
+                  <option value="surah-current">Sourate sélectionnée</option>
+                  <option value="juz-30">Juz 'Amma (Sourates 78–114)</option>
+                  <option value="short-surahs">Sourates courtes (93–114)</option>
+                  <option value="all-114">Toutes les 114 Sourates</option>
+                  <option value="errors">Mes erreurs à revoir</option>
+                </select>
+              </div>
+              <div>
+                <label for="quizQuestionCount" class="block text-xs font-bold mb-1">Nombre de questions</label>
+                <select id="quizQuestionCount" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-medium">
+                  <option value="5">5 Questions</option>
+                  <option value="8" selected>8 Questions</option>
+                  <option value="12">12 Questions</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="quizTypeSelect" class="block text-xs font-bold mb-1">Type de question</label>
+              <select id="quizTypeSelect" class="nh-field">
+                <option value="next">Verset suivant</option>
+                <option value="complete">Compléter le verset</option>
+                <option value="surah">Identifier la sourate</option>
+                <option value="position">Reconnaître le passage (numéro du verset)</option>
+              </select>
+            </div>
+
+            <button type="button" id="quizStartBtn" onclick="startHifzQuiz()" class="w-full py-3 px-4 rounded-2xl bg-noor-600 hover:bg-noor-700 text-white font-bold text-sm shadow-sm transition">
+              Démarrer le quiz
+            </button>
+          </div>
+
+          <!-- Active Quiz Question Area -->
+          <div id="quizActivePanel" class="hidden space-y-4">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="quizProgressLabel" class="px-3 py-1 rounded-full bg-noor-100 dark:bg-noor-900/60 text-noor-800 dark:text-noor-200">Question 1 / 8</span>
+              <span id="quizLiveScoreLabel" class="px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">Score : 0 pts</span>
+            </div>
+
+            <div class="rounded-2xl bg-stone-50 dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 p-4 space-y-2">
+              <p id="quizPromptText" class="text-xs font-semibold text-slate-500 dark:text-slate-400"></p>
+              <div id="quizArabicPrompt" class="quran-text text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white py-1"></div>
+              <p id="quizTranslationHint" class="text-xs italic text-slate-500 dark:text-slate-400"></p>
+            </div>
+
+            <div id="quizOptionsGrid" class="grid grid-cols-1 gap-2.5"></div>
+          </div>
+
+          <!-- Quiz Result & Shareable Challenge Card -->
+          <div id="quizResultPanel" class="hidden space-y-4 rounded-2xl bg-gradient-to-br from-noor-50 to-amber-50/60 dark:from-noor-950/60 dark:to-slate-900 border border-noor-200 dark:border-noor-800 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-noor-700 dark:text-noor-300">Résultat du Test</span>
+                <h3 id="quizFinalScoreTitle" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">0 / 0</h3>
+              </div>
+              <span id="quizRankBadge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-gold-400/25 text-gold-600 dark:text-gold-400 border border-gold-400/40">
+                Rang : Apprenti
+              </span>
+            </div>
+
+            <p id="quizSummaryText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300"></p>
+
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="shareChallengeScore()" class="px-4 py-2.5 rounded-xl bg-noor-600 hover:bg-noor-700 text-white text-xs sm:text-sm font-bold transition">
+                Copier le Défi &amp; Score
+              </button>
+              <button type="button" onclick="resetQuizToSetup()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs sm:text-sm font-bold hover:bg-stone-100 transition">
+                Nouveau Test
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Friend Leaderboard & Compare Scores Card -->
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Classement Amis</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Tableau des Scores</h3>
+            </div>
+            <button type="button" onclick="clearLeaderboard()" class="text-xs font-semibold text-rose-600 hover:underline">Réinitialiser</button>
+          </div>
+
+          <form onsubmit="addFriendScore(event)" class="rounded-2xl bg-stone-50 dark:bg-slate-800/70 p-3.5 border border-stone-200/70 dark:border-slate-700 space-y-2.5">
+            <p class="text-xs font-bold text-slate-700 dark:text-slate-200">Noter le score d'un ami (sur cet appareil)</p>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="friendNameInput" placeholder="Prénom / Ami" required class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+              <input type="number" id="friendScoreInput" placeholder="Score (%)" min="0" max="100" required class="px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+            </div>
+            <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 dark:bg-noor-700 hover:bg-slate-800 text-white text-xs font-bold transition">
+              + Ajouter au classement
+            </button>
+          </form>
+
+          <div id="leaderboardList" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+          <h3 class="text-sm font-extrabold">Historique de mes scores</h3>
+          <div id="quizHistory"></div>
+        </div>
+      </div>
+      <div class="nh-card">
+        <h2>Défis entre amis</h2>
+        <p class="nh-muted">Fixez un passage à mémoriser et invitez vos amis avec un code. Ils ne voient que votre pseudo, et le nombre de versets connus seulement si vous l’acceptez.</p>
+        <div id="defisForms" hidden>
+          <label class="nh-muted" for="defiPseudo">Mon pseudo</label>
+          <input id="defiPseudo" class="nh-field" maxlength="30" autocomplete="nickname">
+          <label class="nh-check"><input type="checkbox" id="defiShare" checked> Montrer ma progression aux participants</label>
+          <details>
+            <summary class="nh-summary">Créer un défi</summary>
+            <form onsubmit="NHDefis.create(event)">
+              <label class="nh-muted" for="defiTitle">Titre</label>
+              <input id="defiTitle" class="nh-field" required maxlength="80" placeholder="Ex. : Al-Mulk ensemble">
+              <label class="nh-muted" for="defiSurah">Sourate</label>
+              <select id="defiSurah" class="nh-field"></select>
+              <div class="nh-row">
+                <label class="nh-muted">Du verset <input id="defiFrom" type="number" min="1" value="1" required class="nh-field"></label>
+                <label class="nh-muted">au verset <input id="defiTo" type="number" min="1" value="5" required class="nh-field"></label>
+              </div>
+              <label class="nh-muted" for="defiDue">Échéance (facultative)</label>
+              <input id="defiDue" type="date" class="nh-field">
+              <button type="submit" class="nh-btn">Créer</button>
+            </form>
+          </details>
+          <form onsubmit="NHDefis.join(event)" class="nh-row">
+            <input id="defiCode" class="nh-field" required maxlength="8" placeholder="Code reçu" aria-label="Code d’invitation" autocapitalize="characters">
+            <button type="submit" class="nh-btn alt">Rejoindre</button>
+          </form>
+        </div>
+        <div id="defisList"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: USER PROGRESS DASHBOARD & CUSTOM KUTUB / MEMORIZATION PACKS    -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Sourates Mémorisées</p>
+          <p id="kpiMemorizedSurahs" class="text-2xl sm:text-3xl font-extrabold text-noor-700 dark:text-noor-400 mt-1">0 / 114</p>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Versets Révisés</p>
+          <p id="kpiReviewedVerses" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">0</p>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Meilleur Score Test</p>
+          <p id="kpiBestQuiz" class="text-2xl sm:text-3xl font-extrabold text-gold-600 dark:text-gold-400 mt-1">0%</p>
+        </div>
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+          <p class="text-xs font-bold text-slate-500 dark:text-slate-400">Kutub / Packs Actifs</p>
+          <p id="kpiKutubCount" class="text-2xl sm:text-3xl font-extrabold text-noor-700 dark:text-noor-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">Historique des erreurs</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Passages fragiles</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Fréquence des erreurs détectées pendant vos récitations (indicateur, pas une note). Stocké sur cet appareil.</p>
+          </div>
+          <button type="button" onclick="clearVerseErrors()" class="text-xs font-semibold text-rose-600 hover:underline shrink-0">Effacer</button>
+        </div>
+        <div id="fragileVersesList" class="space-y-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-noor-600 dark:text-noor-400">Suivi Hifz</span>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Sourates Mémorisées</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Cliquez sur une sourate pour basculer son statut mémorisé (enregistré localement).</p>
+          </div>
+          <div id="memorizedSurahsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-gold-600 dark:text-gold-400">Packs Personnalisés</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Mes Kutub &amp; Packs de Mémorisation</h3>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="installPresetPack('hisn')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-noor-100 dark:bg-noor-900/50 text-noor-800 dark:text-noor-200 hover:bg-noor-200 transition">
+                + Pack Invocations Matin/Soir
+              </button>
+              <button type="button" onclick="installPresetPack('nawawi')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 hover:bg-amber-200 transition">
+                + Pack 40 Hadiths (Extraits)
+              </button>
+            </div>
+          </div>
+
+          <details class="rounded-2xl border border-stone-200/70 dark:border-slate-700">
+          <summary class="cursor-pointer list-none px-4 py-3 text-sm font-bold text-noor-700 dark:text-noor-300">+ Créer mon propre pack</summary>
+          <form onsubmit="addCustomKitab(event)" class="rounded-b-2xl bg-stone-50 dark:bg-slate-800/70 p-4 border-t border-stone-200/70 dark:border-slate-700 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="kitabTitleInput" class="block text-xs font-bold mb-1">Titre du Kitab / Pack</label>
+                <input type="text" id="kitabTitleInput" placeholder="Ex. : Matn Al-Jazariyyah ou Duas" required class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label for="kitabCategoryInput" class="block text-xs font-bold mb-1">Catégorie</label>
+                <input type="text" id="kitabCategoryInput" value="Mémorisation" class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="kitabItemsInput" class="block text-xs font-bold mb-1">Textes / Passages à mémoriser (1 entrée par ligne, ou collez un tableau JSON)</label>
+              <textarea id="kitabItemsInput" rows="3" placeholder="Ex. : رَبِّ زِدْنِي عِلْمًا — Seigneur, accroît ma science." required class="w-full px-3 py-2 rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-mono"></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="submit" class="px-4 py-2 rounded-xl bg-noor-600 hover:bg-noor-700 text-white text-xs sm:text-sm font-bold transition">
+                Enregistrer le Kitab
+              </button>
+              <button type="button" onclick="exportKutubJson()" class="px-3 py-2 rounded-xl bg-stone-200/80 dark:bg-slate-700 text-xs font-bold hover:bg-stone-300 dark:hover:bg-slate-600 transition">
+                Exporter JSON
+              </button>
+            </div>
+          </form>
+          </details>
+
+          <div class="rounded-2xl border border-noor-200 dark:border-noor-900/70 p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2"><h4 class="font-bold text-sm">Bibliothèque commune</h4><button type="button" onclick="loadSharedBooks()" class="text-xs font-bold text-noor-700 dark:text-noor-300">Actualiser</button></div>
+            <p class="text-xs text-slate-500">Ressources publiées par l'administration. Elles sont accessibles à tous les utilisateurs.</p>
+            <div class="nh-row">
+              <input id="librarySearch" type="search" class="nh-field" placeholder="Titre, auteur ou texte…" aria-label="Rechercher dans la bibliothèque" oninput="NHLibrary.render()">
+              <select id="libraryCategory" class="nh-field" aria-label="Catégorie" onchange="NHLibrary.render()"><option value="">Toutes les catégories</option></select>
+            </div>
+            <div id="sharedBooksContainer" class="space-y-2"><p class="text-xs text-slate-500">Chargement des ressources…</p></div>
+          </div>
+          <div id="kutubListContainer" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Lecteur audio compact : visible seulement quand un verset est en lecture -->
+  <div id="miniPlayer" class="hidden fixed z-30 left-3 right-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] md:left-1/2 md:right-auto md:-translate-x-1/2 md:bottom-8 md:w-[26rem] rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur border border-stone-200 dark:border-slate-700 shadow-lg overflow-hidden" role="region" aria-label="Lecteur audio">
+    <div class="h-0.5 bg-stone-200 dark:bg-slate-700"><div id="miniProgress" class="h-full bg-noor-500" style="width:0%"></div></div>
+    <div class="flex items-center gap-1 px-2 py-1.5">
+      <button type="button" onclick="playPrevVerse()" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Verset précédent" title="Verset précédent">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg>
+      </button>
+      <button type="button" id="playPauseBtn" onclick="togglePlayCurrentVerse()" data-playing="false" class="w-10 h-10 rounded-full bg-noor-600 hover:bg-noor-700 text-white flex items-center justify-center shadow-sm transition" aria-label="Lire le verset" title="Lire le verset">
+        <svg class="icon-play w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="icon-pause w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <button type="button" onclick="playNextVerse()" class="w-9 h-9 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Verset suivant" title="Verset suivant">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7z"/></svg>
+      </button>
+      <div class="min-w-0 flex-1 px-2">
+        <p id="audioVerseTitle" class="truncate text-xs font-bold text-slate-900 dark:text-white">Sourate 1 • Verset 1</p>
+        <p id="audioStatusHint" class="truncate text-[11px] text-slate-500 dark:text-slate-400"></p>
+      </div>
+      <button type="button" id="miniSpeedBadge" onclick="const s=[0.75,1,1.25,1.5];setPlaybackRate(s[(s.indexOf(getPlaybackRate())+1)%s.length])" class="nh-mini-speed" aria-label="Vitesse de lecture" title="Changer la vitesse">1×</button>
+      <button type="button" onclick="closeMiniPlayer()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Fermer le lecteur" title="Fermer">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <audio id="quranAudio" preload="none"></audio>
+
+  <!-- Bulle d'aide, une seule fois -->
+  <div id="micHint" class="hidden fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(7.75rem+env(safe-area-inset-bottom))] md:left-auto md:translate-x-0 md:right-8 md:bottom-24 max-w-[16rem] rounded-xl bg-slate-900 text-white text-xs font-medium px-3 py-2 shadow-lg text-center">
+    Appuyez et récitez : je trouve le verset tout seul.
+  </div>
+
+  <!-- Bouton principal : suivi automatique de la récitation -->
+  <button type="button" id="liveVoiceBtn" onclick="toggleLiveVoiceTracking()" data-state="idle" aria-pressed="false" aria-label="Démarrer le suivi automatique : récitez, l’appli trouve le verset" class="mic-fab fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(1.75rem+env(safe-area-inset-bottom))] md:left-auto md:translate-x-0 md:right-8 md:bottom-8 flex items-center justify-center gap-2 w-16 h-16 md:w-auto md:h-14 md:px-6 rounded-full text-white shadow-xl ring-4 ring-white/90 dark:ring-slate-900/90 md:ring-0">
+    <svg class="w-7 h-7 md:w-6 md:h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg>
+    <span data-follow-label class="hidden md:inline text-sm font-bold">Réciter</span>
+  </button>
+
+  <!-- Navigation du bas (téléphone) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-stone-200 dark:border-slate-800 pb-[env(safe-area-inset-bottom)]" aria-label="Navigation principale">
+    <div class="grid grid-cols-5 h-14">
+      <button type="button" data-tab="quran" aria-current="page" onclick="switchTab('quran')" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        <span>Lire</span>
+      </button>
+      <button type="button" data-tab="challenge" onclick="switchTab('challenge')" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4ZM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+        <span>Défi</span>
+      </button>
+      <div class="flex items-end justify-center pb-1"><span data-follow-label class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Réciter</span></div>
+      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14v4M12 9v9M17 5v13"/></svg>
+        <span>Progrès</span>
+      </button>
+      <button type="button" onclick="openSettings()" class="bnav-item">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>
+        <span>Réglages</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== RÉGLAGES (regroupés par thème) ==================== -->
+  <div id="settingsSheet" class="hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div id="settingsBackdrop" class="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]"></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[88vh] md:inset-y-0 md:left-auto md:right-0 md:w-[26rem] md:max-h-none overflow-y-auto rounded-t-3xl md:rounded-none bg-white dark:bg-slate-900 shadow-2xl pb-[env(safe-area-inset-bottom)]">
+      <div class="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-stone-100 dark:border-slate-800">
+        <h2 id="settingsTitle" class="text-base font-extrabold">Réglages</h2>
+        <button type="button" id="settingsClose" onclick="closeSettings()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-stone-100 dark:hover:bg-slate-800 transition" aria-label="Fermer les réglages">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-5 py-4 space-y-7">
+
+        <!-- 1. Affichage -->
+        <section aria-labelledby="sh-display">
+          <h3 id="sh-display" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Affichage</h3>
+          <div class="space-y-3.5">
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-stone-100 dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700">
+              <button type="button" id="viewModeVerseBtn" onclick="setViewMode('verse')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Verset / Verset</button>
+              <button type="button" id="viewModeMushafBtn" onclick="setViewMode('mushaf')" class="py-1.5 px-2 rounded-lg text-xs font-bold transition">Page Mushaf</button>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Afficher</p>
+              <div class="flex flex-wrap gap-2">
+                <label class="cursor-pointer"><input type="checkbox" id="toggleArabic" checked onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Arabe</span></label>
+                <label class="cursor-pointer"><input type="checkbox" id="togglePhonetics" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Phonétique</span></label>
+                <label class="cursor-pointer"><input type="checkbox" id="toggleFrench" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Traduction</span></label>
+                <label class="cursor-pointer"><input type="checkbox" id="toggleTafsir" onchange="updateDisplayOptions()" class="peer sr-only" /><span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 peer-checked:bg-noor-600 peer-checked:border-noor-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition">Tafsir</span></label>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="tafsirSourceSelect" class="text-sm font-medium">Tafsir</label>
+              <select id="tafsirSourceSelect" onchange="changeTafsirSource(this.value)" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="ar-tafsir-ibn-kathir">Ibn Kathir (arabe)</option>
+                <option value="ar-tafsir-al-tabari">At-Tabari (arabe)</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-medium">Défilement automatique</span>
+              <button type="button" id="autoScrollToggleBtn" onclick="toggleAutoScroll()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">Auto-scroll : ON</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Audio -->
+        <section aria-labelledby="sh-audio">
+          <h3 id="sh-audio" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Audio</h3>
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <label for="reciterSelect" class="text-sm font-medium">Récitateur (20)</label>
+              <select id="reciterSelect" onchange="changeReciter(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="alafasy">Mishary Rashid Alafasy</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="audioSpeedSelect" class="text-sm font-medium">Vitesse de lecture</label>
+              <select id="audioSpeedSelect" onchange="setPlaybackRate(Number(this.value))" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="0.75">0,75× (lent — Hifz)</option>
+                <option value="1" selected>1× (normal)</option>
+                <option value="1.25">1,25× (rapide)</option>
+                <option value="1.5">1,5× (révision)</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="repeatCountSelect" class="text-sm font-medium">Répéter chaque verset</label>
+              <select id="repeatCountSelect" onchange="setRepeatCount(Number(this.value))" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="1" selected>1 fois (normal)</option>
+                <option value="3">3 fois (Hifz)</option>
+                <option value="5">5 fois (Hifz)</option>
+                <option value="10">10 fois (ancrage)</option>
+                <option value="0">En boucle (∞)</option>
+              </select>
+            </div>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <span id="repeatAudioLabel" class="text-sm font-medium">Boucle verset</span>
+              <span class="relative inline-flex"><input type="checkbox" id="repeatVerseToggle" class="peer sr-only" /><span class="w-10 h-6 rounded-full bg-stone-300 dark:bg-slate-700 peer-checked:bg-noor-600 peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-4"></span></span>
+            </label>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <span id="autoNextAudioLabel" class="text-sm font-medium">Verset suivant</span>
+              <span class="relative inline-flex"><input type="checkbox" id="autoNextVerseToggle" checked class="peer sr-only" /><span class="w-10 h-6 rounded-full bg-stone-300 dark:bg-slate-700 peer-checked:bg-noor-600 peer-focus-visible:ring-2 peer-focus-visible:ring-noor-500 transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-4"></span></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 3. Mémorisation -->
+        <section aria-labelledby="sh-hifz">
+          <h3 id="sh-hifz" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Mémorisation (Hifz)</h3>
+          <div class="space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <label for="studySourceSelect" class="text-sm font-medium">Je révise</label>
+              <select id="studySourceSelect" onchange="setStudySource(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="quran">Le Coran</option>
+              </select>
+            </div>
+            <p class="-mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Le choix est conservé. Chaque livre ajouté dans « Mon espace » apparaît ici : l’affichage, le masquage et le bouton « Réciter » fonctionnent alors sur ce livre.</p>
+            <div class="flex items-center justify-between gap-3">
+              <label for="hifzMaskSelect" class="text-sm font-medium">Masquage</label>
+              <select id="hifzMaskSelect" onchange="setHifzMaskMode(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="none">Aucun (lecture)</option>
+                <option value="verses">Tout masqué (comme Tarteel)</option>
+                <option value="first-word">Seulement le 1er mot</option>
+                <option value="words-even">1 mot sur 2</option>
+                <option value="third">Un tiers des mots (au hasard)</option>
+                <option value="one-word">Un seul mot (au hasard)</option>
+                <option value="last-word">Dernier mot caché</option>
+                <option value="half">Seconde moitié cachée</option>
+                <option value="pick">Je choisis les mots (toucher)</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-sm font-medium">Son quand je me trompe</span>
+              <button type="button" id="errorSoundToggleBtn" onclick="toggleErrorSound()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition">Son : ON</button>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="engineSelect" class="text-sm font-medium">Reconnaissance</label>
+              <select id="engineSelect" onchange="setEngine(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="fast">Rapide (navigateur)</option>
+                <option value="precise">Précise (modèle Coran)</option>
+              </select>
+            </div>
+            <p class="-mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">« Précise » télécharge une fois un modèle d’environ 70 Mo, entraîné sur la récitation du Coran, puis tourne sur votre appareil : votre voix n’est pas envoyée. Elle réagit un peu moins vite que « Rapide ».</p>
+            <div class="flex items-center justify-between gap-3">
+              <label for="toleranceSelect" class="text-sm font-medium">Tolérance aux erreurs</label>
+              <select id="toleranceSelect" onchange="setTolerance(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="soft">Souple (conseillé)</option>
+                <option value="normal">Normale</option>
+                <option value="strict">Stricte</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <label for="tashkeelSensitivitySelect" class="text-sm font-medium">Détection Tashkeel</label>
+              <select id="tashkeelSensitivitySelect" onchange="setTashkeelSensitivity(this.value)" class="min-w-0 max-w-[14rem] px-3 py-1.5 rounded-xl text-xs font-semibold border border-noor-300 dark:border-noor-800 bg-noor-50 dark:bg-noor-950/60 text-noor-900 dark:text-noor-200 focus:outline-none focus:ring-2 focus:ring-noor-500">
+                <option value="strict" selected>Hafiz strict (recommandé)</option>
+                <option value="standard">Standard</option>
+                <option value="soft">Souple</option>
+              </select>
+            </div>
+            <p class="-mt-1.5 text-[11px] leading-snug text-slate-500 dark:text-slate-400">Vérifie les voyelles (fatha, damma, kasra, soukoun), le tanwin et la shadda via le modèle phonétique local (Hisnlabs/tajweed-v2). Le mode « Hafiz strict » signale les erreurs sans les laisser passer.</p>
+            <button type="button" onclick="revealAllMasked()" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-amber-100/80 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 hover:bg-amber-200/80 transition">Tout révéler</button>
+            <details id="memorizedVersesDetails" class="rounded-xl border border-noor-200 dark:border-noor-900/70 bg-noor-50/60 dark:bg-noor-950/20">
+              <summary class="cursor-pointer list-none px-3 py-2.5 text-xs font-semibold text-noor-800 dark:text-noor-200 flex items-center justify-between gap-2">
+                <span>Versets que je connais</span>
+                <span id="memorizedVerseCount" class="text-[11px] font-bold text-noor-700 dark:text-noor-300">0 verset connu</span>
+              </summary>
+              <div class="px-3 pb-3">
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Coche chaque verset de la sourate affichée que tu sais réciter de mémoire.</p>
+                <div id="memorizedVerseCheckboxes" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+              </div>
+            </details>
+            <button type="button" onclick="markCurrentSurahMemorized()" class="w-full px-3 py-2 rounded-xl text-xs font-bold border border-noor-500/40 text-noor-700 dark:text-noor-300 bg-noor-50/70 dark:bg-noor-950/50 hover:bg-noor-100 transition">✓ Marquer cette sourate comme mémorisée</button>
+          </div>
+        </section>
+
+        <!-- 4. Récitation & IA -->
+        <section aria-labelledby="sh-ai">
+          <h3 id="sh-ai" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Correction par IA</h3>
+          <div class="space-y-2.5">
+            <button type="button" onclick="closeSettings(); openApiKeyModal()" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left" title="Configurer votre clé API Gemini locale">
+              <span class="text-sm font-medium">Clé Gemini</span>
+              <span class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><span id="geminiStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>Configurer</span>
+            </button>
+            <button type="button" onclick="openAiPanel()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left text-sm font-medium">Corriger le verset avec l’IA…</button>
+            <button type="button" onclick="closeSettings(); runSimulationRecitation()" class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left text-sm font-medium text-slate-600 dark:text-slate-300">Mode démo (simulation)</button>
+          </div>
+        </section>
+
+        <!-- 5. Application -->
+        <section aria-labelledby="sh-app">
+          <h3 id="sh-app" class="text-[11px] font-extrabold uppercase tracking-wider text-noor-700 dark:text-noor-400 mb-2.5">Application</h3>
+          <div class="space-y-2.5">
+            <button type="button" onclick="toggleTheme()" class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 hover:border-noor-500 transition text-left">
+              <span class="text-sm font-medium">Thème clair / sombre</span>
+              <span>
+                <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+                <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+              </span>
+            </button>
+            <div class="rounded-xl border border-stone-200 dark:border-slate-700 p-3 space-y-2">
+              <p class="text-sm font-bold">Hors ligne</p>
+              <button type="button" onclick="NHOffline.text()" class="nh-btn w-full">Télécharger tout le Coran</button>
+              <button type="button" onclick="NHOffline.audio()" class="nh-btn alt w-full">Télécharger l’audio de la sourate ouverte</button>
+              <button type="button" onclick="NHOffline.clearAudio()" class="nh-btn alt w-full">Effacer l’audio téléchargé</button>
+              <button type="button" id="offlineStop" onclick="NHOffline.stop()" class="nh-btn alt w-full" hidden>Arrêter</button>
+              <p id="offlineStatus" class="nh-muted text-xs" role="status"></p>
+            </div>
+            <button type="button" id="installButton" onclick="installApp()" class="hidden w-full items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-noor-500/50 bg-noor-50 dark:bg-noor-950/40 text-noor-800 dark:text-noor-200 hover:border-noor-500 transition text-left text-sm font-medium" title="Installer NoorHifz sur cet appareil"><span>Installer l’application</span><span aria-hidden="true">⬇</span></button>
+            <button type="button" id="adminButton" onclick="closeSettings(); openAdminPanel()" class="hidden w-full px-3.5 py-2.5 rounded-xl text-sm font-bold bg-gold-400/20 text-gold-700 dark:text-gold-300 border border-gold-400/40 text-left">Administration</button>
+          </div>
+        </section>
+
+        <p class="text-center text-[11px] text-slate-400 pb-2">
+          <a href="/confidentialite" class="underline hover:text-noor-600">Confidentialité</a> · <a href="/mentions-legales" class="underline hover:text-noor-600">Mentions légales</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Gemini API Key Modal -->
+  <div id="apiKeyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Clé API Gemini (Correction Vocale)</h3>
+        <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-stone-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+        Clé facultative et personnelle : elle reste sur cet appareil dans ce navigateur, séparée pour chaque compte NoorHifz. Elle n'est jamais envoyée au serveur NoorHifz ; lors d'une analyse, l'audio et la demande sont envoyés directement à Google Gemini avec votre clé. Les éventuels frais Gemini restent à votre charge. Il faudra ressaisir la clé sur vos autres appareils.
+      </p>
+      <div>
+        <label for="geminiApiKeyInput" class="block text-xs font-bold mb-1">Clé API Gemini</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIza..." class="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="clearGeminiApiKey()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+          Effacer
+        </button>
+        <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-xl text-xs font-bold bg-noor-600 hover:bg-noor-700 text-white transition">
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2">
+    <p>NoorHifz est un outil d’aide à la lecture et à la mémorisation. Il ne remplace ni un professeur qualifié, ni un mushaf imprimé de référence.</p>
+    <p class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+      <a href="/confidentialite" class="underline hover:text-noor-600">Confidentialité</a>
+      <a href="/mentions-legales" class="underline hover:text-noor-600">Mentions légales</a>
+    </p>
+  </footer>
+
+  <!-- Account modal -->
+  <div id="accountModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-lg font-extrabold">Compte NoorHifz</h3><button onclick="closeAccountModal()" class="p-2 rounded-lg text-slate-500">✕</button></div>
+      <p id="accountModalInfo" class="text-xs text-slate-500">Créez un compte pour synchroniser votre progression entre vos appareils.</p>
+      <div id="accountForm" class="space-y-3">
+        <label class="block text-xs font-bold">Adresse e-mail<input id="accountEmail" type="email" autocomplete="email" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm"></label>
+        <label class="block text-xs font-bold">Mot de passe (10 caractères minimum)<input id="accountPassword" type="password" autocomplete="current-password" minlength="10" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-800 text-sm"></label>
+        <div class="flex flex-wrap gap-2"><button onclick="submitAccount('login')" class="px-4 py-2 rounded-xl bg-noor-600 text-white text-sm font-bold">Se connecter</button><button onclick="submitAccount('register')" class="px-4 py-2 rounded-xl bg-stone-200 dark:bg-slate-700 text-sm font-bold">Créer un compte</button></div>
+        <div class="border-t border-stone-200 dark:border-slate-700 pt-3"><button onclick="loginWithGoogle()" class="w-full px-4 py-2.5 rounded-xl border border-stone-300 dark:border-slate-600 text-sm font-bold">Continuer avec Google</button></div>
+        <p class="text-[11px] text-slate-500">En continuant, vous acceptez la <a href="/confidentialite" target="_blank" rel="noopener" class="underline">politique de confidentialité</a>.</p>
+      </div>
+      <div id="accountSignedIn" class="hidden space-y-3"><p id="accountSignedInText" class="text-sm font-semibold"></p><p id="syncStatus" class="text-xs text-slate-500" role="status"></p><button onclick="nhSyncButton()" class="px-4 py-2 rounded-xl bg-noor-600 text-white text-sm font-bold">Synchroniser maintenant</button><button onclick="logoutAccount()" class="px-4 py-2 rounded-xl bg-stone-200 dark:bg-slate-700 text-sm font-bold">Se déconnecter</button>
+        <div class="w-full border-t border-stone-200 dark:border-slate-700 pt-3 space-y-2">
+          <button type="button" onclick="logoutEverywhere()" class="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-slate-600 text-xs font-bold">Se déconnecter de tous les appareils</button>
+          <p class="text-[11px] text-slate-500">Vos données</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportAccountData()" class="px-3 py-1.5 rounded-xl border border-stone-300 dark:border-slate-600 text-xs font-bold">Exporter mes données</button>
+            <button onclick="deleteAccount()" class="px-3 py-1.5 rounded-xl border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-bold">Supprimer mon compte</button>
+          </div>
+        </div>
+      </div>
+      <p id="accountMessage" class="text-xs text-rose-600" role="status"></p>
+    </div>
+  </div>
+
+  <!-- Admin-only content publishing panel -->
+  <div id="adminModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3">
+    <div class="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-5 sm:p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between"><div><p class="text-xs font-bold uppercase tracking-wider text-gold-600">Espace privé</p><h3 class="text-xl font-extrabold">Administration NoorHifz</h3></div><button onclick="closeAdminPanel()" class="p-2 rounded-lg text-slate-500">✕</button></div>
+      <p class="text-xs text-slate-500">Seul un compte ayant le rôle administrateur peut publier ou supprimer les ressources communes. Les packs personnels des utilisateurs restent privés.</p>
+      <form id="adminBookForm" onsubmit="publishAdminBook(event)" class="space-y-3 rounded-2xl bg-stone-50 dark:bg-slate-800/60 p-4">
+        <label class="block text-xs font-bold">Titre<input id="adminBookTitle" required maxlength="180" class="mt-1 w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-900 dark:border-slate-700"></label>
+        <label class="block text-xs font-bold">Catégorie<input id="adminBookCategory" value="Mémorisation" maxlength="80" class="mt-1 w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-900 dark:border-slate-700"></label>
+        <label class="block text-xs font-bold">Auteur<input id="adminBookAuthor" maxlength="160" class="nh-field"></label>
+        <label class="block text-xs font-bold">Source : édition, éditeur ou adresse (obligatoire pour publier)<input id="adminBookSource" maxlength="500" class="nh-field"></label>
+        <label class="block text-xs font-bold">Accès<select id="adminBookAccess" class="nh-field"><option value="public">Tout le monde</option><option value="members">Personnes connectées</option></select></label>
+        <label class="block text-xs font-bold">Textes (une ligne par entrée, ou tableau JSON)<textarea id="adminBookItems" rows="4" required class="mt-1 w-full px-3 py-2 rounded-xl border bg-white dark:bg-slate-900 dark:border-slate-700 font-mono text-xs"></textarea></label>
+        <label class="block text-xs font-bold">PDF facultatif (20 Mo maximum)<input id="adminBookPdf" type="file" accept="application/pdf,.pdf" class="mt-1 block w-full text-xs"></label>
+        <label class="flex items-center gap-2 text-xs font-semibold"><input id="adminBookPublished" type="checkbox" checked> Publier immédiatement dans la bibliothèque commune</label>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-noor-600 text-white text-sm font-bold">Enregistrer la ressource</button>
+      </form>
+      <div><h4 class="font-bold text-sm mb-2">Ressources publiées et brouillons</h4><div id="adminBookList" class="space-y-2 text-sm"></div></div>
+      <div class="border-t border-stone-200 dark:border-slate-700 pt-4"><h4 class="font-bold text-sm mb-2">Gestion des comptes</h4><div id="adminUserList" class="space-y-2 text-sm"></div></div>
+      <p id="adminMessage" class="text-xs text-rose-600" role="status"></p>
+    </div>
+  </div>
+
+  <dialog id="bookViewer" class="nh-dialog">
+    <div class="nh-line"><h3 id="bookViewerTitle"></h3><button type="button" class="nh-btn alt" onclick="document.getElementById('bookViewer').close()">Fermer</button></div>
+    <p id="bookViewerRef" class="nh-muted"></p>
+    <div id="bookViewerBody" class="nh-book-text"></div>
+  </dialog>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+<script src="/js/01-donnees.js"></script>
+<script src="/js/hifz-core.js"></script>
+<script src="/js/02-etat.js"></script>
+<script src="/js/03-livres-hifz.js"></script>
+<script src="/js/04-compte-sync-admin.js"></script>
+<script src="/js/05-lecteur.js"></script>
+<script src="/js/06-audio.js"></script>
+<script src="/js/07-suivi-vocal.js"></script>
+<script src="/js/08-mode-precis.js"></script>
+<script src="/js/09-correction-gemini.js"></script>
+<script src="/js/10-quiz-kutub.js"></script>
+<script src="/js/library.js"></script>
+<script src="/js/11-interface.js"></script>
+<script src="/js/12-pwa-demarrage.js"></script>
+<script src="/modules.js" defer></script>
+<script src="/js/13-affichage.js"></script>
+<script src="https://cdn.mushafjs.com/v1.0.2/mushaf.min.js"></script>
+<script src="/js/14-mushaf.js"></script>
+<script src="/js/sync-core.js"></script>
+<script src="/js/15-synchro.js"></script>
+<script src="/js/16-espaces.js"></script>
+<script src="/js/17-mode-strict.js"></script>
+<script src="/js/18-frequentation.js"></script>
+<script src="/js/recite-core.js"></script>
+<script src="/js/audio-core.js"></script>
+<script src="/js/19-correction-mots.js"></script>
+<script src="/js/20-tashkeel.js"></script>
+<script src="/js/tajweed-core.js"></script>
+<script src="/js/21-tajweed.js"></script>
+<script src="/js/22-revision.js"></script>
+<script src="/js/quiz-core.js"></script>
+<script src="/js/23-quiz.js"></script>
+<script src="/js/24-defis.js"></script>
+<script src="/js/25-hors-ligne.js"></script>
+</body>
+</html>
