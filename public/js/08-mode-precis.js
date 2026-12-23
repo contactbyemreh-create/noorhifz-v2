@@ -23,17 +23,41 @@
     function preciseLoad(onStatus) {
       if (PRECISE.ready) return Promise.resolve();
       if (PRECISE.loading) return PRECISE.loading;
+      // S'assure que le panneau vocal est visible pour afficher la progression du téléchargement
+      const vp = document.getElementById('voicePanel');
+      if (vp) { vp.dataset.dismissed = ''; vp.classList.remove('hidden'); }
       const promise = new Promise((resolve, reject) => {
-        let worker;
-        try { worker = new Worker('/asr-worker.js', { type: 'module' }); } catch (error) { reject(error); return; }
+        let worker, settled = false;
+        const done = (fn, val) => { if (settled) return; settled = true; clearTimeout(bootTimer); fn(val); };
+        // Si le worker ou le CDN reste muet 45 s avant le premier octet, on renvoie une erreur explicite
+        let bootTimer = setTimeout(() => done(reject, new Error('aucune réponse du téléchargement (vérifiez la connexion ou les bloqueurs de contenu)')), 45000);
+        const touchTimer = () => {
+          clearTimeout(bootTimer);
+          bootTimer = setTimeout(() => done(reject, new Error('téléchargement interrompu (délai dépassé)')), 180000);
+        };
+        try { worker = new Worker('/asr-worker.js', { type: 'module' }); }
+        catch (error) { done(reject, error); return; }
         PRECISE.worker = worker;
         worker.onmessage = (event) => {
           const m = event.data || {};
-          if (m.type === 'progress') { if (onStatus) onStatus(`Téléchargement du modèle Coran… ${m.pct} % (une seule fois, environ 70 Mo)`); }
-          else if (m.type === 'ready') { PRECISE.ready = true; PRECISE.device = m.device || ''; worker.onmessage = preciseOnMessage; resolve(); }
-          else if (m.type === 'error') { reject(new Error(m.message || 'chargement impossible')); }
+          if (m.type === 'status') {
+            touchTimer();
+            if (onStatus) onStatus(m.message || 'Connexion au modèle Coran…');
+          } else if (m.type === 'progress') {
+            touchTimer();
+            const label = m.pct > 0 ? `Téléchargement du modèle Coran… ${m.pct} % (une seule fois, ~70-100 Mo)` : 'Démarrage du téléchargement du modèle Coran…';
+            if (onStatus) onStatus(label);
+          } else if (m.type === 'ready') {
+            PRECISE.ready = true; PRECISE.device = m.device || ''; worker.onmessage = preciseOnMessage;
+            done(resolve);
+          } else if (m.type === 'error') {
+            done(reject, new Error(m.message || 'chargement impossible'));
+          }
         };
-        worker.onerror = (event) => reject(new Error((event && event.message) || 'le modèle n’a pas pu démarrer'));
+        worker.onerror = (event) => {
+          const msg = (event && event.message) || 'le worker du modèle n’a pas pu démarrer (CSP ou navigateur incompatible)';
+          done(reject, new Error(msg));
+        };
         if (onStatus) onStatus('Préparation du modèle Coran…');
         worker.postMessage({ type: 'load', forceWasm: PRECISE.forceWasm });
       });
@@ -257,7 +281,12 @@
       let preciseReady = false;
       if (wantPrecise) {
         try { await preciseLoad((msg) => finderShowStatus(msg)); preciseReady = true; }
-        catch (error) { console.warn('Modèle Coran indisponible :', error); showToast('Modèle précis indisponible : retour au mode rapide.', 'info'); }
+        catch (error) {
+          console.warn('Modèle Coran indisponible :', error);
+          const why = (error && error.message) ? ` (${error.message})` : '';
+          finderShowStatus(`<span class="text-amber-600 dark:text-amber-400 font-semibold">Modèle précis indisponible${escapeHtml(why)}. Retour au mode rapide.</span>`);
+          showToast(`Modèle précis indisponible${why}`, 'warn');
+        }
         if (!state.liveVoiceStarting) return;
       }
       state.liveVoiceStarting = false;
