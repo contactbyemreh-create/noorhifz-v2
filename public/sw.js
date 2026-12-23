@@ -1,7 +1,7 @@
 // Service worker NoorHifz : installation + lecture hors ligne du texte déjà consulté.
 // Ne met JAMAIS en cache : l'API du site (/api/) ni les appels à Google Gemini.
 // L'audio n'est gardé que si l'utilisateur le télécharge lui-même.
-const VERSION = 'noorhifz-v36';
+const VERSION = 'noorhifz-v37';
 // Ces deux caches survivent aux mises à jour (mêmes noms dans js/25-hors-ligne.js).
 const DATA_CACHE = 'noorhifz-data-v1';
 const AUDIO_CACHE = 'noorhifz-audio-v1';
@@ -140,5 +140,9 @@ self.addEventListener('fetch', (event) => {
   }
   if (AUDIO_HOSTS.includes(url.hostname)) { event.respondWith(audioFromCache(request)); return; }
   if (isData(url)) { event.respondWith(dataFirst(request)); return; }
-  if (RUNTIME_HOSTS.includes(url.hostname)) event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE));
+  // Laisse passer directement les bibliothèques IA (Transformers.js / ONNX Runtime) pour éviter tout blocage CORS/redirection dans les Workers.
+  if (RUNTIME_HOSTS.includes(url.hostname)) {
+    if (/\/(?:@huggingface\/transformers|onnxruntime-web)/.test(url.pathname)) return;
+    event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE));
+  }
 });

@@ -1,39 +1,70 @@
 // NoorHifz — mode « Précis » : modèle Whisper ajusté sur la récitation du Coran (Tarteel), exécuté DANS le navigateur.
 // Rien n'est envoyé à un serveur : le modèle est téléchargé une fois (puis gardé en cache), l'audio reste sur l'appareil.
-// Modèle : conversion ONNX quantifiée de tarteel-ai/whisper-base-ar-quran (Apache-2.0).
-import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+// Modèles : conversions ONNX quantifiées (8-bit) de tarteel-ai/whisper-base-ar-quran (Apache-2.0).
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
 
-const MODEL = 'yaltaieh/whisper-base-ar-quran-onnx';
+// Liste ordonnée de dépôts compatibles Transformers.js (tous Apache-2.0, dérivés de tarteel-ai/whisper-base-ar-quran)
+const MODELS = [
+  'yaltaieh/whisper-base-ar-quran-onnx',
+  'Mustanad/whisper-base-ar-quran-onnx',
+  'ilmara99/whisper-base-ar-quran-onnx',
+];
 
 env.allowLocalModels = false;
-env.useBrowserCache = true;
-try { env.backends.onnx.wasm.numThreads = 1; } catch (_) { /* page non isolée : un seul fil */ }
+env.allowRemoteModels = true;
+env.useBrowserCache = typeof caches !== 'undefined';
+try {
+  env.backends.onnx.wasm.numThreads = 1;
+  env.backends.onnx.wasm.proxy = false;   // évite de créer un sous-worker blob inutile dans un Worker déjà dédié
+} catch (_) { /* ignoré si propriété en lecture seule */ }
 
 let asr = null;
 let device = '';
-let useLanguage = true;   // certaines conversions ne sont pas multilingues : on réessaie sans « language » si besoin
+let loadedModel = '';
+let useLanguage = true;
 
 const files = new Map();
 function onProgress(p) {
-  if (!p || p.status !== 'progress' || !p.file) return;
+  if (!p) return;
+  if (p.status === 'initiate' || p.status === 'download') {
+    if (p.file && !files.has(p.file)) files.set(p.file, { loaded: 0, total: 0 });
+    postMessage({ type: 'progress', pct: 0, file: p.file || '' });
+    return;
+  }
+  if (p.status !== 'progress' || !p.file) return;
   files.set(p.file, { loaded: p.loaded || 0, total: p.total || 0 });
   let loaded = 0, total = 0;
   for (const v of files.values()) { loaded += v.loaded; total += v.total; }
-  if (total > 0) postMessage({ type: 'progress', pct: Math.min(99, Math.round((loaded / total) * 100)) });
+  if (total > 0) {
+    postMessage({ type: 'progress', pct: Math.min(99, Math.round((loaded / total) * 100)), file: p.file });
+  } else if (typeof p.progress === 'number') {
+    postMessage({ type: 'progress', pct: Math.min(99, Math.round(p.progress)), file: p.file });
+  }
 }
 
 async function load(forceWasm) {
-  const tries = (!forceWasm && self.navigator && self.navigator.gpu)
-    ? [{ device: 'webgpu', dtype: 'q4' }, { device: 'wasm', dtype: 'q8' }]
-    : [{ device: 'wasm', dtype: 'q8' }];
+  // WASM q8 en priorité : fonctionne sur tous les navigateurs (mobile et desktop) et évite les sorties corrompues WebGPU 8-bit.
+  const configs = [{ device: 'wasm', dtype: 'q8' }];
+  if (!forceWasm && self.navigator && self.navigator.gpu) {
+    configs.push({ device: 'webgpu', dtype: 'q4' });
+  }
+  configs.push({ device: 'wasm' }); // dernier recours : dtype par défaut du dépôt
+
   let lastError = null;
-  for (const t of tries) {
-    try {
-      files.clear();
-      asr = await pipeline('automatic-speech-recognition', MODEL, { ...t, progress_callback: onProgress });
-      device = t.device;
-      return;
-    } catch (error) { lastError = error; asr = null; }
+  for (const modelId of MODELS) {
+    for (const cfg of configs) {
+      try {
+        files.clear();
+        postMessage({ type: 'status', message: `Connexion au modèle Coran (${modelId.split('/')[0]})…` });
+        asr = await pipeline('automatic-speech-recognition', modelId, { ...cfg, progress_callback: onProgress });
+        device = cfg.device;
+        loadedModel = modelId;
+        return;
+      } catch (error) {
+        lastError = error;
+        asr = null;
+      }
+    }
   }
   throw lastError || new Error('Chargement du modèle impossible');
 }
@@ -59,7 +90,7 @@ async function transcribe(audio) {
 self.onmessage = async (event) => {
   const m = event.data || {};
   if (m.type === 'load') {
-    try { await load(!!m.forceWasm); postMessage({ type: 'ready', device }); }
+    try { await load(!!m.forceWasm); postMessage({ type: 'ready', device, model: loadedModel }); }
     catch (error) { postMessage({ type: 'error', where: 'load', message: String((error && error.message) || error) }); }
   } else if (m.type === 'run') {
     try {
