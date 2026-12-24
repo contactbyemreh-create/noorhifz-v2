@@ -347,3 +347,9 @@ html.dark .nh-mini-speed {
   background: rgba(114, 211, 164, 0.15);
   color: #72d3a4;
 }
+/* Panneau vocal compact : la page reste visible pendant la récitation */
+#voicePanel .nh-pill-bar{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.4rem;padding-right:2.5rem}
+#voicePanel .nh-pill-bar>label{min-height:40px;padding:.25rem .65rem;font-size:.8rem;margin:0}
+#voicePanel .nh-pill-bar select{min-height:36px;font-size:.8rem;padding-top:0;padding-bottom:0}
+#voicePanel #recitationFeedbackBox{font-size:.9rem;line-height:1.45}
+#voicePanel #nhHeard{margin-top:.35rem;font-size:.85rem;opacity:.75}
