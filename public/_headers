@@ -2,18 +2,5 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()
-  Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.mushafjs.com 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net blob:; style-src 'self' https://cdn.mushafjs.com 'unsafe-inline'; font-src 'self' https://cdn.mushafjs.com data:; img-src 'self' https://cdn.mushafjs.com data: blob:; media-src 'self' blob: https://everyayah.com https://cdn.mp3quran.net; connect-src 'self' blob: data: https://cdn.mushafjs.com https://api.alquran.cloud https://huggingface.co https://*.huggingface.co https://hf.co https://*.hf.co https://*.xethub.hf.co https://*.amazonaws.com https://*.r2.cloudflarestorage.com https://cdn.jsdelivr.net https://raw.githubusercontent.com https://everyayah.com https://cdn.mp3quran.net https://generativelanguage.googleapis.com; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
-
-/sw.js
-  Cache-Control: no-cache
-
-/manifest.webmanifest
-  Cache-Control: no-cache
-
-/icons/*
-  Cache-Control: public, max-age=604800
-
-/fonts/*
-  Cache-Control: public, max-age=604800
+  Permissions-Policy: microphone=(self)
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://huggingface.co https://*.hf.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.huggingface.co https://cdn.jsdelivr.net https://unpkg.com https://*.everyayah.com https://api.alquran.cloud https://server*.mp3quran.net https://*.mp3quran.net; media-src 'self' blob: data: https://*.everyayah.com https://*.mp3quran.net https://cdn.islamic.network; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:;
