@@ -1,0 +1,210 @@
+/* NoorHifz v2.1 - Correctifs UI complets (Mushaf Madani préservé) */
+
+:root {
+  --nh-bg: #071914;
+  --nh-surface: #0d261f;
+  --nh-surface-elevated: #12332a;
+  --nh-border: rgba(212, 175, 55, 0.25);
+  --nh-gold: #e2c268;
+  --nh-text: #f3f6f4;
+  --nh-text-muted: #9eb3ab;
+  --nh-accent: #10b981;
+  --nh-danger: #ef4444;
+  --nh-radius: 14px;
+  --nh-bottom-nav-h: 68px;
+  --nh-player-h: 58px;
+}
+
+/* 1. PRÉSERVATION DU MUSHAF MADANI : ne jamais masquer la vue Mushaf */
+.mushaf-view, #mushaf-page, .mushaf-container, .page-mushaf {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+/* 2. Espace de sécurité en bas de chaque écran pour que rien ne soit recouvert */
+main, #app, .reader-container, .mushaf-container, .page-view, .book-view {
+  padding-bottom: calc(var(--nh-bottom-nav-h) + var(--nh-player-h) + 96px) !important;
+}
+
+/* 3. Barre de commandes compacte en haut de la page des versets (écouter, sourate, mode, indice) */
+#nh-quick-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(7, 25, 20, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--nh-border);
+}
+
+#nh-quick-toolbar .nh-tb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#nh-quick-toolbar button,
+#nh-quick-toolbar select {
+  background: var(--nh-surface-elevated);
+  border: 1px solid var(--nh-border);
+  color: var(--nh-gold);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#nh-quick-toolbar button.nh-btn-play {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+
+#nh-quick-toolbar button.nh-btn-menu {
+  padding: 7px 11px;
+}
+
+/* Menu déroulant rapide (changement de sourate, récitant, options sans aller dans les paramètres) */
+#nh-quick-menu {
+  position: fixed;
+  top: 56px;
+  right: 12px;
+  width: min(290px, calc(100vw - 24px));
+  background: #0a211a;
+  border: 1px solid var(--nh-border);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#nh-quick-menu.is-open {
+  display: flex;
+}
+
+#nh-quick-menu label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--nh-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+#nh-quick-menu select,
+#nh-quick-menu button {
+  width: 100%;
+  background: var(--nh-surface-elevated);
+  border: 1px solid var(--nh-border);
+  color: var(--nh-text);
+  border-radius: 10px;
+  padding: 9px 10px;
+  font-size: 0.88rem;
+}
+
+/* 4. CORRECTION DU CHEVAUCHEMENT "Indice" vs Micro (capture 1000010875.jpg) */
+/* Le bouton Indice est placé AU-DESSUS du micro, jamais derrière */
+#btn-indice, .btn-indice, [data-action="hint"], .hint-pill {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(var(--nh-bottom-nav-h) + 84px) !important;
+  z-index: 44 !important;
+  border-radius: 999px !important;
+  padding: 9px 16px !important;
+  background: var(--nh-surface-elevated) !important;
+  border: 1px solid var(--nh-gold) !important;
+  color: var(--nh-gold) !important;
+  font-weight: 700 !important;
+  font-size: 0.86rem !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42) !important;
+  transform: none !important;
+}
+
+#btn-mic, .mic-fab, .record-fab {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(var(--nh-bottom-nav-h) + 16px) !important;
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 50% !important;
+  z-index: 46 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48) !important;
+  transform: none !important;
+}
+
+/* 5. Boutons "Page suivante" / "Page précédente" alignés proprement */
+.page-nav, .pagination-controls, .mushaf-nav {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 12px !important;
+  position: relative;
+  z-index: 10;
+}
+
+.page-nav button, .pagination-controls button, .mushaf-nav button {
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  font-size: 0.92rem !important;
+  font-weight: 600 !important;
+  background: var(--nh-surface-elevated) !important;
+  border: 1px solid var(--nh-border) !important;
+  color: var(--nh-gold) !important;
+}
+
+/* 6. Mini-lecteur audio du bas : propre, non gênant */
+.audio-player, #audio-bar, .player-pill, .floating-player {
+  position: fixed !important;
+  left: 10px !important;
+  right: 80px !important; /* Laisse la place au bouton micro à droite */
+  bottom: calc(var(--nh-bottom-nav-h) + 12px) !important;
+  height: var(--nh-player-h) !important;
+  border-radius: 16px !important;
+  background: rgba(13, 38, 31, 0.96) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--nh-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 12px !important;
+  gap: 8px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+  z-index: 43 !important;
+}
+
+/* 7. Barre de navigation inférieure fixe */
+nav.bottom-nav, .bottom-bar, #bottom-nav {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nh-bottom-nav-h) !important;
+  background: rgba(7, 25, 20, 0.98) !important;
+  backdrop-filter: blur(12px) !important;
+  border-top: 1px solid var(--nh-border) !important;
+  z-index: 50 !important;
+}
+
+/* 8. Vue Livre (capture 1798137842838.jpeg) : lisibilité & espacement propres */
+.book-lines-list, .mutun-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.catalog-book-card .book-lines,
+.catalog-book-card .book-content,
+.catalog-item .lines-preview,
+.book-catalog-list .book-text-raw {
+  display: none !important;
+}
