@@ -371,7 +371,8 @@
     // Chaque mot reconnu garde ses variantes (le navigateur propose plusieurs transcriptions) :
     // un mot est accepté si l'une des variantes ressemble au mot attendu.
     function finderTokensFromEvent(event) {
-      const flat = [];
+      const segments = [];
+      const android = /Android/i.test(navigator.userAgent);
       let isFinal = false;
       for (let r = 0; r < event.results.length; r++) {
         const res = event.results[r];
@@ -381,10 +382,13 @@
           const alt = tokenizeTranscript(res[a].transcript);
           if (alt.length === main.length) variants.push(alt);   // seulement si les mots se correspondent un à un
         }
-        main.forEach((m, i) => flat.push({ m, alts: variants.map(v => v[i]).filter(x => x && x !== m) }));
+        const seg = main.map((m, i) => ({ m, alts: variants.map(v => v[i]).filter(x => x && x !== m) }));
+        const prev = segments[segments.length - 1];
+        if (android && prev && prev.length && prev.length <= seg.length && prev.every((w, i) => w.m === seg[i].m)) segments.pop();
+        segments.push(seg);
         isFinal = !!res.isFinal;
       }
-      return { flat, isFinal };
+      return { flat: segments.flat(), isFinal };
     }
 
     // ---- Alignement mot à mot entre ce qui est entendu et le texte attendu ----
@@ -574,6 +578,10 @@
           if (found.length && found[0].r.score >= 0.5 && (found.length < 2 || found[0].adj - found[1].adj >= 0.02 || found[0].r.score >= 0.8)) match = found[0].r;
         }
       }
+      if (match && S.pos === null && match.score < 0.8 && tail.length >= 3) {
+        const best = finderSearch(tail, 0, FINDER.skel.length)[0];
+        if (best && best.score - match.score >= 0.1) match = null;   // un autre passage colle nettement mieux
+      }
       if (match) { S.lost = 0; return { match }; }
       if (S.pos !== null) S.lost++;
       if (S.pos === null || S.lost >= 3) {
@@ -584,11 +592,27 @@
       return {};
     }
 
+    function finderJumped(S, flat) {
+      const tail = flat.slice(-6).map(x => x.m);
+      if (tail.length < 4) return false;
+      const here = S.tracking ? S.committed : S.pos;
+      const [best, second] = finderSearch(tail, 0, FINDER.skel.length);
+      if (!best || best.score < 0.85 || (second && best.score - second.score < 0.05)) return false;
+      if (best.start >= here - 30 && best.start <= here + 60) return false;
+      const near = finderSearch(tail, Math.max(0, here - 30), Math.min(FINDER.skel.length, here + 90))[0];
+      return !near || near.score < 0.6;
+    }
+
     function finderProcess(flat, isFinal) {
       const S = FINDER.session;
       if (!S) return;
       S.lastFlat = flat; S.lastFinal = isFinal;
       if (S.timer) { clearTimeout(S.timer); S.timer = null; }
+
+      if (S.pos !== null && finderJumped(S, flat)) {
+        Object.assign(S, { pos: null, tracking: false, block: null, gateFloor: 0, lost: 0, lastTokensKey: '', pendKey: '' });
+        S.status.clear();
+      }
 
       // Position connue : suivi continu à votre rythme.
       if (S.tracking) {

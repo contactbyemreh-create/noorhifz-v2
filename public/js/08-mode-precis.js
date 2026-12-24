@@ -338,6 +338,10 @@
       };
       rec.onresult = (event) => {
         latest = finderTokensFromEvent(event);
+        // Montre ce que le navigateur entend : si rien ne s'affiche ici, le problème vient du micro et non du suivi.
+        let heard = document.getElementById('nhHeard');
+        if (!heard) { heard = document.createElement('p'); heard.id = 'nhHeard'; heard.dir = 'auto'; box.after(heard); }
+        heard.textContent = 'Entendu : ' + Array.from(event.results, (r) => r[0].transcript).pop().trim().split(/\s+/).slice(-6).join(' ');
         if (timer) return;
         timer = setTimeout(() => {   // on regroupe les mises à jour rapides
           timer = null;
