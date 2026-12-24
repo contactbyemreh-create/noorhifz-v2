@@ -26,9 +26,26 @@ async function routeApi(request, env) {
   return fail('Route API inconnue.', 404);
 }
 
+// Modèle de récitation servi depuis R2 (public, même origine) : le téléphone n'a plus besoin de joindre Hugging Face.
+async function serveModel(request, env, pathname) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return fail('Méthode non autorisée.', 405);
+  const name = pathname.slice('/api/models/'.length);
+  if (!/^whisper-quran\/(onnx\/)?[\w.-]+$/.test(name)) return fail('Fichier inconnu.', 404);
+  const object = await env.FILES.get(`models/${name}`);
+  if (!object) return fail('Fichier du modèle absent.', 404);
+  return new Response(request.method === 'HEAD' ? null : object.body, {
+    headers: {
+      'content-type': name.endsWith('.json') ? 'application/json' : 'application/octet-stream',
+      'content-length': String(object.size),
+      'cache-control': 'public, max-age=86400',
+    },
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/models/')) return serveModel(request, env, url.pathname);
     if (url.pathname.startsWith('/api/')) {
       try {
         const ip = clientIp(request);
