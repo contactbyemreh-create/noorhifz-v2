@@ -1,0 +1,184 @@
+/* NoorHifz v2 - Correctifs UI modernes & suppression des chevauchements */
+
+:root {
+  --nh-bg: #071914;
+  --nh-surface: #0d261f;
+  --nh-surface-elevated: #12332a;
+  --nh-border: rgba(212, 175, 55, 0.22);
+  --nh-gold: #e2c268;
+  --nh-text: #f3f6f4;
+  --nh-text-muted: #9eb3ab;
+  --nh-accent: #10b981;
+  --nh-danger: #ef4444;
+  --nh-radius: 14px;
+  --nh-bottom-nav-h: 68px;
+  --nh-player-h: 60px;
+}
+
+/* 1. Barre supérieure : éviter le texte coupé et les boutons serrés */
+header, .top-bar, .reader-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px !important;
+  flex-wrap: nowrap;
+  background: rgba(7, 25, 20, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--nh-border);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.surah-title, .header-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-controls, .reader-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+/* 2. Espace de sécurité en bas pour ne jamais masquer "Page précédente" */
+main, #app, .reader-container, .mushaf-container, .page-view {
+  padding-bottom: calc(var(--nh-bottom-nav-h) + var(--nh-player-h) + 84px) !important;
+}
+
+/* 3. Boutons "Page suivante" / "Page précédente" propres et côte à côte */
+.page-nav, .pagination-controls, .mushaf-nav {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 14px 12px !important;
+  position: relative;
+  z-index: 10;
+}
+
+.page-nav button, .pagination-controls button, .mushaf-nav button {
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  background: var(--nh-surface-elevated) !important;
+  border: 1px solid var(--nh-border) !important;
+  color: var(--nh-gold) !important;
+  white-space: nowrap;
+}
+
+/* 4. Boutons flottants (Indice & Micro) : les remonter au-dessus de la navigation */
+.fab-container, .floating-actions, #btn-hint, .btn-indice, #btn-mic, .mic-fab {
+  z-index: 45 !important;
+}
+
+#btn-indice, .btn-indice, [data-action="hint"], .hint-pill {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(var(--nh-bottom-nav-h) + 74px) !important;
+  border-radius: 999px !important;
+  padding: 8px 16px !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+#btn-mic, .mic-fab, .record-fab {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(var(--nh-bottom-nav-h) + 16px) !important;
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50% !important;
+  box-shadow: 0 6px 22px rgba(239, 68, 68, 0.38) !important;
+}
+
+/* 5. Mini-lecteur audio du bas (remplace l'ovale gênant) */
+.audio-player, #audio-bar, .player-pill, .floating-player {
+  position: fixed !important;
+  left: 10px !important;
+  right: 10px !important;
+  bottom: calc(var(--nh-bottom-nav-h) + 8px) !important;
+  height: var(--nh-player-h) !important;
+  border-radius: 16px !important;
+  background: rgba(13, 38, 31, 0.96) !important;
+  backdrop-filter: blur(14px) !important;
+  border: 1px solid var(--nh-border) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 0 12px !important;
+  gap: 8px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45) !important;
+  z-index: 42 !important;
+}
+
+/* 6. Panneau des options vocales (Erreurs, Tashkeel IA, Bloquer) */
+.voice-panel, .tajweed-panel, .mode-options {
+  background: var(--nh-surface) !important;
+  border: 1px solid var(--nh-border) !important;
+  border-radius: var(--nh-radius) !important;
+  padding: 14px !important;
+  margin: 10px 12px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* 7. Barre de navigation inférieure fixe */
+nav.bottom-nav, .bottom-bar, #bottom-nav {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--nh-bottom-nav-h) !important;
+  background: rgba(7, 25, 20, 0.98) !important;
+  backdrop-filter: blur(12px) !important;
+  border-top: 1px solid var(--nh-border) !important;
+  z-index: 50 !important;
+}
+
+/* 8. Catalogue de livres : masquer les lignes brutes du livre sur la vue catalogue */
+.catalog-book-card .book-lines,
+.catalog-book-card .book-content,
+.catalog-item .lines-preview,
+.book-catalog-list .book-text-raw {
+  display: none !important;
+}
+
+.catalog-book-card {
+  background: var(--nh-surface) !important;
+  border: 1px solid var(--nh-border) !important;
+  border-radius: var(--nh-radius) !important;
+  padding: 16px !important;
+  margin-bottom: 12px !important;
+}
+
+.catalog-book-card .book-category {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nh-gold);
+  background: rgba(226, 194, 104, 0.12);
+  border: 1px solid rgba(226, 194, 104, 0.25);
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.catalog-book-card .book-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--nh-text);
+  margin: 0 0 6px 0;
+}
+
+.catalog-book-card .book-description {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--nh-text-muted);
+  margin: 0 0 12px 0;
+}
