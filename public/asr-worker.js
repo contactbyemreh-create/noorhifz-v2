@@ -10,6 +10,19 @@ const MODELS = [
   'ilmara99/whisper-base-ar-quran-onnx',
 ];
 
+// Diagnostic : « Failed to fetch » ne dit ni quelle adresse a échoué ni pourquoi. On les retient.
+let lastFail = '';
+let blocked = '';
+self.addEventListener('securitypolicyviolation', (e) => { blocked = `${e.blockedURI} (règle ${e.violatedDirective})`; });
+const nativeFetch = self.fetch.bind(self);
+self.fetch = async (input, init) => {
+  try { return await nativeFetch(input, init); }
+  catch (error) {
+    try { lastFail = new URL(input.url || input, self.location.href).host; } catch (_) {}
+    throw error;
+  }
+};
+
 env.allowLocalModels = false;
 env.allowRemoteModels = true;
 env.useBrowserCache = typeof caches !== 'undefined';
@@ -91,7 +104,11 @@ self.onmessage = async (event) => {
   const m = event.data || {};
   if (m.type === 'load') {
     try { await load(!!m.forceWasm); postMessage({ type: 'ready', device, model: loadedModel }); }
-    catch (error) { postMessage({ type: 'error', where: 'load', message: String((error && error.message) || error) }); }
+    catch (error) {
+      await new Promise((r) => setTimeout(r, 100)); // laisse arriver l'éventuel signalement CSP
+      const detail = blocked ? ` · bloqué par la CSP : ${blocked}` : lastFail ? ` · adresse inaccessible : ${lastFail}` : '';
+      postMessage({ type: 'error', where: 'load', message: String((error && error.message) || error) + detail });
+    }
   } else if (m.type === 'run') {
     try {
       const text = await transcribe(m.audio);
