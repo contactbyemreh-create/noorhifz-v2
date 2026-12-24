@@ -12,6 +12,9 @@ html{scroll-behavior:auto}
 #nhZoom button{flex:1;min-height:52px;border-radius:12px;background:#14493a;color:#fff!important;font-size:1.2rem;font-weight:800}
 #nhZoom button:disabled{opacity:.4}
 #nhTop{display:none}
+/* A− et A+ forment un seul groupe « taille du texte » */
+#nhTop button:nth-of-type(3){border-radius:12px 0 0 12px;margin-right:-.4rem;border-right:1px solid #0f2a21}
+#nhTop button:nth-of-type(4){border-radius:0 12px 12px 0}
 body.nh-focus #nhTop{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:.4rem;padding:calc(env(safe-area-inset-top) + .4rem) .5rem .4rem;background:#0f2a21;border-bottom:1px solid #24493c;direction:ltr}
 #nhTop button{min-width:44px;font-size:.85rem;padding:0 .2rem;min-height:46px;border-radius:12px;background:#14493a;color:#f6eed9!important;font-weight:800}
 #nhTop .nh-title{flex:1;min-width:0;line-height:1.2}
