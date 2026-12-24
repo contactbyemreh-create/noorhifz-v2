@@ -5,6 +5,7 @@ import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transfo
 
 // Liste ordonnée de dépôts compatibles Transformers.js (tous Apache-2.0, dérivés de tarteel-ai/whisper-base-ar-quran)
 const MODELS = [
+  'whisper-quran',   // copie hébergée sur le site (R2) ; les dépôts suivants servent de secours
   'yaltaieh/whisper-base-ar-quran-onnx',
   'Mustanad/whisper-base-ar-quran-onnx',
   'ilmara99/whisper-base-ar-quran-onnx',
@@ -68,7 +69,10 @@ async function load(forceWasm) {
     for (const cfg of configs) {
       try {
         files.clear();
-        postMessage({ type: 'status', message: `Connexion au modèle Coran (${modelId.split('/')[0]})…` });
+        const local = modelId === 'whisper-quran';
+        env.remoteHost = local ? `${self.location.origin}/` : 'https://huggingface.co/';
+        env.remotePathTemplate = local ? 'api/models/{model}/' : '{model}/resolve/{revision}/';
+        postMessage({ type: 'status', message: `Connexion au modèle Coran (${local ? 'NoorHifz' : modelId.split('/')[0]})…` });
         asr = await pipeline('automatic-speech-recognition', modelId, { ...cfg, progress_callback: onProgress });
         device = cfg.device;
         loadedModel = modelId;
