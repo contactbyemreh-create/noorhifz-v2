@@ -66,6 +66,25 @@
       return promise;
     }
 
+    // Téléchargement explicite depuis les Réglages : progression et erreur restent visibles à cet endroit.
+    async function preciseDownload() {
+      const out = document.getElementById('modelStatus');
+      const btn = document.getElementById('modelDownloadBtn');
+      if (!preciseSupported()) { out.textContent = 'Ce navigateur ne prend pas en charge le mode précis.'; return; }
+      btn.disabled = true;
+      PRECISE.disabled = false;
+      out.textContent = 'Préparation du modèle Coran…';
+      try {
+        await preciseLoad((msg) => { out.textContent = msg; });
+        state.engine = 'precise';
+        saveState();
+        document.getElementById('engineSelect').value = 'precise';
+        out.textContent = 'Modèle prêt. Le mode précis est activé.';
+      } catch (error) {
+        out.textContent = `Échec du téléchargement : ${(error && error.message) || error}`;
+      } finally { btn.disabled = false; }
+    }
+
     function preciseNewWindow() {
       return { chunks: [], len: 0, sentLen: 0, voicedSamples: 0, voiceStarted: false, lastVoiceAt: 0 };
     }

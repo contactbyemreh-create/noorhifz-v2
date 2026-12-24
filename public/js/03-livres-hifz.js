@@ -182,7 +182,7 @@
       state.engine = value;
       PRECISE.disabled = false;
       saveState();
-      showToast(value === 'precise' ? 'Mode précis : le modèle se télécharge au prochain « Réciter » (une seule fois).' : 'Mode rapide (reconnaissance du navigateur).', 'info');
+      showToast(value === 'precise' ? 'Mode précis : touchez « Télécharger le modèle » ou « Réciter » (une seule fois).' : 'Mode rapide (reconnaissance du navigateur).', 'info');
     }
     function setTolerance(value) {
       if (!['soft', 'normal', 'strict'].includes(value)) value = 'soft';
