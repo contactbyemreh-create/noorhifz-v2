@@ -1,0 +1,17 @@
+/* Finitions NoorHifz. Ne cible jamais les pages du mushaf. */
+body>header{box-shadow:0 1px 0 rgba(169,139,69,.45)}
+.nav-tab[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
+.bnav-item{min-height:56px;position:relative}
+.bnav-item[aria-current="page"]{color:var(--accent);font-weight:700}
+.bnav-item[aria-current="page"]::before{content:"";position:absolute;top:0;left:28%;right:28%;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+button,a,select,[role=button]{touch-action:manipulation}
+button:not(:disabled):active{filter:brightness(.92)}
+button:disabled{opacity:.55;cursor:progress}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.tab-panel .rounded-3xl,.nh-card{box-shadow:0 1px 2px rgba(13,43,34,.06),0 8px 24px -18px rgba(13,43,34,.35)}
+#recitationFeedbackBox{line-height:1.6}
+#nhHeard{margin-top:.5rem;padding:.55rem .75rem;border-inline-start:3px solid var(--gold);background:var(--surface);color:var(--muted);border-radius:8px;font-size:.9rem}
+#nhHeard:empty{display:none}
+#liveVoiceBtn[data-state="active"]{animation:nhPulse 1.8s ease-out infinite}
+@keyframes nhPulse{0%{box-shadow:0 0 0 0 rgba(20,87,63,.55)}100%{box-shadow:0 0 0 16px rgba(20,87,63,0)}}
+@media (prefers-reduced-motion:reduce){#liveVoiceBtn[data-state="active"]{animation:none;outline:3px solid var(--gold)}}
