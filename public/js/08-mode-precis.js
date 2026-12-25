@@ -85,6 +85,14 @@
       } finally { btn.disabled = false; }
     }
 
+    // Ligne d'état du micro, sous le message principal : ce qui est entendu, ou pourquoi rien ne l'est.
+    function nhShowHeard(text) {
+      const box = document.getElementById('recitationFeedbackBox');
+      let el = document.getElementById('nhHeard');
+      if (!el && box) { el = document.createElement('p'); el.id = 'nhHeard'; el.dir = 'auto'; box.after(el); }
+      if (el) el.textContent = text;
+    }
+
     function preciseNewWindow() {
       return { chunks: [], len: 0, sentLen: 0, voicedSamples: 0, voiceStarted: false, lastVoiceAt: 0 };
     }
@@ -169,6 +177,7 @@
       const S = FINDER.session;
       if (!S || m.gen !== PRECISE.gen) return;
       const toks = tokenizeTranscript(m.text);
+      if (toks.length) { S.heard = true; nhShowHeard('Entendu : ' + m.text.trim().split(/\s+/).slice(-6).join(' ')); }
       const secs = Math.max(1, Number(m.secs) || 1);
       if (toks.length && toks.length / secs <= PRECISE_MAX_WORDS_PER_SEC) {
         try { finderProcess(toks.map(t => ({ m: t, alts: [] })), !!m.final); } catch (error) { console.warn('Suivi précis :', error); }
@@ -314,6 +323,11 @@
       if (audioEl && !audioEl.paused) audioEl.pause();
 
       FINDER.session = finderNewSession();
+      const mine = FINDER.session;
+      nhShowHeard('');
+      setTimeout(() => {
+        if (FINDER.session === mine && !mine.heard) nhShowHeard(`Rien entendu (mode ${PRECISE.stream ? 'précis' : 'rapide'}). Vérifiez l’autorisation du micro et fermez les autres applis qui l’utilisent.`);
+      }, 9000);
       if (preciseReady) {
         const result = await preciseStartMic();
         if (result === 'ok') return;
@@ -339,9 +353,8 @@
       rec.onresult = (event) => {
         latest = finderTokensFromEvent(event);
         // Montre ce que le navigateur entend : si rien ne s'affiche ici, le problème vient du micro et non du suivi.
-        let heard = document.getElementById('nhHeard');
-        if (!heard) { heard = document.createElement('p'); heard.id = 'nhHeard'; heard.dir = 'auto'; box.after(heard); }
-        heard.textContent = 'Entendu : ' + Array.from(event.results, (r) => r[0].transcript).pop().trim().split(/\s+/).slice(-6).join(' ');
+        if (FINDER.session) FINDER.session.heard = true;
+        nhShowHeard('Entendu : ' + Array.from(event.results, (r) => r[0].transcript).pop().trim().split(/\s+/).slice(-6).join(' '));
         if (timer) return;
         timer = setTimeout(() => {   // on regroupe les mises à jour rapides
           timer = null;
@@ -363,7 +376,14 @@
       rec.onend = () => {
         // Le navigateur coupe l'écoute après un silence : on relance sans perdre la position.
         if (state.isLiveVoiceActive && FINDER.session) {
-          setTimeout(() => { try { rec.start(); } catch (_) {} }, 40);
+          const again = (n) => setTimeout(() => {
+            if (!state.isLiveVoiceActive || state.speechRec !== rec) return;
+            try { rec.start(); } catch (_) {
+              if (n < 5) again(n + 1);
+              else stopAutoFollow('L’écoute s’est arrêtée. Touchez le micro pour reprendre.');
+            }
+          }, 40 + n * 300);
+          again(0);
         }
       };
 
