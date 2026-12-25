@@ -142,13 +142,15 @@
     function preciseOnAudio(raw) {
       const W = PRECISE.win;
       if (!W) return;
+      PRECISE.got = true;
       const x = PRECISE.ratio === 1 ? raw : preciseResample(raw, PRECISE.ratio);
       let s = 0;
       for (let i = 0; i < x.length; i++) s += x[i] * x[i];
       const rms = Math.sqrt(s / Math.max(1, x.length));
-      const voiced = rms > Math.max(0.012, PRECISE.noise * 3.5);
+      const voiced = rms > Math.max(0.006, PRECISE.noise * 2.5);
       if (!voiced) PRECISE.noise = PRECISE.noise * 0.98 + rms * 0.02;   // bruit de fond estimé en continu
       const now = performance.now();
+      if (voiced && !W.voiceStarted) nhShowHeard('Voix détectée, transcription en cours…');
       if (voiced) { W.lastVoiceAt = now; W.voicedSamples += x.length; W.voiceStarted = true; }
       W.chunks.push(x); W.len += x.length;
       if (!W.voiceStarted) {   // pas encore de voix : on ne garde qu'une courte marge avant la parole (0,6 s)
@@ -232,28 +234,64 @@
       toggleLiveVoiceTracking();
     }
 
-    async function preciseStartMic() {
+    // Le micro et l'audio s'ouvrent dès l'appui sur le bouton : après le chargement du modèle,
+    // le navigateur (surtout sur téléphone) laisse l'audio suspendu et rien n'est entendu.
+    function preciseRelease(mic) {
+      if (!mic || mic.error) return;
+      try { mic.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+      try { mic.ctx.close(); } catch (_) {}
+    }
+
+    function preciseOpenMic() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
-      let stream = null, ctx = null;
+      let ctx;
+      try { ctx = new Ctx(); } catch (_) { return (PRECISE.pending = Promise.resolve({ error: 'fail' })); }
+      ctx.resume().catch(() => {});   // pendant le geste de l'utilisateur
+      PRECISE.pending = navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .then((stream) => ({ stream, ctx }), () => { ctx.close().catch(() => {}); return { error: 'denied' }; });
+      return PRECISE.pending;
+    }
+
+    // Ancienne méthode de capture, utilisée si l'AudioWorklet échoue ou reste muet
+    function preciseScriptNode(ctx) {
+      const node = ctx.createScriptProcessor(4096, 1, 1);
+      node.onaudioprocess = (event) => preciseOnAudio(new Float32Array(event.inputBuffer.getChannelData(0)));
+      return node;
+    }
+
+    async function preciseStartMic() {
+      const pending = PRECISE.pending || preciseOpenMic();
+      const mic = await pending;
+      if (PRECISE.pending !== pending) return 'cancelled';
+      PRECISE.pending = null;
+      if (mic.error) return mic.error;
+      const { stream, ctx } = mic;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      } catch (_) { return 'denied'; }
-      try {
-        try { ctx = new Ctx({ sampleRate: PRECISE_RATE }); } catch (_) { ctx = new Ctx(); }
-        if (ctx.state === 'suspended') await ctx.resume();
+        // resume() peut ne jamais répondre : on n'attend pas plus d'une seconde
+        if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1000))]);
+        if (ctx.state !== 'running') {
+          showToast('Touchez l’écran une fois pour activer le micro.', 'info');
+          document.addEventListener('pointerdown', () => ctx.resume().catch(() => {}), { once: true });
+        }
         const src = ctx.createMediaStreamSource(stream);
         const mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);   // le micro n'est jamais rejoué
-        let node;
+        let node = null;
         if (ctx.audioWorklet && window.AudioWorkletNode) {
-          await ctx.audioWorklet.addModule('/mic-worklet.js');
-          node = new AudioWorkletNode(ctx, 'mic-capture');
-          node.port.onmessage = (event) => preciseOnAudio(event.data);
-        } else {
-          node = ctx.createScriptProcessor(4096, 1, 1);
-          node.onaudioprocess = (event) => preciseOnAudio(new Float32Array(event.inputBuffer.getChannelData(0)));
+          try {
+            await ctx.audioWorklet.addModule('/mic-worklet.js');
+            node = new AudioWorkletNode(ctx, 'mic-capture');
+            node.port.onmessage = (event) => preciseOnAudio(event.data);
+          } catch (error) { console.warn('AudioWorklet indisponible :', error); node = null; }
         }
+        if (!node) node = preciseScriptNode(ctx);
         src.connect(node); node.connect(mute);
-        Object.assign(PRECISE, { ctx, stream, src, node, mute, ratio: ctx.sampleRate / PRECISE_RATE, noise: 0.004 });
+        Object.assign(PRECISE, { ctx, stream, src, node, mute, ratio: ctx.sampleRate / PRECISE_RATE, noise: 0.003, got: false });
+        const gen = PRECISE.gen + 1;
+        setTimeout(() => {
+          if (PRECISE.gen !== gen || PRECISE.got || ctx.state !== 'running' || !node.port) return;
+          node.port.onmessage = null; src.disconnect(); node.disconnect();
+          PRECISE.node = preciseScriptNode(ctx); src.connect(PRECISE.node); PRECISE.node.connect(mute);
+        }, 2500);
         PRECISE.gen++;
         PRECISE.win = preciseNewWindow();
         PRECISE.tick = setInterval(preciseTick, 200);
@@ -273,6 +311,7 @@
     }
 
     function preciseStop() {
+      if (PRECISE.pending) { PRECISE.pending.then(preciseRelease); PRECISE.pending = null; }
       if (PRECISE.tick) { clearInterval(PRECISE.tick); PRECISE.tick = null; }
       PRECISE.gen++;
       PRECISE.win = null;
@@ -320,10 +359,12 @@
       primeErrorSound();   // le navigateur n'autorise le son qu'après un clic : on prépare ici
       state.liveVoiceStarting = true;
       setFollowButton('preparing');
+      if (wantPrecise) preciseOpenMic();   // à faire tout de suite, pendant le clic
       try {
         await ensureFinderIndex((msg) => finderShowStatus(msg));
       } catch (error) {
         state.liveVoiceStarting = false;
+        preciseStop();
         setFollowButton('idle');
         box.innerHTML = `<p class="text-rose-600 font-medium">Impossible de préparer la reconnaissance automatique : ${escapeHtml(error.message || 'connexion indisponible')}. Vérifiez votre connexion puis réessayez.</p>`;
         return;
@@ -333,6 +374,7 @@
       if (wantPrecise) {
         try { await preciseLoad((msg) => finderShowStatus(msg)); preciseReady = true; }
         catch (error) {
+          preciseStop();   // libère le micro pour le mode rapide
           console.warn('Modèle Coran indisponible :', error);
           const why = (error && error.message) ? ` (${error.message})` : '';
           finderShowStatus(`<span class="text-amber-600 dark:text-amber-400 font-semibold">Modèle précis indisponible${escapeHtml(why)}. Retour au mode rapide.</span>`);
@@ -353,7 +395,7 @@
       }, 9000);
       if (preciseReady) {
         const result = await preciseStartMic();
-        if (result === 'ok') return;
+        if (result === 'ok' || result === 'cancelled') return;
         if (result === 'denied') { stopAutoFollow('<span class="text-rose-600 font-medium">Micro refusé : autorisez-le dans votre navigateur puis réessayez.</span>'); return; }
       }
       if (!SpeechRec) { stopAutoFollow('<span class="text-rose-600 font-medium">Le mode précis n’a pas pu démarrer et la reconnaissance du navigateur n’est pas disponible ici.</span>'); return; }
