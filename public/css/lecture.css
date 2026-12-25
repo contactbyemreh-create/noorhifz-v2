@@ -357,3 +357,7 @@ html.dark .nh-mini-speed {
 #nhHintBtn{left:14px!important;right:auto!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 body.nh-focus #nhPageNav{padding-left:88px;padding-right:88px;gap:.4rem}
 body.nh-focus #nhPageNav button{flex:1;min-width:0;padding:0 .25rem;font-size:.9rem}
+/* Lecteur audio ouvert : « Indice » et le micro montent au-dessus pour ne rien cacher */
+body:has(#miniPlayer:not(.hidden)) .mic-fab,
+body:has(#miniPlayer:not(.hidden)) #nhHintBtn{bottom:calc(176px + env(safe-area-inset-bottom,0px))!important}
+body.nh-focus:has(#miniPlayer:not(.hidden)) #voicePanel{bottom:calc(248px + env(safe-area-inset-bottom,0px))}
