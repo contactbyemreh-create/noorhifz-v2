@@ -353,3 +353,7 @@ html.dark .nh-mini-speed {
 #voicePanel .nh-pill-bar select{min-height:36px;font-size:.8rem;padding-top:0;padding-bottom:0}
 #voicePanel #recitationFeedbackBox{font-size:.9rem;line-height:1.45}
 #voicePanel #nhHeard{margin-top:.35rem;font-size:.85rem;opacity:.75}
+/* Le micro reste à droite : « Indice » passe à gauche et les boutons de page restent entre les deux */
+#nhHintBtn{left:14px!important;right:auto!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+body.nh-focus #nhPageNav{padding-left:88px;padding-right:88px;gap:.4rem}
+body.nh-focus #nhPageNav button{flex:1;min-width:0;padding:0 .25rem;font-size:.9rem}
