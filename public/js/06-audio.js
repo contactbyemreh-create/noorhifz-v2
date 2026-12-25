@@ -100,7 +100,7 @@
     // Minutages Al-Luhaidan par verset (données ouvertes CC0, même enregistrement mp3quran).
     const TIMINGS_BASE = 'https://cdn.jsdelivr.net/gh/its3li/quran-word-timings@v1.0.0/data/muhammad-al-luhaidan/quran-com/';
     const timingCache = {};
-    function getTimings() { return isFullSurahReciter() ? timingCache[state.currentSurah] || null : null; }
+    function getTimings() { return state.reciter === 'luhaidan' ? timingCache[state.currentSurah] || null : null; }
     async function loadTimings(surah) {
       if (timingCache[surah]) return timingCache[surah];
       try {
@@ -171,11 +171,11 @@
       }
       audioEl.playbackRate = getPlaybackRate();
 
-      if (fullSurahMode) {
+      if (fullSurahMode && state.reciter === 'luhaidan') {
         const surah = state.currentSurah;
         if (getTimings()) seekToVerse(audioEl, safeIdx);
         else loadTimings(surah).then((list) => {
-          if (surah !== state.currentSurah || !isFullSurahReciter()) return;
+          if (surah !== state.currentSurah || state.reciter !== 'luhaidan') return;
           syncAudioControlsMode();
           if (list) seekToVerse(audioEl, state.currentVerseIndex);
           else showToast('Synchronisation indisponible : suivi estimé.', 'warn');

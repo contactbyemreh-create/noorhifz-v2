@@ -144,6 +144,8 @@
       abdulbasit_mujawwad: { name: 'Abdul Basit (Mujawwad)',        group: 'Mujawwad',              everyAyahFolder: 'Abdul_Basit_Mujawwad_128kbps' },
       minshawi_mujawwad:   { name: 'Al-Minshawi (Mujawwad)',        group: 'Mujawwad',              everyAyahFolder: 'Minshawy_Mujawwad_192kbps' },
       // Sourate complète synchronisée
+      khalid_jalil:        { name: 'Khalid Al-Jalil',               group: 'Sourate complète',      mode: 'surah', baseUrl: 'https://server10.mp3quran.net/jleel/' },
+      idris_abkar:         { name: 'Idris Abkar',                   group: 'Sourate complète',      mode: 'surah', baseUrl: 'https://server6.mp3quran.net/abkr/' },
       luhaidan:            { name: 'Muhammad Al-Luhaidan',          group: 'Sourate complète',      mode: 'surah', baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/' }
     };
 
