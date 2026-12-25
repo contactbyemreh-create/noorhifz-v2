@@ -20,12 +20,30 @@
       PRECISE.worker = null; PRECISE.ready = false; PRECISE.loading = null; PRECISE.inflight = null;
     }
 
+    // Le modèle est-il déjà gardé sur l'appareil ? (cache utilisé par Transformers.js)
+    async function preciseInstalled() {
+      try {
+        const cache = await caches.open('transformers-cache');
+        return (await cache.keys()).some((r) => r.url.includes('decoder_model_merged'));
+      } catch (_) { return false; }
+    }
+
+    async function preciseShowInstalled() {
+      const installed = await preciseInstalled();
+      const btn = document.getElementById('modelDownloadBtn');
+      if (installed && btn) btn.textContent = 'Modèle installé ✓';
+      return installed;
+    }
+    preciseShowInstalled();
+
     function preciseLoad(onStatus) {
       if (PRECISE.ready) return Promise.resolve();
       if (PRECISE.loading) return PRECISE.loading;
       // S'assure que le panneau vocal est visible pour afficher la progression du téléchargement
       const vp = document.getElementById('voicePanel');
       if (vp) { vp.dataset.dismissed = ''; vp.classList.remove('hidden'); }
+      let installed = false;
+      preciseInstalled().then((v) => { installed = v; });
       const promise = new Promise((resolve, reject) => {
         let worker, settled = false;
         const done = (fn, val) => { if (settled) return; settled = true; clearTimeout(bootTimer); fn(val); };
@@ -45,11 +63,14 @@
             if (onStatus) onStatus(m.message || 'Connexion au modèle Coran…');
           } else if (m.type === 'progress') {
             touchTimer();
-            const label = m.pct > 0 ? `Téléchargement du modèle Coran… ${m.pct} % (une seule fois, ~70-100 Mo)` : 'Démarrage du téléchargement du modèle Coran…';
+            const label = installed ? `Ouverture du modèle déjà installé… ${m.pct || 0} %` : m.pct > 0 ? `Téléchargement du modèle Coran… ${m.pct} % (une seule fois, ~70-100 Mo)` : 'Démarrage du téléchargement du modèle Coran…';
             if (onStatus) onStatus(label);
           } else if (m.type === 'ready') {
             PRECISE.ready = true; PRECISE.device = m.device || ''; worker.onmessage = preciseOnMessage;
             done(resolve);
+            // Demande à Chrome de ne pas effacer le modèle quand l'espace manque.
+            if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+            preciseShowInstalled();
           } else if (m.type === 'error') {
             done(reject, new Error(m.message || 'chargement impossible'));
           }
@@ -79,7 +100,9 @@
         state.engine = 'precise';
         saveState();
         document.getElementById('engineSelect').value = 'precise';
-        out.textContent = 'Modèle prêt. Le mode précis est activé.';
+        out.textContent = (await preciseShowInstalled())
+          ? 'Modèle installé sur ce téléphone. Le mode précis est activé.'
+          : 'Modèle prêt pour cette fois, mais Chrome n’a pas pu le garder. Libérez de l’espace et évitez la navigation privée.';
       } catch (error) {
         out.textContent = `Échec du téléchargement : ${(error && error.message) || error}`;
       } finally { btn.disabled = false; }
