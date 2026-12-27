@@ -86,6 +86,12 @@ async function correctWords(blob, target) {
     reciteButton(row, 'Réessayer', () => correctWords(blob, target), 'recite-btn-primary');
     reciteButton(row, 'Professeur Gemini', () => analyzeAudioWithGemini(blob, target));
     box.appendChild(row);
+    // Le tashkil utilise un autre modèle : on l'analyse même si celui des mots échoue.
+    const out = reciteEl('div', '', 'nh-tashkil-panel');
+    box.appendChild(out);
+    const words = String(target.verse.ar).split(/\s+/).filter((w) => /[\u0621-\u064A\u0671]/.test(w));
+    const run = () => checkRecitation(blob, box, { words }, target, out, run);
+    run();
   }
 }
 

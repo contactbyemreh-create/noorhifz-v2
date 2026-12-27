@@ -400,8 +400,8 @@
 
       if (!problems.length) return;
       rec.conf = Math.min(...problems.map((x) => x.c));
-      const sure = problems.filter((x) => x.c >= sureThreshold);
-      rec.verdict = sure.length ? levelOf(Math.max(...sure.map((x) => x.c))) : 'incertain';
+      const sure = problems.filter((x) => x.c >= (mode === 'strict' ? 0.3 : sureThreshold));
+      rec.verdict = sure.some((x) => x.c >= sureThreshold) ? levelOf(Math.max(...sure.map((x) => x.c))) : 'incertain';
       sure.forEach((x) => issues.push({
         index: e.w, word: words[e.w], letter: e.letter, message: x.message, kind: x.kind,
         level: levelOf(x.c), conf: x.c, expected: rec.expected, heard: x.heard, t0: rec.t0, t1: rec.t1,

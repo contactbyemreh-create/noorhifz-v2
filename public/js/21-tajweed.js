@@ -125,11 +125,27 @@ function showRules(rulesOut, target, heard) {
     : [reciteEl('p', 'Aucune règle d’ikhfa, iqlab, idgham, ghunna ou qalqala n’a été détectée sur ce passage.', 'nh-legend-mini')]));
 }
 
+// Historique des erreurs, gardé sur l'appareil : mots les plus souvent ratés.
+function errorHistory(target, heard) {
+  let h = {};
+  try { h = JSON.parse(localStorage.getItem('nh_errors')) || {}; } catch (_) {}
+  const report = TajweedCore.inspect(target.verse.ar, heard.script, heard.probs, heard.spans, { sensitivity: getTashkeelSensitivity() });
+  new Set((report ? report.issues : []).map((x) => x.word)).forEach((w) => { h[w] = (h[w] || 0) + 1; });
+  try { localStorage.setItem('nh_errors', JSON.stringify(h)); } catch (_) {}
+  const top = Object.entries(h).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const d = reciteEl('details', '', 'nh-history');
+  d.appendChild(reciteEl('summary', 'Mes erreurs fréquentes'));
+  if (!top.length) d.appendChild(reciteEl('p', 'Aucune erreur enregistrée pour le moment.'));
+  top.forEach(([w, n]) => d.appendChild(reciteEl('p', `${w} : ${n} fois`)));
+  return d;
+}
+
 async function checkRecitation(blob, box, result, target, tashkilOut, retry) {
   tashkilOut.replaceChildren(reciteEl('p', 'Analyse phonétique du tashkeel en cours… (le 1er essai télécharge 23 Mo une seule fois)'));
   try {
     const heard = await listen(blob);
     showTashkil(tashkilOut, box, result, target, heard);
+    tashkilOut.appendChild(errorHistory(target, heard));
     return heard;
   } catch (error) {
     console.warn('Tashkil :', error);
