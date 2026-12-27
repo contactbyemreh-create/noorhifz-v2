@@ -1,5 +1,5 @@
 /* Thème NoorHifz : une seule palette (émeraude, ivoire, or) pour tous les écrans. Chargé en dernier. */
-:root{--bg:#f4f6f1;--surface:#fff;--ink:#12251d;--muted:#4d6258;--line:#d8e0d8;--accent:#14573f;--on-accent:#fff;--gold:#8a6614;--deep:#0d2b22;--deep-ink:#f6eed9;--deep-gold:#e2c275}
+:root{--bg:#f4f6f1;--surface:#fff;--ink:#12251d;--muted:#4d6258;--line:#d8e0d8;--accent:#23398f;--on-accent:#fff;--gold:#8a6614;--deep:#0d2b22;--deep-ink:#f6eed9;--deep-gold:#e2c275}
 html.dark{--bg:#0a1812;--surface:#11261d;--ink:#eef0e6;--muted:#a9bcb1;--line:#254336;--accent:#72d3a4;--on-accent:#06150f;--gold:#e2c275;--deep:#123428}
 body,html.dark body{background:var(--bg);color:var(--ink)}
 #readToolbar,html.dark #readToolbar{background:var(--bg)}
@@ -136,3 +136,18 @@ html.dark .tab-panel .rounded-3xl.bg-white {
 .nh-btn:active:not(:disabled) {
   transform: scale(0.99);
 }
+
+/* Finitions : résultats de récitation et boutons */
+.nh-action-row{display:flex;flex-wrap:wrap;gap:8px;margin:.75rem 0}
+.recite-btn{min-height:48px;padding:0 1rem;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;flex:1 1 9rem}
+.recite-btn-primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.recite-btn-sm{min-height:44px;flex:0 0 auto}
+.nh-tashkil-summary,.nh-sens-group{display:flex;flex-wrap:wrap;gap:6px;margin:.75rem 0}
+.nh-score-badge,.nh-count-badge,.nh-mode-badge{padding:.35rem .7rem;border-radius:8px;border:1px solid var(--line)}
+.nh-sens-btn{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px}
+.nh-sens-btn[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.nh-issue{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:.75rem;margin:.5rem 0;line-height:1.7}
+.nh-issue-certain{border-left-color:#c0392b}
+.nh-history{margin-top:1rem;border-top:1px solid var(--line);padding-top:.5rem}
+.nh-history summary{min-height:44px;font-weight:700;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
