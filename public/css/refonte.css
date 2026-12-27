@@ -1,0 +1,33 @@
+/* Refonte v49 : mushaf enluminé, lapis et or. Chargée après toutes les autres feuilles. */
+:root{--bg:#f3f5fa;--surface:#fff;--ink:#141b33;--muted:#55607d;--line:#dde2ee;--accent:#23398f;--on-accent:#fff;--gold:#8f6407;--deep:#17245c;--deep-ink:#f4f6ff;--deep-gold:#efc65c}
+html.dark{--bg:#0b1024;--surface:#151c3a;--ink:#eceffa;--muted:#a7b0cd;--line:#2a345e;--accent:#98abff;--on-accent:#0b1024;--gold:#efc65c;--deep:#1b2862}
+html body,html.dark body{background:var(--bg);color:var(--ink);line-height:1.6}
+body>header,html.dark body>header{background:var(--deep);color:var(--deep-ink);border:0;border-bottom:3px double var(--deep-gold);backdrop-filter:none}
+body>header :is(h1,h2,p,span,a,button,svg){color:var(--deep-ink)}
+body>header button{border-color:#ffffff33;background-color:transparent}
+body>header .nav-tab[aria-current=page]{background:var(--deep-gold);color:#241a02}
+main{max-width:52rem!important;padding-left:16px;padding-right:16px}
+.tab-panel{max-width:48rem;margin-inline:auto;width:100%}
+main :is(.rounded-3xl,.rounded-2xl,.nh-card),html.dark main :is(.rounded-3xl,.rounded-2xl,.nh-card){border-radius:14px;box-shadow:none;background-image:none}
+main :is(.bg-white,.nh-card),html.dark main :is(.bg-white,.nh-card){background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+main :is(.text-slate-500,.text-slate-400,.text-stone-500){color:var(--muted)}
+main h1,main h2,main h3{letter-spacing:-.01em;line-height:1.3}
+main :is(button,select){min-height:44px;border-radius:10px}
+main select,main input:not([type=checkbox]):not([type=radio]):not([type=range]){background:var(--surface);color:var(--ink);border:1px solid var(--line);font-size:16px}
+main input[type=range],main input[type=checkbox]{accent-color:var(--accent)}
+#surahTitleDisplay{font-size:1.35rem}
+/* Versets : une page continue séparée par des filets, sans cartes empilées */
+#tab-quran [id^=verse-card-],html.dark #tab-quran [id^=verse-card-]{background:var(--surface);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;padding-block:1.25rem}
+#tab-quran .voice-word{border-radius:6px}
+/* Barre du bas */
+body>nav.fixed,html.dark body>nav.fixed{background:var(--surface);border-top:1px solid var(--line);backdrop-filter:none}
+body>nav.fixed>div{height:4rem}
+.bnav-item{color:var(--muted);font-size:.75rem;font-weight:600;gap:3px}
+.bnav-item[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px 0 var(--gold)}
+/* Accueil */
+.nh-resume{background:var(--deep)}
+.nh-resume>div{border-color:var(--deep-gold)}
+.nh-resume p{color:#c3ccf0}
+/* Fenêtres et réglages */
+section[aria-labelledby^=sh-]{border-bottom:1px solid var(--line);padding-block:1rem}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
