@@ -69,3 +69,18 @@ main button:active,.recite-btn:active{transform:scale(.97);filter:brightness(1.0
 main select,main input:not([type=checkbox]):not([type=radio]):not([type=range]){border-radius:14px}
 @supports not (backdrop-filter:blur(1px)){:root{--glass:#fff;--bar:#0d3a2b}html.dark{--glass:#11261d}}
 @media (prefers-reduced-transparency:reduce){:root{--glass:#fff;--bar:#0d3a2b}html.dark{--glass:#11261d}}
+
+/* v58 : transitions entre sections, haut et réglages en verre */
+@keyframes nh-enter{from{opacity:0;transform:translateY(14px) scale(.985)}}
+@keyframes nh-rise{from{opacity:.3;transform:translateY(40px)}}
+@keyframes nh-pop{from{transform:scale(.8);opacity:.4}}
+.tab-panel:not(.hidden){animation:nh-enter .32s cubic-bezier(.22,.8,.32,1)}
+.bnav-item[aria-current=page] svg{animation:nh-pop .3s cubic-bezier(.34,1.56,.64,1)}
+body>header,html.dark body>header,body.nh-focus #nhTop{background:linear-gradient(180deg,rgba(30,112,82,.62),var(--bar))!important;-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%)}
+body>header button,body.nh-focus #nhTop button{border:1px solid rgba(255,255,255,.22)!important;border-radius:999px!important;background:rgba(255,255,255,.12)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+/* Réglages et fenêtres */
+#settingsSheet>div:not(#settingsBackdrop),#accountModal>div,#apiKeyModal>div{background:var(--glass)!important;border:1px solid var(--edge)!important;box-shadow:var(--shade),inset 0 1px 0 var(--edge);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-radius:28px}
+#settingsSheet:not(.hidden)>div:not(#settingsBackdrop){animation:nh-rise .35s cubic-bezier(.22,.8,.32,1)}
+#settingsSheet section[aria-labelledby^=sh-]{background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:.9rem;margin-bottom:.7rem}
+#settingsSheet :is(button,select){border-radius:999px}
+@media (prefers-reduced-motion:reduce){.tab-panel,.bnav-item svg,#settingsSheet>div{animation:none!important}}
