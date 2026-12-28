@@ -43,6 +43,7 @@ function showRecordingChoices(blob, target) {
   const box = document.getElementById('recitationFeedbackBox');
   const actions = reciteEl('div', '', 'nh-action-row');
   reciteButton(actions, 'Corriger (Mots + Tashkeel)', () => correctWords(blob, target), 'recite-btn-primary');
+  reciteButton(actions, 'Tashkil seul (plus rapide)', () => tashkilOnly(blob, target));
   reciteButton(actions, 'Me réécouter', () => new Audio(recitationUrl).play());
   reciteButton(actions, 'Professeur Gemini', () => analyzeAudioWithGemini(blob, target));
   box.replaceChildren(
@@ -63,6 +64,20 @@ function transcribeChunk(audio, n) {
     worker.addEventListener('message', onMessage);
     worker.postMessage({ type: 'run', id, gen: -1, final: true, secs: audio.length / 16000, audio });
   });
+}
+
+// Analyse par le seul modèle de tashkil, sans le modèle des mots (trop lent sur certains téléphones).
+async function tashkilOnly(blob, target) {
+  const box = document.getElementById('recitationFeedbackBox');
+  const time = reciteEl('p', '');
+  const out = reciteEl('div', '', 'nh-tashkil-panel');
+  box.replaceChildren(time, out);
+  const words = String(target.verse.ar).split(/\s+/).filter((w) => /[\u0621-\u064A\u0671]/.test(w));
+  const start = Date.now();
+  const tick = setInterval(() => { time.textContent = `Analyse : ${Math.round((Date.now() - start) / 1000)} s`; }, 1000);
+  const heard = await checkRecitation(blob, box, { words }, target, out, () => tashkilOnly(blob, target));
+  clearInterval(tick);
+  if (heard) time.textContent = `Analyse terminée en ${((Date.now() - start) / 1000).toFixed(1)} s`;
 }
 
 async function correctWords(blob, target) {
