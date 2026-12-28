@@ -120,3 +120,6 @@ body:has(#tab-quran.hidden) .nh-view,body:has(#voicePanel:not(.hidden)) .nh-view
 .nh-view>div{position:absolute;bottom:56px;left:0;display:grid;gap:4px;width:13rem;padding:8px;border-radius:20px;background:#0d2f23f2;border:1px solid rgba(255,255,255,.2)}
 .nh-view button{min-height:44px;border-radius:14px;color:#f6eed9;text-align:left;padding:0 12px;font-weight:600}
 .nh-view button:active{background:rgba(255,255,255,.14)}
+
+/* v63 : un espace réel à la fin de chaque page, pour tout faire remonter au-dessus du menu */
+html body main::after{content:"";display:block;height:calc(200px + env(safe-area-inset-bottom,0px))}
