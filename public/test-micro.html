@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test micro NoorHifz</title>
+<style>body{font:17px/1.6 system-ui;max-width:32rem;margin:auto;padding:1rem;background:#0d2b22;color:#f6eed9}button{font:inherit;width:100%;padding:1rem;border:0;border-radius:99px;background:#1d8a62;color:#fff}pre{white-space:pre-wrap}audio{width:100%}</style>
+</head>
+<body>
+<h1>Test micro</h1>
+<p>Touchez le bouton, puis récitez la Fatiha pendant 8 secondes.</p>
+<button id="go">Démarrer le test</button>
+<audio id="player" controls hidden></audio>
+<pre id="log"></pre>
+<script>
+const $ = (id) => document.getElementById(id);
+const log = (t) => { $('log').textContent += t + '\n'; };
+$('go').onclick = async () => {
+  $('go').disabled = true; $('log').textContent = '';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const rec = new MediaRecorder(stream), parts = [];
+    rec.ondataavailable = (e) => parts.push(e.data);
+    const stopped = new Promise((r) => { rec.onstop = r; });
+    rec.start(); log('1. Enregistrement… parlez maintenant.');
+    await new Promise((r) => setTimeout(r, 8000));
+    rec.stop(); await stopped; stream.getTracks().forEach((t) => t.stop());
+    const blob = new Blob(parts, { type: rec.mimeType });
+    $('player').src = URL.createObjectURL(blob); $('player').hidden = false;
+    const ctx = new AudioContext({ sampleRate: 16000 });
+    const audio = (await ctx.decodeAudioData(await blob.arrayBuffer())).getChannelData(0).slice();
+    let peak = 0; for (const v of audio) peak = Math.max(peak, Math.abs(v));
+    log('2. Volume maximal : ' + peak.toFixed(3) + (peak < 0.02 ? ' (TROP FAIBLE)' : ' (correct)'));
+    log('3. Chargement du modèle…');
+    const worker = new Worker('/asr-worker.js', { type: 'module' });
+    let t0 = Date.now(), last = '';
+    worker.onerror = (e) => log('ERREUR : ' + (e.message || 'le moteur ne démarre pas'));
+    worker.onmessage = ({ data: m }) => {
+      if (m.type === 'status' && m.message !== last) log(last = m.message);
+      if (m.type === 'error') log('ERREUR (' + m.where + ') : ' + m.message);
+      if (m.type === 'ready') {
+        log('4. Modèle prêt : ' + m.model + ' (' + m.device + '). Transcription…');
+        t0 = Date.now();
+        worker.postMessage({ type: 'run', id: 1, gen: 1, final: true, secs: 8, audio });
+      }
+      if (m.type === 'result') log('5. Durée : ' + ((Date.now() - t0) / 1000).toFixed(1) + ' s\nTexte entendu : ' + (m.text || '(vide)') + '\n\nFin. Faites une capture de cet écran.');
+    };
+    worker.postMessage({ type: 'load', forceWasm: true });
+  } catch (e) { log('ERREUR : ' + e.name + ' ' + e.message); }
+  finally { $('go').disabled = false; }
+};
+</script>
+</body>
+</html>
