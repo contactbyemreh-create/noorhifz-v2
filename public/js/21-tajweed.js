@@ -9,13 +9,13 @@ function tajweedRun(parts) {
   const run = () => new Promise((resolve, reject) => {
     tajweedWorker = tajweedWorker || new Worker('/tajweed-worker.js', { type: 'module' });
     const fail = (message) => { clearTimeout(timer); if (tajweedWorker) { tajweedWorker.terminate(); tajweedWorker = null; } reject(new Error(message)); };
-    const timer = setTimeout(() => fail('délai dépassé'), 180000);
+    const timer = setTimeout(() => fail('délai dépassé'), 600000);
     tajweedWorker.onerror = (e) => fail(e.message || 'le modèle n’a pas pu démarrer');
     tajweedWorker.onmessage = ({ data }) => {
       if (data.error) return fail(data.error);
       clearTimeout(timer); resolve(data);
     };
-    tajweedWorker.postMessage({ parts });
+    tajweedWorker.postMessage({ parts, advanced: localStorage.getItem('nh_mini') === '1' });
   });
   const next = tajweedQueue.then(run, run);
   tajweedQueue = next.catch(() => {});
@@ -140,12 +140,39 @@ function errorHistory(target, heard) {
   return d;
 }
 
+// Installation à la demande du modèle tajwid avancé.
+function advancedInstall(heard) {
+  const wrap = reciteEl('div', '', 'nh-history');
+  if (localStorage.getItem('nh_mini') === '1') {
+    wrap.appendChild(reciteEl('p', heard.advanced ? 'Vérifié avec la correction avancée (Muaalem mini).'
+      : 'Correction avancée installée. Si cette analyse ne l’a pas utilisée, le modèle standard a pris le relais.'));
+  }
+  const on = localStorage.getItem('nh_mini') === '1';
+  const btn = reciteEl('button', on ? 'Désinstaller la correction avancée' : 'Installer la correction tajwid avancée (133 Mo)', 'recite-btn');
+  btn.type = 'button';
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try {
+      if (on) { await caches.delete('nh-model-muaalem-mini'); localStorage.removeItem('nh_mini'); btn.textContent = 'Désinstallée'; return; }
+      btn.textContent = 'Téléchargement… gardez la page ouverte';
+      const cache = await caches.open('nh-model-muaalem-mini');
+      await cache.add('https://huggingface.co/tifa613/itqan-muaalem-mini-onnx/resolve/main/mini_int4.onnx');
+      localStorage.setItem('nh_mini', '1');
+      btn.textContent = 'Installée : récitez à nouveau';
+    } catch (_) { btn.disabled = false; btn.textContent = 'Échec du téléchargement, réessayer'; }
+  };
+  wrap.appendChild(btn);
+  wrap.appendChild(reciteEl('p', 'Modèle Muaalem mini (AGPL-3.0, usage non commercial). Gratuit, l’audio reste sur votre téléphone.'));
+  return wrap;
+}
+
 async function checkRecitation(blob, box, result, target, tashkilOut, retry) {
   tashkilOut.replaceChildren(reciteEl('p', 'Analyse phonétique du tashkeel en cours… (le 1er essai télécharge 23 Mo une seule fois)'));
   try {
     const heard = await listen(blob);
     showTashkil(tashkilOut, box, result, target, heard);
     tashkilOut.appendChild(errorHistory(target, heard));
+    tashkilOut.appendChild(advancedInstall(heard));
     return heard;
   } catch (error) {
     console.warn('Tashkil :', error);

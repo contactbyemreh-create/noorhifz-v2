@@ -147,11 +147,11 @@
       let s = 0;
       for (let i = 0; i < x.length; i++) s += x[i] * x[i];
       const rms = Math.sqrt(s / Math.max(1, x.length));
-      const voiced = rms > Math.max(0.006, PRECISE.noise * 2.5);
+      const voiced = rms > Math.max(0.004, PRECISE.noise * 2.5);
       if (!voiced) PRECISE.noise = PRECISE.noise * 0.98 + rms * 0.02;   // bruit de fond estimé en continu
       const now = performance.now();
       if (voiced && !W.voiceStarted) nhShowHeard('Voix détectée, transcription en cours…');
-      if (voiced) { W.lastVoiceAt = now; W.voicedSamples += x.length; W.voiceStarted = true; }
+      if (voiced) { W.lastVoiceAt = now; W.voicedSamples += x.length; W.voiceStarted = true; PRECISE.everVoiced = true; }
       W.chunks.push(x); W.len += x.length;
       if (!W.voiceStarted) {   // pas encore de voix : on ne garde qu'une courte marge avant la parole (0,6 s)
         while (W.chunks.length > 1 && W.len - W.chunks[0].length >= 9600) { W.len -= W.chunks[0].length; W.chunks.shift(); }
@@ -285,7 +285,7 @@
         }
         if (!node) node = preciseScriptNode(ctx);
         src.connect(node); node.connect(mute);
-        Object.assign(PRECISE, { ctx, stream, src, node, mute, ratio: ctx.sampleRate / PRECISE_RATE, noise: 0.003, got: false });
+        Object.assign(PRECISE, { ctx, stream, src, node, mute, ratio: ctx.sampleRate / PRECISE_RATE, noise: 0.003, got: false, everVoiced: false });
         const gen = PRECISE.gen + 1;
         setTimeout(() => {
           if (PRECISE.gen !== gen || PRECISE.got || ctx.state !== 'running' || !node.port) return;
@@ -349,7 +349,7 @@
       if (state.isRecording) { showToast('Terminez d’abord l’enregistrement de la correction IA.', 'info'); return; }
 
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const wantPrecise = state.engine === 'precise' && !PRECISE.disabled && preciseSupported();
+      const wantPrecise = false; // v52 : le modèle Coran en direct n'entend rien sur mobile, on force le mode rapide
       if (!wantPrecise && !SpeechRec) {
         box.innerHTML = `<p class="text-amber-600 font-medium">La reconnaissance vocale n’est pas disponible sur ce navigateur (Firefox, par exemple). Utilisez <strong>Chrome</strong>, <strong>Edge</strong> ou <strong>Safari</strong>. Vous pouvez aussi choisir un verset à la main puis utiliser <strong>Corriger avec l’IA</strong> (Réglages).</p>`;
         return;
@@ -391,7 +391,11 @@
       const mine = FINDER.session;
       nhShowHeard('');
       setTimeout(() => {
-        if (FINDER.session === mine && !mine.heard) nhShowHeard(`Rien entendu (mode ${PRECISE.stream ? 'précis' : 'rapide'}). Vérifiez l’autorisation du micro et fermez les autres applis qui l’utilisent.`);
+        if (FINDER.session !== mine || mine.heard) return;
+        nhShowHeard(!PRECISE.stream ? 'Rien entendu. Vérifiez l’autorisation du micro.'
+          : !PRECISE.got ? 'Le micro n’envoie aucun son. Fermez les autres applis qui l’utilisent, puis relancez.'
+          : !PRECISE.everVoiced ? 'Son trop faible. Rapprochez le téléphone et récitez plus fort.'
+          : 'Voix détectée, mais la transcription prend du temps sur ce téléphone. Patientez.');
       }, 9000);
       if (preciseReady) {
         const result = await preciseStartMic();

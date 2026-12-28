@@ -9,7 +9,7 @@
 
   const MASK_MODES = [
     ['none', 'Aucun (lecture)'],
-    ['verses', 'Tout masqué (comme Tarteel)'],
+    ['verses', 'Tout masqué'],
     ['first-word', 'Seulement le 1er mot'],
     ['words-even', '1 mot sur 2'],
     ['third', 'Un tiers des mots (au hasard)'],
