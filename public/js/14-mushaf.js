@@ -153,3 +153,27 @@
   new MutationObserver(update).observe(voice, { attributes: true, attributeFilter: ['class'] });
   update();
 })();
+
+// Petite bulle « Affichage » : changer de mode sans passer par les réglages.
+(() => {
+  const menu = document.createElement('details');
+  menu.className = 'nh-view';
+  menu.innerHTML = '<summary aria-label="Changer l’affichage">Aa</summary><div><button type="button" data-v="mushaf">Page du Mushaf</button><button type="button" data-v="verse">Verset par verset</button><button type="button" data-v="settings">Réglages d’affichage</button></div>';
+  document.body.appendChild(menu);
+  menu.addEventListener('click', (e) => {
+    const v = e.target.dataset && e.target.dataset.v;
+    if (!v) return;
+    menu.open = false;
+    if (v === 'settings') return openSettings();
+    setViewMode(v);
+    if (v === 'mushaf') {
+      // Sortir aussi du texte agrandi et revenir au plein écran sur téléphone.
+      const livre = [...document.querySelectorAll('#nhTop button')].find((b) => b.textContent === 'Livre');
+      if (livre) livre.click();
+      if (window.innerWidth <= 640) document.body.classList.add('nh-focus');
+    }
+    window.dispatchEvent(new Event('resize'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
+})();
