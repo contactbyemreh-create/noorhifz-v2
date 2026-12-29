@@ -138,7 +138,7 @@
       container.innerHTML = `<div class="nh-skeleton" role="status" aria-label="Chargement de la sourate ${surahNum}"><i></i><i></i><i></i><i></i><i></i></div>`;
 
       try {
-        const endpoint = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,en.transliteration,fr.hamidullah`;
+        const endpoint = `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,en.transliteration,${localStorage.getItem('nh_lang') || 'fr.hamidullah'}`;
         const res = await fetch(endpoint);
         if (!res.ok) throw new Error('API response not OK');
         const data = await res.json();
@@ -375,7 +375,7 @@
             ` : ''}
 
             ${state.showFrench ? `
-              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(v.fr)}</p>
+              <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed" dir="auto">${escapeHtml(v.fr)}</p>
             ` : ''}
 
             ${state.showTafsir ? `

@@ -177,3 +177,23 @@
   });
   document.addEventListener('click', (e) => { if (!menu.contains(e.target)) menu.open = false; });
 })();
+
+// Langue de la traduction du Coran (éditions fournies par alquran.cloud).
+(() => {
+  const menu = document.querySelector('.nh-view > div');
+  if (!menu) return;
+  const langs = [['fr.hamidullah', 'Français'], ['en.sahih', 'English'], ['es.cortes', 'Español'], ['tr.diyanet', 'Türkçe'],
+    ['de.bubenheim', 'Deutsch'], ['id.indonesian', 'Bahasa Indonesia'], ['ur.jalandhry', 'اردو'], ['bn.bengali', 'বাংলা'], ['ru.kuliev', 'Русский']];
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', 'Langue de la traduction');
+  langs.forEach(([id, name]) => select.add(new Option(name, id)));
+  select.value = localStorage.getItem('nh_lang') || 'fr.hamidullah';
+  select.addEventListener('change', () => {
+    localStorage.setItem('nh_lang', select.value);
+    state.versesCache = {};
+    setViewMode('verse');
+    loadAndRenderSurah(state.currentSurah);
+    menu.parentElement.open = false;
+  });
+  menu.appendChild(select);
+})();
