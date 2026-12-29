@@ -131,7 +131,7 @@
       // Imams du Haramain
       sudais:              { name: 'Abdurrahman As-Sudais',         group: 'Haramain',              everyAyahFolder: 'Abdurrahmaan_As-Sudais_192kbps' },
       shuraym:             { name: 'Sa‘ud Ash-Shuraym',             group: 'Haramain',              everyAyahFolder: 'Saood_ash-Shuraym_128kbps' },
-      muaiqly:             { name: 'Maher Al-Muaiqly',              group: 'Haramain',              everyAyahFolder: 'Maher_AlMuaiqly_128kbps' },
+      muaiqly:             { name: 'Maher Al-Muaiqly',              group: 'Haramain',              everyAyahFolder: 'MaherAlMuaiqly128kbps' },
       dossary:             { name: 'Yasser Al-Dossary',             group: 'Haramain',              everyAyahFolder: 'Yasser_Ad-Dussary_128kbps' },
       // Voix contemporaines
       ghamadi:             { name: 'Saad Al-Ghamidi',               group: 'Voix contemporaines',   everyAyahFolder: 'Ghamadi_40kbps' },

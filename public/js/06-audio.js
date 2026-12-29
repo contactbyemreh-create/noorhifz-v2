@@ -185,12 +185,12 @@
       syncAudioControlsMode();
       const repTarget = getRepeatCount();
       const repHint = repTarget > 1 ? ` · Répétition ${Math.min(audioRepeatDone + 1, repTarget)}/${repTarget}` : (repTarget === 0 ? ' · Boucle ∞' : '');
-      document.getElementById('audioVerseTitle').textContent = fullSurahMode
-        ? `Sourate ${state.currentSurah} • ${reciterObj.name}`
-        : `Sourate ${state.currentSurah} • Verset ${ayahNum}/${maxAyah} — ${reciterObj.name}`;
+      const titleEl = document.getElementById('surahTitleDisplay');
+      const surahName = ((titleEl && titleEl.textContent) || '').trim() || `Sourate ${state.currentSurah}`;
+      document.getElementById('audioVerseTitle').textContent = surahName;
       document.getElementById('audioStatusHint').textContent = fullSurahMode
-        ? `Texte synchronisé avec la récitation${repHint}`
-        : `Vitesse ${getPlaybackRate()}×${repHint} — encadré vert synchronisé`;
+        ? `${reciterObj.name}${repHint}`
+        : `${reciterObj.name} · Verset ${ayahNum}/${maxAyah}${repHint}`;
 
       if (autoPlay) playAudioSafely(audioEl);
     }
