@@ -135,3 +135,6 @@ html body #miniPlayer,html.dark body #miniPlayer{background:var(--bar)!important
 #miniPlayer #audioStatusHint{font-size:.72rem;color:#b9d3c6}
 body:has(#miniPlayer:not(.hidden)) .nh-view{bottom:calc(175px + env(safe-area-inset-bottom,0px))}
 body:has(#miniPlayer:not(.hidden)) main::after{height:calc(270px + env(safe-area-inset-bottom,0px))}
+
+/* v66 : choix de la langue */
+.nh-view select{min-height:44px;border-radius:14px;padding:0 10px;background:#123a2c;color:#f6eed9;border:1px solid rgba(255,255,255,.2);font-size:16px}
