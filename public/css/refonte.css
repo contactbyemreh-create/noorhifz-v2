@@ -123,3 +123,15 @@ body:has(#tab-quran.hidden) .nh-view,body:has(#voicePanel:not(.hidden)) .nh-view
 
 /* v63 : un espace réel à la fin de chaque page, pour tout faire remonter au-dessus du menu */
 html body main::after{content:"";display:block;height:calc(200px + env(safe-area-inset-bottom,0px))}
+
+/* v64 : lecteur audio en verre émeraude */
+html body #miniPlayer,html.dark body #miniPlayer{background:var(--bar)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:26px!important;box-shadow:var(--shade),inset 0 1px 0 rgba(255,255,255,.2);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);overflow:hidden;left:8px;right:8px}
+@media (min-width:768px){html body #miniPlayer{left:50%;right:auto}}
+#miniPlayer :is(button,p,span,div,svg){color:#f6eed9}
+#miniPlayer button{border-radius:999px}
+#miniPlayer #playPauseBtn{background:linear-gradient(135deg,#1d8a62,#0f5a40)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+#miniPlayer #miniProgress{background:var(--deep-gold)!important}
+#miniPlayer #audioVerseTitle{font-size:.95rem;font-weight:700}
+#miniPlayer #audioStatusHint{font-size:.72rem;color:#b9d3c6}
+body:has(#miniPlayer:not(.hidden)) .nh-view{bottom:calc(175px + env(safe-area-inset-bottom,0px))}
+body:has(#miniPlayer:not(.hidden)) main::after{height:calc(270px + env(safe-area-inset-bottom,0px))}
